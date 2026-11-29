@@ -291,6 +291,13 @@ with sync_playwright() as p:
         for control in ('start','daily','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==10
+    assert page.evaluate("window.lutoBack()") is False
+    page.locator('#book').click()
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#start').is_visible()
+    page.locator('#start').click()
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#start').is_visible()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

@@ -24,3 +24,6 @@ Polished illustrated HUD, improved mentor portrait, richer SVG food and environm
 
 ## v0.9.0
 Shared layered 2D food illustrations for all ten dishes, distinct meat cuts, tomato wedges, okra cross sections, vegetable chunks, noodles and plated presentations. Improved chopping visuals, raw ingredient feedback, steam, serving, and Inay's idle/approval/proud animation. The automated suite captures all ten completed dishes; the preview retains real Adobo gameplay video and HTML. Art remains procedural SVG rather than hand-painted raster assets. No change to gesture rules or save keys.
+
+## v1.0.0-rc1
+Release candidate: refined scenery and generated Foley, launcher icon, offline network blocking, immersive Android lifecycle and Back handling. CI checks ten recipes and preview captures, compiles debug and unsigned release APKs, verifies debug signature, checks manifest for no INTERNET permission and compares packaged game HTML with preview. Physical-device QA remains required. Optional manual Sign Android release workflow requires repository secrets LUTO_KEYSTORE_BASE64, LUTO_KEYSTORE_PASSWORD, LUTO_KEY_ALIAS, LUTO_KEY_PASSWORD. Keep the release key securely backed up; never commit it. Debug and production signatures differ; upgrading may require uninstalling the debug app, losing local saves. No production release is published by this workflow.

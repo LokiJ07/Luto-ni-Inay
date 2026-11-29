@@ -135,3 +135,12 @@ for i,p in enumerate(new_actions):
     im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
     sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
 sheet.save(OUT/'new-actions-gallery.jpg',quality=94)
+
+# Family screens from real request playthroughs.
+family=sorted((OUT/'family').glob('*.png'))
+assert len(family)==3
+sheet=Image.new('RGB',(1440,1275),'#203c32')
+for i,p in enumerate(family):
+    im=Image.open(p).convert('RGB');im.thumbnail((1430,400));x=(1440-im.width)//2;y=i*425+4
+    sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
+sheet.save(OUT/'family-gallery.jpg',quality=94)

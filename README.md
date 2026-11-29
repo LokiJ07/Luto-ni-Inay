@@ -36,3 +36,6 @@ Individual planting beds begin with seeds/planting material. Watering starts a 1
 
 ### RC3 stabilization
 Growth updates only affected plant groups and always commits the ready frame. Cancelled or unrelated pointers cannot corrupt the active gesture; pending motion frames and growth are cleaned up when leaving a recipe or backgrounding. Mute suspends sound; recipe-specific mixing bowls and pre-cook heat previews correct misleading visuals. Caramel instructions match the existing gesture. Regression covers interruption, replay reset, and vessels. Growth-stage stills use a controlled browser clock, separate from the real-time gameplay video.
+
+## v1.1.0-dev1
+Adds Halo-Halo and Chicken Inasal, with eight new swipe interaction types: shave, layer, milk pour, topping placement, citrus squeeze, marinade coating, grill turn and annatto basting. Cold dessert skips heat. New summer merienda and sunset grill profiles, distinct glass, ice shaver and charcoal grill illustrations. Existing twelve recipes and saved scores retained. Regression plays all fourteen recipes and captures eight new action screenshots. Simplified cultural recipe adaptations, not real-world food-safety instructions. This is a development build, not production signed.

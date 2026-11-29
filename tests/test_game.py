@@ -347,7 +347,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':height})
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
-        for control in ('start','daily','family','book','tools','decor'):
+        for control in ('start','daily','family','events','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==19
     assert page.evaluate("window.lutoBack()") is False
@@ -460,6 +460,45 @@ with sync_playwright() as p:
         page.locator('#menu').click()
     assert page.evaluate("equipHome('garden','classic')")
     assert page.evaluate("homeChoice('garden')")== 'classic'
+    # Real multi-dish celebration, persistence, replay and no family-memory cross-credit.
+    event_preview=ROOT/'gameplay-preview'/'celebrations';event_preview.mkdir(parents=True,exist_ok=True)
+    page.locator('#events').click()
+    assert page.locator('.event-card').count()==6
+    assert page.locator('#event-count').inner_text().startswith('0/6 celebrations complete')
+    page.screenshot(path=str(event_preview/'01-celebration-menu.png'))
+    before=page.evaluate('memoryCount()')
+    for i,dish in enumerate(('adobo','tinola','pinakbet')):
+        page.locator('[data-event-id="sunday"][data-event-dish="'+dish+'"]').click()
+        assert page.locator('#clock').is_hidden()
+        assert page.locator('#scene [data-celebration-art="sunday"]').count()==1
+        play_added(dish,True)
+        assert page.locator('#event-result').get_attribute('data-new-dish')=='true'
+        assert page.evaluate('eventProgress("sunday")')==i+1
+        assert page.locator('#event-result').get_attribute('data-complete')==('true' if i==2 else 'false')
+        assert page.locator('#family-result').count()==0
+        if i==2:page.screenshot(path=str(event_preview/'02-sunday-complete.png'))
+        page.locator('#backmap').click()
+    assert page.evaluate('eventCount()')==1
+    assert page.evaluate('memoryCount()')==before
+    page.locator('[data-event-id="sunday"][data-event-dish="adobo"]').click()
+    play_added('adobo',True)
+    assert page.locator('#event-result').get_attribute('data-new-dish')=='false'
+    assert page.evaluate('eventCount()')==1
+    page.locator('#backmap').click()
+    page.locator('[data-event-id="noche"][data-event-dish="adobo"]').click()
+    assert page.locator('#scene [data-celebration-art="noche"]').count()==1
+    page.screenshot(path=str(event_preview/'03-noche-buena.png'))
+    page.locator('#menu').click()
+    assert page.evaluate('eventProgress("noche")')==0
+    assert page.evaluate('runEvent===null && chosenEvent===null')
+    if not os.getenv('INJECT_HTML'):page.reload()
+    assert page.evaluate('eventCount()')==1
+    page.locator('#events').click()
+    assert page.locator('#event-count').inner_text().startswith('1/6 celebrations complete')
+    page.locator('#events-back').click()
+    page.locator('#start').click()
+    assert page.locator('#scene [data-celebration-art]').count()==0
+    page.locator('#menu').click()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

@@ -48,3 +48,6 @@ Optional requests from Inay, Tatay, Lola, Lolo, Ate and Bunso. All 19 dishes are
 
 ## v1.3.0-dev1 — Home progression
 Six permanent home rewards unlock at 1, 2, 4, 6, 9 and 12 unique meal memories. Garden: herb corner, flowering trellis, family orchard. Kitchen: ceramic display, capiz-style window, heirloom cabinet. Independent equipment slots, no currency or spending, return to classic any time. Illustrations appear in actual cooking and garden scenes and preserve gesture lanes. Earlier mastery themes and utensil rewards remain separate. Tests use two genuinely completed requests for first unlocks and explicit high-memory fixtures for later milestone render checks.
+
+## v1.4.0-dev1 — Special occasions
+Six optional celebrations available anytime: Sunday lunch, birthday handaan, barangay fiesta, Noche Buena, family reunion, and rainy-day merienda. Three existing dishes per event, 18 unique event-dish milestones and six completion memories. Event-specific decoration and family reaction, persistent progress, return to event menu after serving. No timer, no mandatory calendar or network, no duplicate progress on replay, no cross-credit to ordinary meal memories. Tests complete Sunday lunch through real gestures and verify replay, abandonment, and saved progress. This phase reuses the 19 existing recipes rather than adding new recipes.

@@ -1,0 +1,43 @@
+name: Sign Android release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - run: gradle :app:assembleRelease --no-daemon
+      - name: Sign with repository-owned release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LUTO_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.LUTO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LUTO_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.LUTO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing LUTO_KEYSTORE_BASE64}" "${KS_PASS:?Missing LUTO_KEYSTORE_PASSWORD}" "${KEY_ALIAS:?Missing LUTO_KEY_ALIAS}" "${KEY_PASS:?Missing LUTO_KEY_PASSWORD}"
+          KEYSTORE="$RUNNER_TEMP/luto-release.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/luto-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out Luto-ni-Inay-release.apk "$RUNNER_TEMP/luto-aligned.apk"
+          "$TOOLS/apksigner" verify --verbose Luto-ni-Inay-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luto-ni-Inay-signed-release
+          path: Luto-ni-Inay-release.apk
+          if-no-files-found: error

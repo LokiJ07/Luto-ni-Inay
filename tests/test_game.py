@@ -32,6 +32,12 @@ with sync_playwright() as p:
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==19
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
+    page.locator('#family').click()
+    assert page.locator('.family-card').count()==6
+    assert page.locator('#family-count').inner_text().startswith('0/19 meal memories')
+    assert page.locator('[data-request-person="inay"][data-request-recipe="adobo"]').is_enabled()
+    assert page.locator('[data-request-person="bunso"][data-request-recipe="halo"]').is_disabled()
+    page.locator('#family-back').click()
     page.locator('#decor').click()
     assert page.locator('[data-theme="fiesta"]').is_disabled()
     assert page.locator('[data-garden="copper"]').is_disabled()
@@ -341,7 +347,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':height})
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
-        for control in ('start','daily','book','tools','decor'):
+        for control in ('start','daily','family','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==19
     assert page.evaluate("window.lutoBack()") is False
@@ -374,6 +380,42 @@ with sync_playwright() as p:
     assert page.evaluate("(()=>{let old=recipe;recipe='flan';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
     assert page.evaluate("(()=>{let old=recipe;recipe='lumpia';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
     assert len(list(new_actions.glob('*.png')))==18
+    # Full optional request playthrough, repeat and save persistence.
+    family_preview=ROOT/'gameplay-preview'/'family';family_preview.mkdir(parents=True,exist_ok=True)
+    page.locator('#family').click()
+    assert page.locator('[data-request-person]').count()==19
+    page.screenshot(path=str(family_preview/'01-family-table.png'))
+    page.locator('[data-request-person="inay"][data-request-recipe="adobo"]').click()
+    assert page.locator('#clock').is_hidden()
+    assert page.evaluate("runRequest.person==='inay' && runRequest.id==='adobo'")
+    play_added('adobo',True)
+    assert page.locator('#family-result').get_attribute('data-new-memory')=='true'
+    assert page.evaluate('memoryCount()')==1
+    assert page.locator('#scene .family-table').count()==1
+    page.screenshot(path=str(family_preview/'02-inay-meal.png'))
+    page.locator('#replay').click()
+    play_added('adobo',True)
+    assert page.locator('#family-result').get_attribute('data-new-memory')=='false'
+    assert page.evaluate('memoryCount()')==1
+    page.locator('#backmap').click()
+    page.locator('#family').click()
+    page.locator('[data-request-person="bunso"][data-request-recipe="halo"]').click()
+    play_added('halo',True)
+    assert page.locator('#family-result').get_attribute('data-new-memory')=='true'
+    assert page.evaluate('memoryCount()')==2
+    page.screenshot(path=str(family_preview/'03-bunso-meal.png'))
+    page.locator('#backmap').click()
+    if not os.getenv('INJECT_HTML'):page.reload()
+    assert page.evaluate('memoryCount()')==2
+    page.locator('#family').click()
+    assert page.locator('#family-count').inner_text().startswith('2/19 meal memories')
+    page.locator('[data-request-person="lola"][data-request-recipe="kare"]').click()
+    page.locator('#menu').click()
+    assert page.evaluate('memoryCount()')==2
+    assert page.evaluate('runRequest===null && selectedRequest===null')
+    page.locator('#start').click()
+    assert page.evaluate('runRequest===null')
+    page.locator('#menu').click()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

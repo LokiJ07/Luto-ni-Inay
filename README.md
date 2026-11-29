@@ -42,3 +42,6 @@ Adds Halo-Halo and Chicken Inasal, with eight new swipe interaction types: shave
 
 ## v1.1.0-dev2
 Five more dishes: Sisig, Kare-Kare, Cheese Puto, Ukoy and Chicken Pastil, expanding to 19 recipes. Adds minced pork, peanut mortar, steaming cups, fritter shaping and turning, chicken shredding, banana leaf filling and folding. Each has an individual environment and finished dish illustration. The same swipe-only model and sequential unlocks are retained, with new save keys for new dishes. Full regression and screenshot gallery extended to nineteen recipes. Simplified game recipes, not real-world food preparation or safety instructions.
+
+## v1.2.0-dev1 — Family table
+Optional requests from Inay, Tatay, Lola, Lolo, Ate and Bunso. All 19 dishes are assigned as character favorites; only unlocked recipes can be requested. Requests are always relaxed, and completing a requested meal records one persistent memory per character/dish, independent of score; replay cannot duplicate memories. Animated procedural portraits, personal dialogue and family serving scenes. Existing saves, daily challenge and recipe mastery are unchanged. Automated coverage includes first-time request, repeat, distinct character, abandonment and reload persistence. Future phases may use memories for home rewards and story chapters.

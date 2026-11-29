@@ -45,3 +45,6 @@ Five more dishes: Sisig, Kare-Kare, Cheese Puto, Ukoy and Chicken Pastil, expand
 
 ## v1.2.0-dev1 — Family table
 Optional requests from Inay, Tatay, Lola, Lolo, Ate and Bunso. All 19 dishes are assigned as character favorites; only unlocked recipes can be requested. Requests are always relaxed, and completing a requested meal records one persistent memory per character/dish, independent of score; replay cannot duplicate memories. Animated procedural portraits, personal dialogue and family serving scenes. Existing saves, daily challenge and recipe mastery are unchanged. Automated coverage includes first-time request, repeat, distinct character, abandonment and reload persistence. Future phases may use memories for home rewards and story chapters.
+
+## v1.3.0-dev1 — Home progression
+Six permanent home rewards unlock at 1, 2, 4, 6, 9 and 12 unique meal memories. Garden: herb corner, flowering trellis, family orchard. Kitchen: ceramic display, capiz-style window, heirloom cabinet. Independent equipment slots, no currency or spending, return to classic any time. Illustrations appear in actual cooking and garden scenes and preserve gesture lanes. Earlier mastery themes and utensil rewards remain separate. Tests use two genuinely completed requests for first unlocks and explicit high-memory fixtures for later milestone render checks.

@@ -17,6 +17,9 @@ with sync_playwright() as p:
         page.evaluate("Object.defineProperty(window, 'localStorage', {value: {getItem:k=>window._store?.[k],setItem:(k,v)=>(window._store??={})[k]=v}})")
         page.set_content((ROOT/'app/src/main/assets/index.html').read_text())
     else: page.goto(URL)
+    assert page.locator('#sinigang').is_disabled()
+    assert page.locator('#torta').is_disabled()
+    assert page.locator('.dish-icon').count()==5
     page.get_by_role('button',name='Magsimula').click()
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
@@ -27,6 +30,8 @@ with sync_playwright() as p:
     def wait_step(name):
         page.get_by_text(name,exact=True).wait_for(timeout=3000)
     def swipe(a,b):gesture([a,b])
+    swipe((746,111),(590,255));assert page.locator('#counter').inner_text()=='1/8 · 0/3'
+    assert page.evaluate('tilled.has(2)')
     swipe((700,310),(210,110));assert page.locator('#counter').inner_text()=='1/8 · 0/3'
     page.locator('#hint').click();assert page.locator('.guide').count()==0
     page.locator('#hint').click();assert page.locator('.guide').count()>0
@@ -142,6 +147,15 @@ with sync_playwright() as p:
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★☆')
     assert page.locator('#quality').inner_text()=='Accuracy: 78% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
+    page.locator('#backmap').click()
+    assert page.locator('.map-progress').inner_text()=='5/5 dishes cooked'
+    for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
+    page.locator('#hint').click();assert page.locator('#hint').get_attribute('aria-pressed')=='false'
+    if not os.getenv('INJECT_HTML'):
+        page.reload()
+        assert page.locator('#hint').get_attribute('aria-pressed')=='false'
+        assert page.locator('#sound').get_attribute('aria-pressed')=='false'
+        assert page.locator('.map-progress').inner_text()=='5/5 dishes cooked'
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

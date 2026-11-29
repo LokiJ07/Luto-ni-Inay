@@ -51,6 +51,8 @@ with sync_playwright() as p:
         page.get_by_text(name,exact=True).wait_for(timeout=3000)
     def swipe(a,b):gesture([a,b])
     moodshot('adobo','GULAYAN')
+    assert page.locator('[data-growth="seed"]').count()==3
+    assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
     def adjust_heat(wrong_first=False):
         wait_step('Ayusin ang apoy')
@@ -67,11 +69,23 @@ with sync_playwright() as p:
     swipe((700,310),(210,110));assert page.locator('#counter').inner_text()=='1/9 · 0/3'
     page.locator('#hint').click();assert page.locator('.guide').count()==0
     page.locator('#hint').click();assert page.locator('.guide').count()>0
-    gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Ani na!')
+    gesture([(132,110),(210,110)])
+    assert page.locator('[data-growth="seed"]').count()==2
+    # Intermediate stage timing is verified deterministically in capture_gameplay.py.
+    # Here test the natural final state and independent growth without polling short-lived states.
+    page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=5000)
+    assert page.locator('[data-growth="seed"]').count()==2
+    assert page.evaluate('growthProgress(0)')==1
+    assert page.locator('#instruction').inner_text()=='Diligan ang bawang'
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    assert page.locator('#instruction').inner_text()=='Diligan ang bawang'
+    wait_step('Ani na!')
+    assert page.locator('[data-growth="ready"]').count()==3
     for x in (210,400,590):swipe((x,236),(x,145))
     wait_step('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
+    assert page.locator('.kitchen-life').count()==1
     for x in (280,360,440,520):swipe((x,165),(x,275))
     wait_step('Ilagay ang bawang at manok')
     swipe((118,175),(540,215));swipe((118,275),(540,215))
@@ -311,6 +325,26 @@ with sync_playwright() as p:
     assert page.locator('#start').is_visible()
     assert len(list(moods.glob('*.png')))==23
     assert len(set(page.evaluate('Object.values(atmospheres).map(x=>x[0])')))==12
+    assert page.evaluate('growthFrame')==0
+    # Cancelling another pointer must not cancel the active watering gesture.
+    page.locator('#relax').click()
+    page.locator('#start').click()
+    page.mouse.move(*coord(132,110));page.mouse.down()
+    assert page.evaluate('active!==null')
+    page.evaluate("scene.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,bubbles:true}))")
+    assert page.evaluate('active!==null')
+    page.mouse.move(*coord(210,110));page.mouse.up()
+    assert page.evaluate('plantedAt[0]!==null')
+    # Back during an active growth frame must cancel the old run and reset seeds on replay.
+    assert page.evaluate('window.lutoBack()') is True
+    assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
+    page.locator('#start').click()
+    assert page.locator('[data-growth="seed"]').count()==3
+    page.locator('#menu').click()
+    assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
+    # Recipe-specific vessel and pre-cook art checks, without changing score or progression.
+    assert page.evaluate("(()=>{let old=recipe;recipe='flan';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
+    assert page.evaluate("(()=>{let old=recipe;recipe='lumpia';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

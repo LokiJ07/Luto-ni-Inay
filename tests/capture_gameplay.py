@@ -1,5 +1,5 @@
 from pathlib import Path
-import math, shutil, os
+import math, shutil, os, base64
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
@@ -29,7 +29,11 @@ with sync_playwright() as p:
     def wait(name):page.get_by_text(name,exact=True).wait_for(timeout=5000)
     snap('01-recipe-map')
     page.locator('#start').click();wait('Diligan ang bawang');snap('02-garden')
-    gesture([(132,110),(210,110),(400,110),(590,110)]);wait('Ani na!');snap('03-harvest')
+    # Record the real-time growth sequence without waiting for narrow intermediate states.
+    gesture([(132,110),(210,110)])
+    page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=5000)
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait('Ani na!');snap('03-harvest')
     for x in (210,400,590):swipe((x,236),(x,145))
     wait('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
@@ -50,6 +54,41 @@ with sync_playwright() as p:
     video.save_as(str(OUT/'adobo-gameplay.webm'))
     old=Path(video.path())
     if old.name!='adobo-gameplay.webm':old.unlink(missing_ok=True)
+    # Capture exact intermediate growth states in a separate browser page with
+    # Playwright's controlled clock. All watering still uses real pointer gestures.
+    # The video above is real-time and is not clock-controlled.
+    from datetime import datetime, timezone, timedelta
+    frame_context=browser.new_context(viewport={'width':960,'height':540},device_scale_factor=1)
+    page=frame_context.new_page()
+    epoch=datetime(2026,1,1,tzinfo=timezone.utc)
+    page.clock.install(time=epoch)
+    page.clock.pause_at(epoch+timedelta(seconds=5))
+    page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
+    page.locator('#start').evaluate('el=>el.click()')
+    growth_shots=[]
+    cdp=frame_context.new_cdp_session(page)
+    def growth_snap(name):
+        dest=OUT/(name+'.png');dest.write_bytes(base64.b64decode(cdp.send('Page.captureScreenshot',{'format':'png','fromSurface':True})['data']));growth_shots.append(dest)
+    assert page.locator('[data-growth="seed"]').count()==3
+    growth_snap('growth-01-seed')
+    # Single pointer move avoids any dependency on browser frame pacing.
+    page.mouse.move(*coord(132,110));page.mouse.down()
+    page.mouse.move(*coord(210,110));page.mouse.up()
+    page.clock.run_for(430)
+    assert page.locator('[data-plant="0"][data-growth="sprout"]').count()==1
+    growth_snap('growth-02-sprout')
+    page.clock.run_for(470)
+    assert page.locator('[data-plant="0"][data-growth="growing"]').count()==1
+    growth_snap('growth-03-growing')
+    page.clock.run_for(600)
+    assert page.locator('[data-plant="0"][data-growth="ready"]').count()==1
+    page.mouse.move(*coord(132,110));page.mouse.down()
+    page.mouse.move(*coord(590,110));page.mouse.up()
+    page.clock.run_for(1600)
+    assert page.locator('[data-growth="ready"]').count()==3
+    assert page.locator('#instruction').inner_text()=='Ani na!'
+    growth_snap('growth-04-ready')
+    frame_context.close()
     browser.close()
 shutil.copyfile(ASSETS/'index.html',OUT/'playable.html')
 sheet=Image.new('RGB',(1440,900),'#203c32')
@@ -80,3 +119,10 @@ for i,p in enumerate(scenes):
     im=Image.open(p).convert('RGB');im.thumbnail((490,235));x=(i%3)*500+5;y=(i//3)*260+4
     mosaic.paste(im,(x,y));ImageDraw.Draw(mosaic).text((x+6,y+238),p.stem,fill='white')
 mosaic.save(OUT/'environment-gallery.jpg',quality=92)
+
+# Seed-to-harvest captures from a separate, clock-controlled gameplay session.
+growth_sheet=Image.new('RGB',(1440,850),'#203c32')
+for i,p in enumerate(growth_shots):
+    im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
+    growth_sheet.paste(im,(x,y));ImageDraw.Draw(growth_sheet).text((x+6,y+404),p.stem,fill='white')
+growth_sheet.save(OUT/'seed-to-harvest.jpg',quality=94)

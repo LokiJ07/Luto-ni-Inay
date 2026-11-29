@@ -88,6 +88,60 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang gulay')
     page.locator('#menu').click()
     page.get_by_role('button',name='Magsimula').click();wait_step('Diligan ang bawang')
+    def run_new(recipe, water, harvest, third, fourth, fifth, sixth, seventh, last, actions, torta=False):
+        page.locator('#menu').click()
+        page.locator('#'+recipe).click()
+        wait_step(water)
+        gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step(harvest)
+        for x in (210,400,590):swipe((x,236),(x,145))
+        wait_step(third)
+        if torta:
+            for x in (210,400,590):swipe((x,236),(x,145))
+        else:
+            for x in (245,400,555):swipe((x-35,245),(x+45,245))
+        wait_step(fourth)
+        if torta:
+            for x in (245,400,555):swipe((x-35,245),(x+45,245))
+        else:
+            for x in (280,360,440,520):swipe((x,165),(x,275))
+        wait_step(fifth)
+        if torta:
+            gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+        else:
+            swipe((118,175),(540,215));swipe((118,275),(540,215))
+        wait_step(sixth)
+        if torta:
+            swipe((118,175),(540,215));swipe((118,275),(540,215))
+        else:
+            for y in (155,229,303):swipe((125,y),(540,215))
+        wait_step(seventh)
+        if torta: swipe((400,240),(400,140))
+        else: gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+        wait_step(last)
+        swipe((230,215),(600,211));wait_step('Masarap! ★★★')
+        assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
+        assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe)==str(actions)
+        assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe+'-quality')=='100'
+    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',18,True)
+    run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',21)
+    run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',21)
+    page.locator('#menu').click();page.locator('#start').click()
+    gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Ani na!')
+    for _ in range(6):swipe((210,236),(210,325))
+    for x in (210,400,590):swipe((x,236),(x,145))
+    wait_step('Balatan ang bawang')
+    for x in (245,400,555):swipe((x-35,245),(x+45,245))
+    wait_step('Hiwain ang bawang')
+    for x in (280,360,440,520):swipe((x,165),(x,275))
+    wait_step('Ilagay ang bawang at manok')
+    swipe((118,175),(540,215));swipe((118,275),(540,215))
+    wait_step('Timplahan ang adobo')
+    for y in (155,229,303):swipe((125,y),(540,215))
+    wait_step('Pakuluan at haluin')
+    gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+    wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★☆')
+    assert page.locator('#quality').inner_text()=='Accuracy: 78% · 6 retry attempts'
+    assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

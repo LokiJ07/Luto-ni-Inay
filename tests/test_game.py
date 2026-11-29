@@ -347,7 +347,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':height})
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
-        for control in ('start','daily','family','events','book','tools','decor'):
+        for control in ('start','daily','family','events','legacy','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==19
     assert page.evaluate("window.lutoBack()") is False
@@ -498,6 +498,70 @@ with sync_playwright() as p:
     page.locator('#events-back').click()
     page.locator('#start').click()
     assert page.locator('#scene [data-celebration-art]').count()==0
+    page.locator('#menu').click()
+    # Story uses actual completed dishes, memories and events, then explicit later milestone fixtures.
+    legacy_preview=ROOT/'gameplay-preview'/'legacy';legacy_preview.mkdir(parents=True,exist_ok=True)
+    page.locator('#legacy').click()
+    assert page.locator('[data-chapter]').count()==6
+    assert page.locator('[data-chapter="1"]').is_disabled()
+    assert page.evaluate('advanceLegacy(5)') is False
+    page.screenshot(path=str(legacy_preview/'01-story-map.png'))
+    for i in (0,1):
+        page.locator('[data-chapter="'+str(i)+'"]').click()
+        assert page.locator('#legacy-continue').is_enabled()
+        page.locator('#legacy-continue').click()
+        assert page.evaluate('legacyStage')==i+1
+        page.locator('#legacy-chapter-back').click()
+    page.locator('[data-chapter="2"]').click()
+    assert page.locator('#legacy-continue').is_disabled()
+    page.screenshot(path=str(legacy_preview/'02-chapter-goals.png'))
+    page.locator('#legacy-chapter-back').click()
+    page.locator('#legacy-collections').click()
+    assert page.locator('[data-collection-dish]').count()==19
+    assert page.locator('[data-collection-dish][data-collected="true"]').count()==19
+    page.screenshot(path=str(legacy_preview/'03-collections.png'))
+    page.locator('#collections-back').click()
+    # Later requirements are fixture-backed, so the test does not claim that
+    # all six events and all memories have been played by hand.
+    page.evaluate("Object.entries(family).forEach(([p,f])=>f.favorites.forEach(id=>familyRecords[requestKey(p,id)]=true));celebrations.noche.dishes.forEach(id=>eventRecords['noche:'+id]=true);putSave('luto-family-memories',familyRecords);putSave('luto-celebrations',eventRecords)")
+    for i in (2,3,4):
+        page.locator('[data-chapter="'+str(i)+'"]').click()
+        assert page.locator('#legacy-continue').is_enabled()
+        page.locator('#legacy-continue').click()
+        assert page.evaluate('legacyStage')==i+1
+        page.locator('#legacy-chapter-back').click()
+    if not os.getenv('INJECT_HTML'):
+        page.reload()
+        assert page.evaluate('legacyStage')==5
+        page.locator('#legacy').click()
+    page.locator('[data-chapter="5"]').click()
+    page.locator('#legacy-continue').click()
+    assert page.evaluate('runLegacy') is True
+    assert page.locator('#clock').is_hidden()
+    page.locator('#menu').click()
+    assert page.evaluate('legacyStage')==5
+    assert page.evaluate('runLegacy===false && chosenLegacy===false')
+    page.locator('#legacy').click()
+    page.locator('[data-chapter="5"]').click()
+    page.locator('#legacy-continue').click()
+    play_added('adobo',True)
+    assert page.locator('#legacy-result').count()==1
+    assert page.locator('#scene .legacy-finale-table [data-family-character]').count()==6
+    assert page.evaluate('legacyDone()') is True
+    page.screenshot(path=str(legacy_preview/'04-family-finale.png'))
+    page.locator('#backmap').click()
+    assert page.locator('#legacy-ending').is_visible()
+    page.screenshot(path=str(legacy_preview/'05-epilogue.png'))
+    page.locator('#legacy-freecook').click()
+    if not os.getenv('INJECT_HTML'):page.reload()
+    assert page.evaluate('legacyDone()') is True
+    page.locator('#start').click()
+    assert page.evaluate('runLegacy') is False
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait_step('Ani na!')
+    for x in (210,400,590):swipe((x,236),(x,145))
+    wait_step('Balatan ang bawang')
+    assert page.locator('#scene [data-legacy-keepsake="true"]').count()==1
     page.locator('#menu').click()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')

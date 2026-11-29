@@ -29,7 +29,18 @@ with sync_playwright() as p:
     def wait(name):page.get_by_text(name,exact=True).wait_for(timeout=5000)
     snap('01-recipe-map')
     page.locator('#start').click();wait('Diligan ang bawang');snap('02-garden')
-    gesture([(132,110),(210,110),(400,110),(590,110)]);wait('Ani na!');snap('03-harvest')
+    growth_shots=[]
+    def growth_snap(name):
+        dest=OUT/(name+'.png');page.screenshot(path=str(dest));growth_shots.append(dest)
+    growth_snap('growth-01-seed')
+    gesture([(132,110),(210,110)])
+    page.locator('[data-plant="0"][data-growth="sprout"]').wait_for(timeout=2500)
+    growth_snap('growth-02-sprout')
+    page.locator('[data-plant="0"][data-growth="growing"]').wait_for(timeout=2500)
+    growth_snap('growth-03-growing')
+    page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=2500)
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait('Ani na!');growth_snap('growth-04-ready');snap('03-harvest')
     for x in (210,400,590):swipe((x,236),(x,145))
     wait('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
@@ -80,3 +91,10 @@ for i,p in enumerate(scenes):
     im=Image.open(p).convert('RGB');im.thumbnail((490,235));x=(i%3)*500+5;y=(i//3)*260+4
     mosaic.paste(im,(x,y));ImageDraw.Draw(mosaic).text((x+6,y+238),p.stem,fill='white')
 mosaic.save(OUT/'environment-gallery.jpg',quality=92)
+
+# Seed-to-harvest captures from the same recorded playthrough.
+growth_sheet=Image.new('RGB',(1440,850),'#203c32')
+for i,p in enumerate(growth_shots):
+    im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
+    growth_sheet.paste(im,(x,y));ImageDraw.Draw(growth_sheet).text((x+6,y+404),p.stem,fill='white')
+growth_sheet.save(OUT/'seed-to-harvest.jpg',quality=94)

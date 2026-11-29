@@ -144,3 +144,12 @@ for i,p in enumerate(family):
     im=Image.open(p).convert('RGB');im.thumbnail((1430,400));x=(1440-im.width)//2;y=i*425+4
     sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
 sheet.save(OUT/'family-gallery.jpg',quality=94)
+
+# Home reward previews: first three from earned memories; later milestones use test fixtures.
+home=sorted((OUT/'home').glob('*.png'))
+assert len(home)==7
+sheet=Image.new('RGB',(1440,((len(home)+1)//2)*425),'#203c32')
+for i,p in enumerate(home):
+    im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
+    sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
+sheet.save(OUT/'home-gallery.jpg',quality=94)

@@ -416,6 +416,50 @@ with sync_playwright() as p:
     page.locator('#start').click()
     assert page.evaluate('runRequest===null')
     page.locator('#menu').click()
+    # Two real completed meal memories unlock the first garden and kitchen reward.
+    home_preview=ROOT/'gameplay-preview'/'home';home_preview.mkdir(parents=True,exist_ok=True)
+    page.locator('#decor').click()
+    page.locator('#home-upgrades').click()
+    assert page.locator('#home-progress').inner_text().startswith('2/19 meal memories')
+    assert page.locator('[data-home-choice="herbs"]').is_enabled()
+    assert page.locator('[data-home-choice="ceramics"]').is_enabled()
+    assert page.locator('[data-home-choice="orchard"]').is_disabled()
+    assert page.evaluate("equipHome('garden','orchard')") is False
+    assert page.evaluate("equipHome('kitchen','herbs')") is False
+    page.locator('[data-home-choice="herbs"]').click()
+    page.locator('[data-home-choice="ceramics"]').click()
+    assert page.evaluate("homeChoice('garden')==='herbs' && homeChoice('kitchen')==='ceramics'")
+    page.screenshot(path=str(home_preview/'01-home-upgrades.png'))
+    page.locator('#home-back').click()
+    page.locator('#decorback').click()
+    page.locator('#start').click()
+    assert page.locator('#scene [data-home-slot="garden"][data-home-decor="herbs"]').count()==1
+    page.screenshot(path=str(home_preview/'02-upgraded-garden.png'))
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait_step('Ani na!')
+    for x in (210,400,590):swipe((x,236),(x,145))
+    wait_step('Balatan ang bawang')
+    assert page.locator('#scene [data-home-slot="kitchen"][data-home-decor="ceramics"]').count()==1
+    page.screenshot(path=str(home_preview/'03-upgraded-kitchen.png'))
+    page.locator('#menu').click()
+    if not os.getenv('INJECT_HTML'):page.reload()
+    assert page.evaluate("homeChoice('garden')==='herbs' && homeChoice('kitchen')==='ceramics'")
+    # Fixture high-memory profiles for later cosmetic milestones (not real earned rewards).
+    page.evaluate("Object.entries(family).forEach(([p,f])=>f.favorites.forEach(id=>familyRecords[requestKey(p,id)]=true))")
+    for slot,id in [('garden','trellis'),('garden','orchard'),('kitchen','window'),('kitchen','heirloom')]:
+        assert page.evaluate("([slot,id])=>equipHome(slot,id)",[slot,id])
+        assert page.evaluate("([slot,id])=>homeChoice(slot)===id",[slot,id])
+        page.locator('#start').click()
+        if slot=='kitchen':
+            gesture([(132,110),(210,110),(400,110),(590,110)])
+            wait_step('Ani na!')
+            for x in (210,400,590):swipe((x,236),(x,145))
+            wait_step('Balatan ang bawang')
+        assert page.locator('#scene [data-home-decor="'+id+'"]').count()==1
+        page.screenshot(path=str(home_preview/('fixture-'+id+'.png')))
+        page.locator('#menu').click()
+    assert page.evaluate("equipHome('garden','classic')")
+    assert page.evaluate("homeChoice('garden')")== 'classic'
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

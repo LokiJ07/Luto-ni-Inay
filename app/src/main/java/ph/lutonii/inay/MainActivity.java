@@ -11,6 +11,8 @@ import android.view.WindowInsetsController;
 import android.os.Build;
 public class MainActivity extends Activity {
     private WebView game;
+    private AlertDialog exitDialog;
+    private boolean backPending;
     private void immersive(){
         if(Build.VERSION.SDK_INT>=30){
             WindowInsetsController c=getWindow().getInsetsController();
@@ -37,6 +39,20 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus)immersive();}
     @Override protected void onPause(){if(game!=null)game.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();immersive();}
-    @Override public void onBackPressed(){if(game==null){super.onBackPressed();return;}game.evaluateJavascript("window.lutoBack ? window.lutoBack() : false",result->{if(!"true".equals(result)&&!isFinishing())new AlertDialog.Builder(this).setTitle("Luto ni Inay").setMessage("Exit the kitchen? Completed recipes are saved.").setNegativeButton("Stay",null).setPositiveButton("Exit",(d,which)->finish()).show();});}
-    @Override protected void onDestroy(){if(game!=null){game.destroy();game=null;}super.onDestroy();}
+    @Override public void onBackPressed(){
+        if(game==null){super.onBackPressed();return;}
+        if(backPending||(exitDialog!=null&&exitDialog.isShowing()))return;
+        backPending=true;
+        game.evaluateJavascript("window.lutoBack ? window.lutoBack() : false",result->{
+            backPending=false;
+            if(!"true".equals(result)&&!isFinishing()&&!isDestroyed()){
+                exitDialog=new AlertDialog.Builder(this).setTitle("Luto ni Inay")
+                    .setMessage("Exit the kitchen? Completed recipes and memories are saved.")
+                    .setNegativeButton("Stay",null).setPositiveButton("Exit",(d,which)->finish()).create();
+                exitDialog.setOnDismissListener(d->exitDialog=null);
+                exitDialog.show();
+            }
+        });
+    }
+    @Override protected void onDestroy(){if(exitDialog!=null){exitDialog.dismiss();exitDialog=null;}if(game!=null){game.destroy();game=null;}super.onDestroy();}
 }

@@ -20,6 +20,10 @@ with sync_playwright() as p:
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==5
+    page.locator('#book').click()
+    assert page.locator('#book-count').inner_text().startswith('0/5 collected')
+    assert page.locator('[data-collected="false"]').count()==5
+    page.locator('#bookback').click()
     page.get_by_role('button',name='Magsimula').click()
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
@@ -30,9 +34,19 @@ with sync_playwright() as p:
     def wait_step(name):
         page.get_by_text(name,exact=True).wait_for(timeout=3000)
     def swipe(a,b):gesture([a,b])
-    swipe((746,111),(590,255));assert page.locator('#counter').inner_text()=='1/8 · 0/3'
+    def adjust_heat(wrong_first=False):
+        wait_step('Ayusin ang apoy')
+        assert page.evaluate('heat')==0
+        if wrong_first:
+            swipe((200,298),(600,298))
+            assert page.locator('#instruction').inner_text()=='Ayusin ang apoy'
+            assert page.evaluate('heat')==100
+        start=200+4*page.evaluate('heat')
+        target=200+4*page.evaluate('targetHeat()')
+        swipe((start,298),(target,298))
+    swipe((746,111),(590,255));assert page.locator('#counter').inner_text()=='1/9 · 0/3'
     assert page.evaluate('tilled.has(2)')
-    swipe((700,310),(210,110));assert page.locator('#counter').inner_text()=='1/8 · 0/3'
+    swipe((700,310),(210,110));assert page.locator('#counter').inner_text()=='1/9 · 0/3'
     page.locator('#hint').click();assert page.locator('.guide').count()==0
     page.locator('#hint').click();assert page.locator('.guide').count()>0
     gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Ani na!')
@@ -45,17 +59,17 @@ with sync_playwright() as p:
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait_step('Timplahan ang adobo')
     for y in (155,229,303):swipe((125,y),(540,215))
-    wait_step('Pakuluan at haluin')
+    adjust_heat();wait_step('Pakuluan at haluin')
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
-    assert '21 successful actions' in page.locator('#panel').inner_text()
+    assert '22 successful actions' in page.locator('#panel').inner_text()
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang bawang')
     assert page.locator('.track').get_attribute('aria-valuenow')=='0'
-    page.get_by_role('button',name='Menu').click();assert 'Best: 21 actions' in page.locator('#panel').inner_text()
+    page.get_by_role('button',name='Menu').click();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
     if not os.getenv('INJECT_HTML'):
-        page.reload();assert 'Best: 21 actions' in page.locator('#panel').inner_text()
-    else: assert page.evaluate("localStorage.getItem('luto-best')")=='21'
+        page.reload();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
+    else: assert page.evaluate("localStorage.getItem('luto-best')")=='22'
     for w,h in [(720,360),(360,720),(1280,720)]:
         page.set_viewport_size({'width':w,'height':h});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.set_viewport_size({'width':900,'height':500})
@@ -83,13 +97,13 @@ with sync_playwright() as p:
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait_step('Timplahan ang sinigang')
     for y in (155,229,303):swipe((125,y),(540,215))
-    wait_step('Pakuluan ang sinigang')
+    adjust_heat();wait_step('Pakuluan ang sinigang')
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain ang sinigang');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert 'Sinigang na Baboy is ready' in page.locator('#panel').inner_text()
-    assert page.evaluate("localStorage.getItem('luto-best-sinigang')")=='21'
-    assert page.evaluate("localStorage.getItem('luto-best')")=='21'
+    assert page.evaluate("localStorage.getItem('luto-best-sinigang')")=='22'
+    assert page.evaluate("localStorage.getItem('luto-best')")=='22'
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang gulay')
     page.locator('#menu').click()
     page.get_by_role('button',name='Magsimula').click();wait_step('Diligan ang bawang')
@@ -119,7 +133,7 @@ with sync_playwright() as p:
             swipe((118,175),(540,215));swipe((118,275),(540,215))
         else:
             for y in (155,229,303):swipe((125,y),(540,215))
-        wait_step(seventh)
+        adjust_heat();wait_step(seventh)
         if torta: swipe((400,240),(400,140))
         else: gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
         wait_step(last)
@@ -127,12 +141,12 @@ with sync_playwright() as p:
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe)==str(actions)
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe+'-quality')=='100'
-    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',18,True)
-    run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',21)
-    run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',21)
+    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
+    run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
+    run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',22)
     page.locator('#menu').click();page.locator('#start').click()
     gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Ani na!')
-    for _ in range(6):swipe((210,236),(210,325))
+    for _ in range(5):swipe((210,236),(210,325))
     for x in (210,400,590):swipe((x,236),(x,145))
     wait_step('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
@@ -142,13 +156,18 @@ with sync_playwright() as p:
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait_step('Timplahan ang adobo')
     for y in (155,229,303):swipe((125,y),(540,215))
-    wait_step('Pakuluan at haluin')
+    adjust_heat(wrong_first=True);wait_step('Pakuluan at haluin')
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★☆')
-    assert page.locator('#quality').inner_text()=='Accuracy: 78% · 6 retry attempts'
+    assert page.locator('#quality').inner_text()=='Accuracy: 79% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     page.locator('#backmap').click()
     assert page.locator('.map-progress').inner_text()=='5/5 dishes cooked'
+    page.locator('#book').click()
+    assert page.locator('[data-collected="true"]').count()==5
+    assert page.locator('#book-count').inner_text().startswith('5/5 collected')
+    assert 'Sampalok' in page.locator('.recipe-entry').nth(1).inner_text() or 'sampalok' in page.locator('.recipe-entry').nth(1).inner_text()
+    page.locator('#bookback').click()
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
     page.locator('#hint').click();assert page.locator('#hint').get_attribute('aria-pressed')=='false'
     if not os.getenv('INJECT_HTML'):

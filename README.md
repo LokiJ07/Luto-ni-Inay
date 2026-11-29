@@ -1,4 +1,4 @@
-# Luto ni Inay — v0.4.0
+# Luto ni Inay — v0.5.0
 
 Original offline Filipino 2D swipe-based cooking game. Five playable recipes: Adobong Manok, Sinigang na Baboy, Tortang Talong, Tinolang Manok and Pinakbet. Includes animated swipe paths, generated kitchen-like audio effects, crop artwork, roasting and flipping, and per-recipe accuracy records. Art and audio remain procedural prototype assets. Recipe sequences are simplified for play. No walking or joystick.
 
@@ -9,3 +9,6 @@ Install Python Playwright and Chromium: `pip install playwright`, `python -m pla
 
 ## v0.4.0
 Illustrated recipe map with sequential unlocks (existing completion records retained), optional swipe rake, crop labels, garden and kitchen vector refinements, expressive mentor feedback, and persistent sound/tutorial preferences. Raking is optional and has no scoring or waiting penalty. No new recipes or character movement. Visuals are still programmatic SVG illustrations, not hand-painted production assets.
+
+## v0.5.0
+Swipe heat slider with recipe-specific target zones, recoverable overheating, ingredient-by-ingredient pan rendering, liquid pouring feedback, vegetable washing basin, stove flame animations, improved plated dish and collectible recipe cards. Existing completion records and preferences remain compatible. Heat is a simplified game control, not a real-world cooking temperature or safety guide. Visual/audio assets remain procedural.

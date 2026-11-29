@@ -13,6 +13,11 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width': 900,'height': 500}, has_touch=True)
     errors=[]
     preview=ROOT/'gameplay-preview'/'finished-dishes';preview.mkdir(parents=True,exist_ok=True)
+    moods=ROOT/'gameplay-preview'/'environments';moods.mkdir(parents=True,exist_ok=True)
+    def moodshot(id,loc):
+        assert page.locator('#scene').get_attribute('data-mood')==id+'-'+loc
+        assert page.locator('#scene [data-atmosphere]').count()==1
+        page.screenshot(path=str(moods/(id+'-'+loc+'.png')))
     def capture_dish(id):
         assert page.locator('#scene [data-food="'+id+'"]').count()==1
         assert page.locator('#inay').evaluate("el=>el.classList.contains('proud')")
@@ -25,15 +30,15 @@ with sync_playwright() as p:
     else: page.goto(URL)
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
-    assert page.locator('.dish-icon').count()==10
+    assert page.locator('.dish-icon').count()==12
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
     page.locator('#decor').click()
     assert page.locator('[data-theme="fiesta"]').is_disabled()
     assert page.locator('[data-garden="copper"]').is_disabled()
     page.locator('#decorback').click()
     page.locator('#book').click()
-    assert page.locator('#book-count').inner_text().startswith('0/10 collected')
-    assert page.locator('[data-collected="false"]').count()==10
+    assert page.locator('#book-count').inner_text().startswith('0/12 collected')
+    assert page.locator('[data-collected="false"]').count()==12
     page.locator('#bookback').click()
     page.get_by_role('button',name='Magsimula').click()
     def coord(x,y):
@@ -45,6 +50,8 @@ with sync_playwright() as p:
     def wait_step(name):
         page.get_by_text(name,exact=True).wait_for(timeout=3000)
     def swipe(a,b):gesture([a,b])
+    moodshot('adobo','GULAYAN')
+    assert page.evaluate('ambience!==null')
     def adjust_heat(wrong_first=False):
         wait_step('Ayusin ang apoy')
         assert page.evaluate('heat')==0
@@ -64,7 +71,7 @@ with sync_playwright() as p:
     for x in (210,400,590):swipe((x,236),(x,145))
     wait_step('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
-    wait_step('Hiwain ang bawang')
+    wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
     for x in (280,360,440,520):swipe((x,165),(x,275))
     wait_step('Ilagay ang bawang at manok')
     swipe((118,175),(540,215));swipe((118,275),(540,215))
@@ -96,12 +103,12 @@ with sync_playwright() as p:
     wait_step('Ani na!')
     page.locator('#menu').click()
     page.get_by_role('button',name='Sinigang na Baboy').click()
-    wait_step('Diligan ang gulay')
+    wait_step('Diligan ang gulay');moodshot('sinigang','GULAYAN')
     page.locator('#sound').click()
     assert page.locator('#sound').get_attribute('aria-pressed')=='false'
     gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Anihin ang gulay')
     for x in (210,400,590):swipe((x,236),(x,145))
-    wait_step('Hugasan ang gulay')
+    wait_step('Hugasan ang gulay');moodshot('sinigang','KUSINA')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang kamatis')
     for x in (280,360,440,520):swipe((x,165),(x,275))
@@ -123,10 +130,10 @@ with sync_playwright() as p:
     def run_new(recipe, water, harvest, third, fourth, fifth, sixth, seventh, last, actions, torta=False):
         page.locator('#menu').click()
         page.locator('#'+recipe).click()
-        wait_step(water)
+        wait_step(water);moodshot(recipe,'GULAYAN')
         gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step(harvest)
         for x in (210,400,590):swipe((x,236),(x,145))
-        wait_step(third)
+        wait_step(third);moodshot(recipe,'KUSINA')
         if torta:
             for x in (210,400,590):swipe((x,236),(x,145))
         else:
@@ -176,10 +183,10 @@ with sync_playwright() as p:
     assert page.locator('#quality').inner_text()=='Accuracy: 79% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     page.locator('#backmap').click()
-    assert page.locator('.map-progress').inner_text()=='5/10 dishes cooked'
+    assert page.locator('.map-progress').inner_text()=='5/12 dishes cooked'
     page.locator('#book').click()
     assert page.locator('[data-collected="true"]').count()==5
-    assert page.locator('#book-count').inner_text().startswith('5/10 collected')
+    assert page.locator('#book-count').inner_text().startswith('5/12 collected')
     assert 'Sampalok' in page.locator('.recipe-entry').nth(1).inner_text() or 'sampalok' in page.locator('.recipe-entry').nth(1).inner_text()
     page.locator('#bookback').click()
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
@@ -188,7 +195,7 @@ with sync_playwright() as p:
         page.reload()
         assert page.locator('#hint').get_attribute('aria-pressed')=='false'
         assert page.locator('#sound').get_attribute('aria-pressed')=='false'
-        assert page.locator('.map-progress').inner_text()=='5/10 dishes cooked'
+        assert page.locator('.map-progress').inner_text()=='5/12 dishes cooked'
     # Full gesture-level completion for the five added dishes.
     page.locator('#menu').click()
     page.locator('#tools').click()
@@ -202,8 +209,12 @@ with sync_playwright() as p:
             page.locator('#menu').click()
             page.locator('#'+id).click()
         data=page.evaluate("steps.map(s=>({name:s.name,type:s.type,count:s.count}))")
+        seen=set()
         for s in data:
             wait_step(s['name'])
+            loc=page.locator('#location').inner_text()
+            if not already_started and loc not in seen:
+                moodshot(id,loc);seen.add(loc)
             kind=s['type']
             if kind=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
             elif kind in ('harvest','fry','roast'):
@@ -231,11 +242,11 @@ with sync_playwright() as p:
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
         if not already_started:capture_dish(id)
-    for id in ('turon','lumpia','pancit','monggo','flan'):play_added(id)
+    for id in ('turon','lumpia','pancit','monggo','flan','bicol','binignit'):play_added(id)
     page.locator('#backmap').click()
-    assert page.locator('.map-progress').inner_text()=='10/10 dishes cooked'
+    assert page.locator('.map-progress').inner_text()=='12/12 dishes cooked'
     page.locator('#book').click()
-    assert page.locator('[data-collected="true"]').count()==10
+    assert page.locator('[data-collected="true"]').count()==12
     page.locator('#bookback').click()
     page.locator('#tools').click()
     assert page.locator('[data-utensil="spatula"]').is_enabled()
@@ -244,7 +255,7 @@ with sync_playwright() as p:
     if not os.getenv('INJECT_HTML'):
         page.reload()
         assert page.evaluate("utensil")=='spatula'
-        assert page.locator('.map-progress').inner_text()=='10/10 dishes cooked'
+        assert page.locator('.map-progress').inner_text()=='12/12 dishes cooked'
     page.locator('#menu').click()
     page.locator('#decor').click()
     assert page.locator('[data-theme="fiesta"]').is_enabled()
@@ -290,7 +301,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         for control in ('start','daily','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
-    assert len(list(preview.glob('*.png')))==10
+    assert len(list(preview.glob('*.png')))==12
     assert page.evaluate("window.lutoBack()") is False
     page.locator('#book').click()
     assert page.evaluate("window.lutoBack()") is True
@@ -298,6 +309,8 @@ with sync_playwright() as p:
     page.locator('#start').click()
     assert page.evaluate("window.lutoBack()") is True
     assert page.locator('#start').is_visible()
+    assert len(list(moods.glob('*.png')))==23
+    assert len(set(page.evaluate('Object.values(atmospheres).map(x=>x[0])')))==12
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

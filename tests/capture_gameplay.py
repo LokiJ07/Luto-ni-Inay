@@ -1,5 +1,5 @@
 from pathlib import Path
-import math, shutil, os
+import math, shutil, os, base64
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
@@ -66,8 +66,9 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.locator('#start').evaluate('el=>el.click()')
     growth_shots=[]
+    cdp=frame_context.new_cdp_session(page)
     def growth_snap(name):
-        dest=OUT/(name+'.png');page.screenshot(path=str(dest));growth_shots.append(dest)
+        dest=OUT/(name+'.png');dest.write_bytes(base64.b64decode(cdp.send('Page.captureScreenshot',{'format':'png','fromSurface':True})['data']));growth_shots.append(dest)
     assert page.locator('[data-growth="seed"]').count()==3
     growth_snap('growth-01-seed')
     # Single pointer move avoids any dependency on browser frame pacing.

@@ -326,6 +326,25 @@ with sync_playwright() as p:
     assert len(list(moods.glob('*.png')))==23
     assert len(set(page.evaluate('Object.values(atmospheres).map(x=>x[0])')))==12
     assert page.evaluate('growthFrame')==0
+    # Cancelling another pointer must not cancel the active watering gesture.
+    page.locator('#relax').click()
+    page.locator('#start').click()
+    page.mouse.move(*coord(132,110));page.mouse.down()
+    assert page.evaluate('active!==null')
+    page.evaluate("scene.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,bubbles:true}))")
+    assert page.evaluate('active!==null')
+    page.mouse.move(*coord(210,110));page.mouse.up()
+    assert page.evaluate('plantedAt[0]!==null')
+    # Back during an active growth frame must cancel the old run and reset seeds on replay.
+    assert page.evaluate('window.lutoBack()') is True
+    assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
+    page.locator('#start').click()
+    assert page.locator('[data-growth="seed"]').count()==3
+    page.locator('#menu').click()
+    assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
+    # Recipe-specific vessel and pre-cook art checks, without changing score or progression.
+    assert page.evaluate("(()=>{let old=recipe;recipe='flan';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
+    assert page.evaluate("(()=>{let old=recipe;recipe='lumpia';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

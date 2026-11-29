@@ -33,3 +33,6 @@ Twelve playable dishes, including simplified Bicol Express and Binignit. Recipe-
 
 ## v1.0.0-rc3
 Individual planting beds begin with seeds/planting material. Watering starts a 1.4-second sprout-to-grown progression per bed, with no extra action or long waiting timer. Harvesting begins after all three are ready. This is a stylized accelerated game animation, not a literal crop-growing timeline. Added garden plants, flower pots, fruit tree/trellis, moving hen, butterflies, background neighbors, sheltered rainy-day details, curtains and recipe-specific kitchen props; no change to gesture hit zones or saved recipe scores. Actual growth-stage screenshots and gameplay video added to CI. All art/audio remains procedural.
+
+### RC3 stabilization
+Growth updates only affected plant groups and always commits the ready frame. Cancelled or unrelated pointers cannot corrupt the active gesture; pending motion frames and growth are cleaned up when leaving a recipe or backgrounding. Mute suspends sound; recipe-specific mixing bowls and pre-cook heat previews correct misleading visuals. Caramel instructions match the existing gesture. Regression covers interruption, replay reset, and vessels. Growth-stage stills use a controlled browser clock, separate from the real-time gameplay video.

@@ -273,6 +273,13 @@ with sync_playwright() as p:
         assert page.evaluate('theme')=='fiesta'
         assert page.evaluate('gardenSkin')=='festival'
         assert page.evaluate('dailyWins()')==1
+    page.locator('#menu').click()
+    for width,height in [(720,360),(960,432),(1280,720)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+        for control in ('start','daily','book','tools','decor'):
+            assert page.locator('#'+control).is_visible()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

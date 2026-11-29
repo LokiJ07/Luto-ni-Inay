@@ -18,3 +18,6 @@ Ten recipes, including turon, lumpia, pancit, monggo and leche flan. New wrappin
 
 ## v0.7.0
 Relaxed mode remains untimed with optional guidance. Challenge and daily modes use a 120-second target and 90% accuracy; missed targets do not prevent recipe completion. Daily selection is based on the device's local date and unlocked recipes; one win per date, repeatable for practice. Cosmetic kitchen and garden themes unlock at 3 and 7 mastered recipes. Previous recipe progress is preserved. Illustrations and audio remain procedural; no real-device performance benchmark is claimed.
+
+## v0.8.0
+Polished illustrated HUD, improved mentor portrait, richer SVG food and environment shading, compact landscape layout, frame-coalesced gesture redraws and scene transitions. CI records real Adobong Manok browser gameplay: screenshots, a silent WebM recording, a contact sheet, and the playable HTML file. The preview is browser gameplay, not a physical Android recording. Art is still original procedural vector illustration.

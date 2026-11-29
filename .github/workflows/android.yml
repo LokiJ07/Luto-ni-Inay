@@ -19,7 +19,7 @@ jobs:
       - run: python tests/capture_gameplay.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v0.8.0-gameplay-preview
+          name: Luto-ni-Inay-v0.9.0-gameplay-preview
           path: gameplay-preview/
           if-no-files-found: error
       - uses: actions/setup-java@v5
@@ -37,6 +37,6 @@ jobs:
       - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v0.8.0-debug
+          name: Luto-ni-Inay-v0.9.0-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

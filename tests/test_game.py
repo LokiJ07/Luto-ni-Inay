@@ -12,6 +12,12 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
     page=browser.new_page(viewport={'width': 900,'height': 500}, has_touch=True)
     errors=[]
+    preview=ROOT/'gameplay-preview'/'finished-dishes';preview.mkdir(parents=True,exist_ok=True)
+    def capture_dish(id):
+        assert page.locator('#scene [data-food="'+id+'"]').count()==1
+        assert page.locator('#inay').evaluate("el=>el.classList.contains('proud')")
+        page.wait_for_timeout(600)
+        page.screenshot(path=str(preview/(id+'.png')))
     page.on('pageerror',lambda e:errors.append(str(e)))
     if os.getenv("INJECT_HTML"):
         page.evaluate("Object.defineProperty(window, 'localStorage', {value: {getItem:k=>window._store?.[k],setItem:(k,v)=>(window._store??={})[k]=v}})")
@@ -69,6 +75,7 @@ with sync_playwright() as p:
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert '22 successful actions' in page.locator('#panel').inner_text()
+    capture_dish('adobo')
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang bawang')
     assert page.locator('.track').get_attribute('aria-valuenow')=='0'
     page.get_by_role('button',name='Menu').click();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
@@ -107,6 +114,7 @@ with sync_playwright() as p:
     wait_step('Ihain ang sinigang');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert 'Sinigang na Baboy is ready' in page.locator('#panel').inner_text()
+    capture_dish('sinigang')
     assert page.evaluate("localStorage.getItem('luto-best-sinigang')")=='22'
     assert page.evaluate("localStorage.getItem('luto-best')")=='22'
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang gulay')
@@ -146,6 +154,7 @@ with sync_playwright() as p:
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe)==str(actions)
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe+'-quality')=='100'
+        capture_dish(recipe)
     run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
     run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
     run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',22)
@@ -221,6 +230,7 @@ with sync_playwright() as p:
         wait_step('Masarap! ★★★')
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
+        if not already_started:capture_dish(id)
     for id in ('turon','lumpia','pancit','monggo','flan'):play_added(id)
     page.locator('#backmap').click()
     assert page.locator('.map-progress').inner_text()=='10/10 dishes cooked'
@@ -280,6 +290,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         for control in ('start','daily','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
+    assert len(list(preview.glob('*.png')))==10
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

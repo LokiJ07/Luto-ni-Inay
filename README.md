@@ -21,3 +21,6 @@ Relaxed mode remains untimed with optional guidance. Challenge and daily modes u
 
 ## v0.8.0
 Polished illustrated HUD, improved mentor portrait, richer SVG food and environment shading, compact landscape layout, frame-coalesced gesture redraws and scene transitions. CI records real Adobong Manok browser gameplay: screenshots, a silent WebM recording, a contact sheet, and the playable HTML file. The preview is browser gameplay, not a physical Android recording. Art is still original procedural vector illustration.
+
+## v0.9.0
+Shared layered 2D food illustrations for all ten dishes, distinct meat cuts, tomato wedges, okra cross sections, vegetable chunks, noodles and plated presentations. Improved chopping visuals, raw ingredient feedback, steam, serving, and Inay's idle/approval/proud animation. The automated suite captures all ten completed dishes; the preview retains real Adobo gameplay video and HTML. Art remains procedural SVG rather than hand-painted raster assets. No change to gesture rules or save keys.

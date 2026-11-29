@@ -60,3 +60,14 @@ for i,path in enumerate(shots):
     ImageDraw.Draw(sheet).text((x+6,y+270),path.stem,fill='white')
 sheet.save(OUT/'gameplay-contact-sheet.jpg',quality=92)
 print('Captured actual browser gameplay: 9 screenshots, silent WebM video, playable HTML and contact sheet')
+
+# Actual recipe completion frames captured by the regression suite.
+dishes=sorted((OUT/'finished-dishes').glob('*.png'))
+assert len(dishes)==10
+gallery=Image.new('RGB',(1500,1000),'#203c32')
+for i,path in enumerate(dishes):
+    im=Image.open(path).convert('RGB');im.thumbnail((490,270))
+    x=(i%3)*500+5;y=(i//3)*250+4
+    im.thumbnail((490,218));gallery.paste(im,(x,y))
+    ImageDraw.Draw(gallery).text((x+5,y+225),path.stem,fill='white')
+gallery.save(OUT/'finished-dishes-gallery.jpg',quality=93)

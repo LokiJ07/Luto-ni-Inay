@@ -63,6 +63,31 @@ with sync_playwright() as p:
         cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y,'id':1}]})
     cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     wait_step('Ani na!')
+    page.locator('#menu').click()
+    page.get_by_role('button',name='Sinigang na Baboy').click()
+    wait_step('Diligan ang gulay')
+    page.locator('#sound').click()
+    assert page.locator('#sound').get_attribute('aria-pressed')=='false'
+    gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Anihin ang gulay')
+    for x in (210,400,590):swipe((x,236),(x,145))
+    wait_step('Hugasan ang gulay')
+    for x in (245,400,555):swipe((x-35,245),(x+45,245))
+    wait_step('Hiwain ang kamatis')
+    for x in (280,360,440,520):swipe((x,165),(x,275))
+    wait_step('Ilagay ang sabaw at baboy')
+    swipe((118,175),(540,215));swipe((118,275),(540,215))
+    wait_step('Timplahan ang sinigang')
+    for y in (155,229,303):swipe((125,y),(540,215))
+    wait_step('Pakuluan ang sinigang')
+    gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+    wait_step('Ihain ang sinigang');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
+    assert page.locator('.track').get_attribute('aria-valuenow')=='100'
+    assert 'Sinigang na Baboy is ready' in page.locator('#panel').inner_text()
+    assert page.evaluate("localStorage.getItem('luto-best-sinigang')")=='21'
+    assert page.evaluate("localStorage.getItem('luto-best')")=='21'
+    page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang gulay')
+    page.locator('#menu').click()
+    page.get_by_role('button',name='Magsimula').click();wait_step('Diligan ang bawang')
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

@@ -71,9 +71,11 @@ with sync_playwright() as p:
     page.locator('#hint').click();assert page.locator('.guide').count()>0
     gesture([(132,110),(210,110)])
     assert page.locator('[data-growth="seed"]').count()==2
-    page.locator('[data-plant="0"][data-growth="sprout"]').wait_for(timeout=1800)
-    page.locator('[data-plant="0"][data-growth="growing"]').wait_for(timeout=1800)
-    page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=1800)
+    # Intermediate stage timing is verified deterministically in capture_gameplay.py.
+    # Here test the natural final state and independent growth without polling short-lived states.
+    page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=5000)
+    assert page.locator('[data-growth="seed"]').count()==2
+    assert page.evaluate('growthProgress(0)')==1
     assert page.locator('#instruction').inner_text()=='Diligan ang bawang'
     gesture([(132,110),(210,110),(400,110),(590,110)])
     assert page.locator('#instruction').inner_text()=='Diligan ang bawang'

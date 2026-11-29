@@ -30,15 +30,15 @@ with sync_playwright() as p:
     else: page.goto(URL)
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
-    assert page.locator('.dish-icon').count()==14
+    assert page.locator('.dish-icon').count()==19
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
     page.locator('#decor').click()
     assert page.locator('[data-theme="fiesta"]').is_disabled()
     assert page.locator('[data-garden="copper"]').is_disabled()
     page.locator('#decorback').click()
     page.locator('#book').click()
-    assert page.locator('#book-count').inner_text().startswith('0/14 collected')
-    assert page.locator('[data-collected="false"]').count()==14
+    assert page.locator('#book-count').inner_text().startswith('0/19 collected')
+    assert page.locator('[data-collected="false"]').count()==19
     page.locator('#bookback').click()
     page.get_by_role('button',name='Magsimula').click()
     def coord(x,y):
@@ -197,10 +197,10 @@ with sync_playwright() as p:
     assert page.locator('#quality').inner_text()=='Accuracy: 79% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     page.locator('#backmap').click()
-    assert page.locator('.map-progress').inner_text()=='5/14 dishes cooked'
+    assert page.locator('.map-progress').inner_text()=='5/19 dishes cooked'
     page.locator('#book').click()
     assert page.locator('[data-collected="true"]').count()==5
-    assert page.locator('#book-count').inner_text().startswith('5/14 collected')
+    assert page.locator('#book-count').inner_text().startswith('5/19 collected')
     assert 'Sampalok' in page.locator('.recipe-entry').nth(1).inner_text() or 'sampalok' in page.locator('.recipe-entry').nth(1).inner_text()
     page.locator('#bookback').click()
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
@@ -209,7 +209,7 @@ with sync_playwright() as p:
         page.reload()
         assert page.locator('#hint').get_attribute('aria-pressed')=='false'
         assert page.locator('#sound').get_attribute('aria-pressed')=='false'
-        assert page.locator('.map-progress').inner_text()=='5/14 dishes cooked'
+        assert page.locator('.map-progress').inner_text()=='5/19 dishes cooked'
     # Full gesture-level completion for the five added dishes.
     page.locator('#menu').click()
     page.locator('#tools').click()
@@ -231,7 +231,7 @@ with sync_playwright() as p:
             if not already_started and loc not in seen:
                 moodshot(id,loc);seen.add(loc)
             kind=s['type']
-            if not already_started and kind in ('shave','layer','milk','top','squeeze','marinate','grill','baste'):
+            if not already_started and kind in ('shave','layer','milk','top','squeeze','marinate','grill','baste','grind','mince','mold','cheese','press','fritter','shred','leafFill','leafFold'):
                 page.screenshot(path=str(new_actions/(id+'-'+kind+'.png')))
             if kind=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
             elif kind in ('harvest','fry','roast'):
@@ -262,6 +262,20 @@ with sync_playwright() as p:
                 for x in (210,400,590):swipe((x-44,223),(x+44,223))
             elif kind=='grill':
                 for x in (210,400,590):swipe((x,236),(x,145))
+            elif kind=='grind':
+                for _ in range(3):swipe((400,165),(400,250))
+            elif kind=='mince':
+                for x in (280,360,440,520):swipe((x,165),(x,275))
+            elif kind in ('mold','cheese'):
+                for x in (245,400,555):swipe((125,150),(x,220))
+            elif kind=='press':
+                for x in (210,400,590):swipe((x,165),(x,255))
+            elif kind in ('fritter','leafFold'):
+                for x in (210,400,590):swipe((x,236),(x,145))
+            elif kind=='shred':
+                for x in (210,400,590):swipe((x-44,220),(x+44,220))
+            elif kind=='leafFill':
+                for y in (175,275):swipe((118,y),(540,215))
             elif kind=='flip':swipe((400,240),(400,140))
             elif kind=='steam':swipe((400,90),(400,180))
             elif kind=='serve':swipe((230,215),(600,211))
@@ -270,11 +284,11 @@ with sync_playwright() as p:
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
         if not already_started:capture_dish(id)
-    for id in ('turon','lumpia','pancit','monggo','flan','bicol','binignit','halo','inasal'):play_added(id)
+    for id in ('turon','lumpia','pancit','monggo','flan','bicol','binignit','halo','inasal','sisig','kare','puto','ukoy','pastil'):play_added(id)
     page.locator('#backmap').click()
-    assert page.locator('.map-progress').inner_text()=='14/14 dishes cooked'
+    assert page.locator('.map-progress').inner_text()=='19/19 dishes cooked'
     page.locator('#book').click()
-    assert page.locator('[data-collected="true"]').count()==14
+    assert page.locator('[data-collected="true"]').count()==19
     page.locator('#bookback').click()
     page.locator('#tools').click()
     assert page.locator('[data-utensil="spatula"]').is_enabled()
@@ -283,7 +297,7 @@ with sync_playwright() as p:
     if not os.getenv('INJECT_HTML'):
         page.reload()
         assert page.evaluate("utensil")=='spatula'
-        assert page.locator('.map-progress').inner_text()=='14/14 dishes cooked'
+        assert page.locator('.map-progress').inner_text()=='19/19 dishes cooked'
     page.locator('#menu').click()
     page.locator('#decor').click()
     assert page.locator('[data-theme="fiesta"]').is_enabled()
@@ -329,7 +343,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         for control in ('start','daily','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
-    assert len(list(preview.glob('*.png')))==14
+    assert len(list(preview.glob('*.png')))==19
     assert page.evaluate("window.lutoBack()") is False
     page.locator('#book').click()
     assert page.evaluate("window.lutoBack()") is True
@@ -337,8 +351,8 @@ with sync_playwright() as p:
     page.locator('#start').click()
     assert page.evaluate("window.lutoBack()") is True
     assert page.locator('#start').is_visible()
-    assert len(list(moods.glob('*.png')))==26
-    assert len(set(page.evaluate('Object.values(atmospheres).map(x=>x[0])')))==14
+    assert len(list(moods.glob('*.png')))==35
+    assert len(set(page.evaluate('Object.values(atmospheres).map(x=>x[0])')))==19
     assert page.evaluate('growthFrame')==0
     # Cancelling another pointer must not cancel the active watering gesture.
     page.locator('#relax').click()
@@ -359,7 +373,7 @@ with sync_playwright() as p:
     # Recipe-specific vessel and pre-cook art checks, without changing score or progression.
     assert page.evaluate("(()=>{let old=recipe;recipe='flan';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
     assert page.evaluate("(()=>{let old=recipe;recipe='lumpia';let v=partialPan(540,215,'add').includes('data-vessel=\"mixing-bowl\"');recipe=old;return v})()")
-    assert len(list(new_actions.glob('*.png')))==8
+    assert len(list(new_actions.glob('*.png')))==18
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

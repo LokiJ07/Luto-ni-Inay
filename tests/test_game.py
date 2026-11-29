@@ -563,6 +563,26 @@ with sync_playwright() as p:
     wait_step('Balatan ang bawang')
     assert page.locator('#scene [data-legacy-keepsake="true"]').count()==1
     page.locator('#menu').click()
+    # Release QA: invalid IDs cannot become unlocked; no duplicate family member at the table.
+    assert page.evaluate("unlocked('missing')===false && unlocked('__proto__')===false")
+    assert page.evaluate("legacyReady(1.5)===false")
+    assert page.evaluate("familyTableArt('inay',100).split('data-family-character=\\\"inay\\\"').length-1")==1
+    page.set_viewport_size({'width':720,'height':360})
+    page.locator('#legacy').click()
+    page.locator('[data-chapter="5"]').click()
+    page.locator('#legacy-replay').click()
+    assert page.evaluate('runLegacy && legacyDone()')
+    play_added('adobo',True)
+    assert page.locator('#legacy-result').get_attribute('data-replay')=='true'
+    assert page.locator('#scene .legacy-finale-table [data-family-character]').count()==6
+    assert page.locator('#panel').evaluate("el=>el.getBoundingClientRect().height<=el.parentElement.clientHeight")
+    page.locator('#backmap').click()
+    assert page.locator('#legacy-ending').is_visible()
+    page.locator('#legacy-freecook').click()
+    assert page.evaluate('legacyDone()')
+    page.locator('#events').click()
+    page.locator('#events-back').click()
+    assert page.locator('#panel').evaluate('el=>el.scrollTop')==0
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

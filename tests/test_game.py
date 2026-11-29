@@ -20,6 +20,11 @@ with sync_playwright() as p:
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==10
+    assert page.locator('#relax').get_attribute('aria-pressed')=='true'
+    page.locator('#decor').click()
+    assert page.locator('[data-theme="fiesta"]').is_disabled()
+    assert page.locator('[data-garden="copper"]').is_disabled()
+    page.locator('#decorback').click()
     page.locator('#book').click()
     assert page.locator('#book-count').inner_text().startswith('0/10 collected')
     assert page.locator('[data-collected="false"]').count()==10
@@ -183,15 +188,16 @@ with sync_playwright() as p:
     page.locator('[data-utensil="ladle"]').click()
     assert page.evaluate("localStorage.getItem('luto-utensil')")=='ladle'
     page.locator('#toolback').click()
-    def play_added(id):
-        page.locator('#menu').click()
-        page.locator('#'+id).click()
+    def play_added(id, already_started=False):
+        if not already_started:
+            page.locator('#menu').click()
+            page.locator('#'+id).click()
         data=page.evaluate("steps.map(s=>({name:s.name,type:s.type,count:s.count}))")
         for s in data:
             wait_step(s['name'])
             kind=s['type']
             if kind=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
-            elif kind in ('harvest','fry'):
+            elif kind in ('harvest','fry','roast'):
                 for x in (210,400,590):swipe((x,236),(x,145))
             elif kind=='peel':
                 for x in (245,400,555):swipe((x-35,245),(x+45,245))
@@ -208,6 +214,7 @@ with sync_playwright() as p:
             elif kind=='heat':adjust_heat()
             elif kind in ('stir','mix','caramel'):
                 gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+            elif kind=='flip':swipe((400,240),(400,140))
             elif kind=='steam':swipe((400,90),(400,180))
             elif kind=='serve':swipe((230,215),(600,211))
             else:raise AssertionError(kind)
@@ -228,6 +235,44 @@ with sync_playwright() as p:
         page.reload()
         assert page.evaluate("utensil")=='spatula'
         assert page.locator('.map-progress').inner_text()=='10/10 dishes cooked'
+    page.locator('#menu').click()
+    page.locator('#decor').click()
+    assert page.locator('[data-theme="fiesta"]').is_enabled()
+    page.locator('[data-theme="fiesta"]').click()
+    page.locator('[data-garden="festival"]').click()
+    assert page.evaluate("theme")=='fiesta'
+    assert page.evaluate("gardenSkin")=='festival'
+    page.locator('#decorback').click()
+    page.locator('#challenge').click()
+    page.locator('#start').click()
+    assert page.locator('#clock').is_visible()
+    assert page.locator('.guide').count()==0
+    # Force elapsed time past the target; completing remains possible.
+    page.evaluate('runStart-=121000;updateClock()')
+    assert page.locator('#clock').inner_text()=='0:00'
+    play_added('adobo',True)
+    assert page.locator('#challenge-result').get_attribute('data-passed')=='false'
+    assert page.locator('#clock').is_hidden()
+    page.locator('#backmap').click()
+    page.locator('#daily').click()
+    assert 'Today' in page.locator('#daily-status').inner_text()
+    daily=page.evaluate('dailyPlan().id')
+    page.locator('#daily-start').click()
+    play_added(daily,True)
+    assert page.locator('#challenge-result').get_attribute('data-passed')=='true'
+    assert page.evaluate('dailyWins()')==1
+    page.locator('#replay').click()
+    play_added(daily,True)
+    assert page.evaluate('dailyWins()')==1
+    page.locator('#backmap').click()
+    page.locator('#daily').click()
+    assert page.locator('#daily-status').inner_text()=='Completed today'
+    page.locator('#daily-back').click()
+    if not os.getenv('INJECT_HTML'):
+        page.reload()
+        assert page.evaluate('theme')=='fiesta'
+        assert page.evaluate('gardenSkin')=='festival'
+        assert page.evaluate('dailyWins()')==1
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

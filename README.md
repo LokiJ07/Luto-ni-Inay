@@ -39,3 +39,6 @@ Growth updates only affected plant groups and always commits the ready frame. Ca
 
 ## v1.1.0-dev1
 Adds Halo-Halo and Chicken Inasal, with eight new swipe interaction types: shave, layer, milk pour, topping placement, citrus squeeze, marinade coating, grill turn and annatto basting. Cold dessert skips heat. New summer merienda and sunset grill profiles, distinct glass, ice shaver and charcoal grill illustrations. Existing twelve recipes and saved scores retained. Regression plays all fourteen recipes and captures eight new action screenshots. Simplified cultural recipe adaptations, not real-world food-safety instructions. This is a development build, not production signed.
+
+## v1.1.0-dev2
+Five more dishes: Sisig, Kare-Kare, Cheese Puto, Ukoy and Chicken Pastil, expanding to 19 recipes. Adds minced pork, peanut mortar, steaming cups, fritter shaping and turning, chicken shredding, banana leaf filling and folding. Each has an individual environment and finished dish illustration. The same swipe-only model and sequential unlocks are retained, with new save keys for new dishes. Full regression and screenshot gallery extended to nineteen recipes. Simplified game recipes, not real-world food preparation or safety instructions.

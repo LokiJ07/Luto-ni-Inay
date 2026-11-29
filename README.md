@@ -1,4 +1,4 @@
-# Luto ni Inay — v0.6.0
+# Luto ni Inay — v0.7.0
 
 Original offline Filipino 2D swipe-based cooking game. Five playable recipes: Adobong Manok, Sinigang na Baboy, Tortang Talong, Tinolang Manok and Pinakbet. Includes animated swipe paths, generated kitchen-like audio effects, crop artwork, roasting and flipping, and per-recipe accuracy records. Art and audio remain procedural prototype assets. Recipe sequences are simplified for play. No walking or joystick.
 
@@ -15,3 +15,6 @@ Swipe heat slider with recipe-specific target zones, recoverable overheating, in
 
 ## v0.6.0
 Ten recipes, including turon, lumpia, pancit, monggo and leche flan. New wrapping, frying, egg cracking, custard mixing, caramel, filling and steaming interactions. Mastery unlocks cosmetic utensils; older saves remain compatible. Art, audio and recipe processes are simplified procedural game assets.
+
+## v0.7.0
+Relaxed mode remains untimed with optional guidance. Challenge and daily modes use a 120-second target and 90% accuracy; missed targets do not prevent recipe completion. Daily selection is based on the device's local date and unlocked recipes; one win per date, repeatable for practice. Cosmetic kitchen and garden themes unlock at 3 and 7 mastered recipes. Previous recipe progress is preserved. Illustrations and audio remain procedural; no real-device performance benchmark is claimed.

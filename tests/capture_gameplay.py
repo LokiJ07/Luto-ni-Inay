@@ -102,8 +102,8 @@ print('Captured actual browser gameplay: 9 screenshots, silent WebM video, playa
 
 # Actual recipe completion frames captured by the regression suite.
 dishes=sorted((OUT/'finished-dishes').glob('*.png'))
-assert len(dishes)==12
-gallery=Image.new('RGB',(1500,1000),'#203c32')
+assert len(dishes)==14
+gallery=Image.new('RGB',(1500,1250),'#203c32')
 for i,path in enumerate(dishes):
     im=Image.open(path).convert('RGB');im.thumbnail((490,270))
     x=(i%3)*500+5;y=(i//3)*250+4
@@ -113,7 +113,7 @@ gallery.save(OUT/'finished-dishes-gallery.jpg',quality=93)
 
 # Actual environment screenshots from completed regression playthroughs.
 scenes=sorted((OUT/'environments').glob('*.png'))
-assert len(scenes)==23
+assert len(scenes)==26
 mosaic=Image.new('RGB',(1500,((len(scenes)+2)//3)*260),'#203c32')
 for i,p in enumerate(scenes):
     im=Image.open(p).convert('RGB');im.thumbnail((490,235));x=(i%3)*500+5;y=(i//3)*260+4
@@ -126,3 +126,12 @@ for i,p in enumerate(growth_shots):
     im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
     growth_sheet.paste(im,(x,y));ImageDraw.Draw(growth_sheet).text((x+6,y+404),p.stem,fill='white')
 growth_sheet.save(OUT/'seed-to-harvest.jpg',quality=94)
+
+# Actual new interaction screenshots, captured through the regression playthrough.
+new_actions=sorted((OUT/'new-actions').glob('*.png'))
+assert len(new_actions)==8
+sheet=Image.new('RGB',(1440,1700),'#203c32')
+for i,p in enumerate(new_actions):
+    im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
+    sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
+sheet.save(OUT/'new-actions-gallery.jpg',quality=94)

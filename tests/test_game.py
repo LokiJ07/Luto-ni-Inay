@@ -140,8 +140,18 @@ with sync_playwright() as p:
     wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
     page.screenshot(path=str(art/'kitchen.png'))
     assert page.locator('.kitchen-life').count()==1
-    for x in (280,360,440,520):swipe((x,165),(x,275))
+    ingredient_art=ROOT/'gameplay-preview'/'ingredient-art';ingredient_art.mkdir(parents=True,exist_ok=True)
+    def check_cut(name,shot):
+        swipe((280,165),(280,275))
+        assert page.locator('[data-slice="0"][data-cut="split"] [data-ingredient="'+name+'"][data-ingredient-state="cut"]').count()==2
+        assert page.locator('[data-slice="1"][data-cut="whole"]').count()==1
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(ingredient_art/(shot+'.png')))
+        for x in (360,440,520):swipe((x,165),(x,275))
+    check_cut('garlic','garlic-cut')
     wait_step('Ilagay ang bawang at manok')
+    assert page.locator('#scene [data-ingredient="chicken"][data-ingredient-state="raw"]').count()==1
+    page.screenshot(path=str(ingredient_art/'raw-chicken.png'))
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait_step('Timplahan ang adobo')
     for y in (155,229,303):swipe((125,y),(540,215))
@@ -150,6 +160,7 @@ with sync_playwright() as p:
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert '22 successful actions' in page.locator('#panel').inner_text()
+    assert page.locator('#scene [data-food="adobo"] [data-ingredient="chicken"][data-ingredient-state="cooked"]').count()>0
     capture_dish('adobo')
     page.screenshot(path=str(art/'adobo.png'))
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang bawang')
@@ -180,8 +191,10 @@ with sync_playwright() as p:
     wait_step('Hugasan ang gulay');moodshot('sinigang','KUSINA')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang kamatis')
-    for x in (280,360,440,520):swipe((x,165),(x,275))
+    check_cut('tomato','tomato-cut')
     wait_step('Ilagay ang sabaw at baboy')
+    assert page.locator('#scene [data-ingredient="pork"][data-ingredient-state="raw"]').count()==1
+    page.screenshot(path=str(ingredient_art/'raw-pork.png'))
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait_step('Timplahan ang sinigang')
     for y in (155,229,303):swipe((125,y),(540,215))
@@ -211,7 +224,7 @@ with sync_playwright() as p:
         if torta:
             for x in (245,400,555):swipe((x-35,245),(x+45,245))
         else:
-            for x in (280,360,440,520):swipe((x,165),(x,275))
+            check_cut({'tinola':'papaya','pinakbet':'squash'}[recipe],recipe+'-cut')
         wait_step(fifth)
         if torta:
             gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
@@ -230,6 +243,8 @@ with sync_playwright() as p:
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe)==str(actions)
         assert page.evaluate("(key)=>localStorage.getItem(key)",'luto-best-'+recipe+'-quality')=='100'
+        if recipe=='tinola':assert page.locator('#scene [data-food="tinola"] [data-ingredient="papaya"]').count()>0
+        if recipe=='pinakbet':assert page.locator('#scene [data-food="pinakbet"] [data-ingredient="squash"]').count()>0
         capture_dish(recipe)
     run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
     run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
@@ -309,7 +324,7 @@ with sync_playwright() as p:
                         assert page.locator('[data-egg-state="whole"]').count()==2
                         if id=='flan' and not already_started:page.screenshot(path=str(cooking_fx/'egg-cracking.png'))
             elif kind=='chop':
-                for x in (280,360,440,520):swipe((x,165),(x,275))
+                check_cut({'adobo':'garlic','sinigang':'tomato','tinola':'papaya','pinakbet':'squash','lumpia':'carrot','pancit':'carrot','monggo':'tomato','bicol':'chili','binignit':'sweet-potato','ukoy':'sweet-potato'}[id],id+'-cut')
             elif kind in ('add','fill'):
                 swipe((118,175),(540,215));swipe((118,275),(540,215))
             elif kind=='season':
@@ -349,6 +364,10 @@ with sync_playwright() as p:
         wait_step('Masarap! ★★★')
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
         assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
+        if id=='binignit':
+            for name in ('sweet-potato','ube','banana','jackfruit'):
+                assert page.locator('#scene [data-food="binignit"] [data-ingredient="'+name+'"]').count()>0
+            assert page.locator('#scene [data-food="binignit"] [data-ingredient="squash"]').count()==0
         if not already_started:capture_dish(id)
     for id in ('turon','lumpia','pancit','monggo','flan','bicol','binignit','halo','inasal','sisig','kare','puto','ukoy','pastil'):play_added(id)
     page.locator('#backmap').click()

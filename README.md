@@ -95,3 +95,7 @@ Distinct authored SVG cut surfaces for garlic, tomato, okra, eggplant, papaya, g
 ## v3.0.0-rc4 — Natural farm and harvest
 
 Shared authored botanical growth renderer for recipe gardens and the permanent home garden: underground bulbs/root crops, climbing ube, creeping kamote and squash vines, fruit-bearing shrubs, banana and papaya silhouettes, leafy vegetables and mung bean pods. Produce appears only as the relevant plant matures; roots are hidden until pulled out, and harvesting reveals the specimen with soil details. Larger prep artwork preserves the original touch targets. Farm growth remains accelerated for gameplay; not a horticultural simulator. Natural-farm screenshots and botanical-state regression tests added. Device QA and actual screenshot review pending.
+
+## v3.0.0-rc5 — Family character edition
+
+Six individually authored family portraits with different face outlines, hair, clothing details, age cues and proportions. Inay uses the same visual model in the HUD and family scenes. Calm, joyful, gentle and conversation expressions, subtle staggered blinking, a short celebratory motion and a mentor wave. Existing family dialogue, story, scoring and saves remain intact. All art is local SVG, no external images. Regression checks the cast identity, expression states, shared mentor and story scenes; captures are in family-art. These are stylized portraits and upper-body scene illustrations, not full-body walking or lip-synced animation. Actual render review and device QA required before release.

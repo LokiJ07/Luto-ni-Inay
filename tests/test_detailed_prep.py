@@ -88,6 +88,7 @@ with sync_playwright() as p:
         elif t=='steam':swipe((400,90),(400,180))
         elif t=='serve':swipe((230,215),(600,211))
         else:raise AssertionError(t)
+    styles=set()
     for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia','monggo','binignit','halo','puto','sisig','kare','ukoy','pastil'):
         launch(id,'market' if id=='tinola' else 'farm')
         while not page.evaluate('completed'):
@@ -129,6 +130,7 @@ with sync_playwright() as p:
                 for i,x in enumerate((210,400,590)):
                     swipe((x,195),(x,270))
                     assert page.evaluate('prepState.produceCuts.length')==i+1
+                assert page.locator('[data-action-reveal="cut"]').count()==3
                 shot(id+'-produce-cuts')
             elif t=='prepVegSort':
                 for x in (210,400,590):swipe((x,156),(x,274))
@@ -249,6 +251,7 @@ with sync_playwright() as p:
             elif t=='prepFlatten':
                 for x in (210,400,590):swipe((x,195),(x,270))
                 assert page.evaluate('prepState.flattened.length')==3
+                assert page.locator('[data-action-reveal="press"]').count()==3
                 shot(id+'-flattened')
             elif t in ('prepNoodleSoak','prepNoodleDrain'):
                 swipe((175,215),(555,240))
@@ -283,7 +286,12 @@ with sync_playwright() as p:
             assert page.locator('#scene [data-food="torta"] [data-ingredient-state="cooked-omelet"]').count()==3
         if id=='pancit':
             assert page.locator('#scene [data-food="pancit"] [data-ingredient-state="cooked-strips"]').count()>0
+        style=page.locator('#scene [data-kitchen-style]').get_attribute('data-kitchen-style')
+        styles.add(style)
+        assert page.locator('#scene [data-environment-layer="kitchen-depth"]').count()==1
+        assert page.locator('#scene #rc-counter-'+style).count()==1
         shot(id+'-finished')
+    assert styles=={'home','rain','fiesta','grill','dessert','summer','evening'},styles
     # A separate run deliberately tests incorrect and duplicate gestures,
     # without weakening the perfect-accuracy checks for the 19 normal playthroughs.
     launch('adobo')
@@ -323,6 +331,9 @@ with sync_playwright() as p:
     assert page.evaluate('prepState===null && !started && pending===null')
     launch('adobo')
     assert page.evaluate('prepState.cut.length===0 && prepState.used.length===0 && prepState.reserved.length===0')
+    # Accessibility: new reveals must stop when reduced motion is requested.
+    page.emulate_media(reduced_motion='reduce')
+    assert page.evaluate("""()=>{let e=document.createElement('div');e.className='rc-action-cut';document.body.appendChild(e);let v=getComputedStyle(e).animationName;e.remove();return v==='none'}""")
     assert not errors,errors
     browser.close()
 print('PASS: nineteen detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')

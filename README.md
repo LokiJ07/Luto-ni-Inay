@@ -1,8 +1,20 @@
-# Luto ni Inay — v0.7.0
+# Luto ni Inay — v3.0.0
 
-Original offline Filipino 2D swipe-based cooking game. Five playable recipes: Adobong Manok, Sinigang na Baboy, Tortang Talong, Tinolang Manok and Pinakbet. Includes animated swipe paths, generated kitchen-like audio effects, crop artwork, roasting and flipping, and per-recipe accuracy records. Art and audio remain procedural prototype assets. Recipe sequences are simplified for play. No walking or joystick.
+An original offline Filipino cooking and family-life game, developed by LokiJ07. Grow ingredients, gather supplies from the farm and palengke, cook 19 Filipino dishes, unlock recipe cards, and share meals with six family characters. Includes six story chapters, celebrations, a persistent home garden, household savings, a day/night home cycle, optional daily challenges, and original local SVG art and instrumental audio.
 
-Open `app/src/main/assets/index.html` in a modern browser. Android debug APK is built by GitHub Actions after browser tests. Download the artifact from a successful run. Prototype art and scoring are not final. Real-device testing and production signing remain outstanding.
+## Play and build
+
+- Browser: open `app/src/main/assets/index.html` in a modern browser.
+- Android: download the debug APK artifact from a successful Android CI run for testing. Android 6.0+; package `ph.lutonii.inay`.
+- iPhone/iPad: iOS 16+ native WKWebView shell; CI provides an unsigned development build and simulator app, not an installable signed IPA.
+- The game is fully offline; local saves remain on the device. No cloud sync or real-money purchases.
+- Recipes and growth times are simplified for gameplay, not real-world cooking or farming instructions.
+
+## Release status
+
+The RC8 feature baseline passed Android and iOS CI and was merged. Version 3.0.0 is a feature-frozen release candidate; final version CI, physical-device QA, production signing and distribution are separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md). Do not present debug or unsigned packages as a production release.
+
+The changelog below preserves earlier development history.
 
 ## Local tests
 Install Python Playwright and Chromium: `pip install playwright`, `python -m playwright install chromium`, then `python tests/test_game.py`.

@@ -151,3 +151,7 @@ Beta1 passed both Android and iOS CI. Beta2 adds pointer-following tilted bowls,
 ## v4.0.0-beta3 — Recipe accuracy review
 
 Beta2 passed both platforms. Reviewed all nineteen detailed recipe flows and finished captures. Added Tinola/Pancit/Monggo individual vegetable preparation, bihon soaking/draining, roasted eggplant flattening, custard cooling/unmolding, and detailed Halo-Halo layering order. Updated intermediate pan and finished ingredient artwork. See [19-recipe audit](docs/BETA3_RECIPE_AUDIT.md) for per-recipe findings and remaining stylization. Both platform CI and rendered review pending; stable v3 remains untouched.
+
+## v4.0.0-rc1 — Art direction and release validation
+
+All earlier milestone heads (PRs 32–37) passed both platform workflows. RC1 replaces the shared kitchen background with seven palette/station variants: home, rainy day, fiesta, grill, dessert, summer and evening. Updated green/gold HUD, patterned backsplash, detailed cabinetry, ceramic jars, wider textured workboards, garden borders and serving plate rims. Added time-stable cut, peel, press and fold reveals with reduced-motion support. All 19 detailed recipes and classic mode are retained. New visual structure and animation regression assertions are included. RC1 CI and actual rendered review are required before merge; physical-device performance and production signing remain unverified.

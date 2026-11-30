@@ -25,6 +25,16 @@ with sync_playwright() as p:
         for q in points[1:]:page.mouse.move(*coord(*q),steps=2)
         page.mouse.up()
     def swipe(a,b):gesture([a,b])
+    def checked_pour(a,b,name):
+        assert page.locator('[data-transfer-source="filled"]').count()==1
+        page.mouse.move(*coord(*a));page.mouse.down()
+        page.mouse.move(*coord(*b),steps=6)
+        assert page.locator('[data-transfer-stream="true"]').count()>=1
+        assert page.locator('[data-fill-level="0.48"]').count()==1
+        shot(name+'-pouring')
+        page.mouse.up()
+        assert page.locator('[data-transfer-source="empty"]').count()==1
+        assert page.locator('[data-transfer-target="filled"]').count()==1
     def shot(name):page.screenshot(path=str(out/(name+'.png')))
     def wait_next(old):
         try:
@@ -112,7 +122,7 @@ with sync_playwright() as p:
                 for x in (108,160,212):swipe((x,210),(540,215))
                 assert page.evaluate('prepState.coated')==3
             elif t=='prepStrain':
-                swipe((170,215),(555,184))
+                checked_pour((170,215),(555,184),id+'-strain')
                 assert page.evaluate('prepState.strained')
                 shot(id+'-strained')
             elif t=='prepProduce':
@@ -135,7 +145,7 @@ with sync_playwright() as p:
                 assert page.evaluate('prepState.porkUsed.length===3 && prepState.porkReserved.length===1')
                 shot(id+'-pork-trays')
             elif t=='prepTamarind':
-                swipe((175,215),(555,181))
+                checked_pour((175,215),(555,181),id+'-tamarind')
                 assert page.evaluate('prepState.tamarind')
                 shot(id+'-strained-tamarind')
             elif t=='prepBananaCut':
@@ -171,7 +181,7 @@ with sync_playwright() as p:
                 assert page.evaluate('prepState.beanRinses')==3
                 shot(id+'-rinsed')
             elif t in ('prepBeanSoak','prepBeanSoft'):
-                swipe((175,215),(555,240))
+                checked_pour((175,215),(555,240),id+'-'+t)
                 assert page.evaluate('prepState.beansSoaked' if t=='prepBeanSoak' else 'prepState.beansSoft')
                 shot(id+'-'+t)
             elif t=='prepRootPeel':
@@ -179,7 +189,7 @@ with sync_playwright() as p:
                 assert page.evaluate('prepState.peeledRoots.length')==3
                 shot(id+'-peeled')
             elif t=='prepSago':
-                swipe((175,215),(555,184))
+                checked_pour((175,215),(555,184),id+'-sago')
                 assert page.evaluate('prepState.sagoReady')
                 shot(id+'-drained-sago')
             elif t=='prepHaloTops':
@@ -227,6 +237,15 @@ with sync_playwright() as p:
                 for x in (210,400,590):swipe((x,150),(x,272))
                 assert page.evaluate('prepState.ricePortions.length' if t=='prepRicePortion' else 'prepState.pastilFilling.length')==3
                 shot(id+'-'+t)
+            elif t=='prepMarinadeMix':
+                for _ in range(4):swipe((335,219),(465,219))
+                assert page.evaluate('prepState.marinadeMix')==4
+                assert page.locator('[data-utensil="wire-whisk"]').count()==1
+                shot(id+'-marinade-bowl')
+            elif t=='prepCustardPour':
+                checked_pour((175,215),(555,244),id+'-custard')
+                assert page.evaluate('prepState.custardPoured')
+                shot(id+'-filled-llanera')
             else:ordinary(t)
             if not page.evaluate('completed'):wait_next(old)
         assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
@@ -234,7 +253,7 @@ with sync_playwright() as p:
         if id in ('sinigang','bicol'):
             assert page.locator('#scene [data-ingredient="'+('pork-strip' if id=='bicol' else 'pork-portion')+'"][data-ingredient-state="cooked"]').count()==3
         if id=='inasal':
-            assert page.evaluate('prepState.used.length===3 && prepState.reserved.length===2')
+            assert page.evaluate('prepState.used.length===3 && prepState.reserved.length===2 && prepState.marinadeMix===4 && prepState.marinated.length===3')
             assert page.locator('#scene [data-food="inasal"] [data-grill-part]').count()==3
         if id=='torta':
             assert page.locator('#scene [data-food="torta"] [data-ingredient-state="cooked-omelet"]').count()==3

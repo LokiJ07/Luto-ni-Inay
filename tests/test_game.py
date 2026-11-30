@@ -28,6 +28,16 @@ with sync_playwright() as p:
         page.evaluate("Object.defineProperty(window, 'localStorage', {value: {getItem:k=>window._store?.[k],setItem:(k,v)=>(window._store??={})[k]=v}})")
         page.set_content((ROOT/'app/src/main/assets/index.html').read_text())
     else: page.goto(URL)
+    def enter_title():
+        page.locator('#title-play').click()
+    def gather():
+        # All acquisitions use the real source and collect button handlers.
+        page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){const zone=row[1].split('/')[0];document.querySelector('[data-source="'+zone+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
+    assert page.locator('#title-play').is_visible()
+    page.locator('#title-credits').click()
+    assert 'LokiJ07' in page.locator('#panel').inner_text()
+    page.locator('#credits-back').click()
+    enter_title()
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==19
@@ -47,6 +57,23 @@ with sync_playwright() as p:
     assert page.locator('[data-collected="false"]').count()==19
     page.locator('#bookback').click()
     page.get_by_role('button',name='Magsimula').click()
+    assert page.locator('#gather-start').is_disabled()
+    assert page.locator('#basket-count').inner_text().startswith('0/3')
+    assert page.evaluate("collectSupply(0,'store')") is False
+    page.locator('[data-source="market"]').click()
+    page.locator('[data-supply="0"]').click()
+    assert page.evaluate("basket.get(0)==='market' && spent===35")
+    assert page.evaluate("collectSupply(0,'market')") is False
+    page.locator('[data-source="store"]').click()
+    page.locator('[data-supply="1"]').click()
+    page.locator('[data-supply="2"]').click()
+    assert page.locator('#gather-start').is_enabled()
+    page.locator('#gather-start').click()
+    assert page.evaluate('musicSource!==null && musicBuffer.duration>25')
+    page.locator('#music').click()
+    assert page.evaluate('musicSource===null')
+    page.locator('#music').click()
+    assert page.evaluate('musicSource!==null')
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
     def gesture(points):
@@ -107,12 +134,12 @@ with sync_playwright() as p:
     assert page.locator('.track').get_attribute('aria-valuenow')=='0'
     page.get_by_role('button',name='Menu').click();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
     if not os.getenv('INJECT_HTML'):
-        page.reload();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
+        page.reload();enter_title();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
     else: assert page.evaluate("localStorage.getItem('luto-best')")=='22'
     for w,h in [(720,360),(360,720),(1280,720)]:
         page.set_viewport_size({'width':w,'height':h});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.set_viewport_size({'width':900,'height':500})
-    page.get_by_role('button',name='Magsimula').click()
+    page.get_by_role('button',name='Magsimula').click();gather()
     cdp=page.context.new_cdp_session(page)
     x,y=coord(132,110)
     cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
@@ -122,7 +149,7 @@ with sync_playwright() as p:
     cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     wait_step('Ani na!')
     page.locator('#menu').click()
-    page.get_by_role('button',name='Sinigang na Baboy').click()
+    page.get_by_role('button',name='Sinigang na Baboy').click();gather()
     wait_step('Diligan ang gulay');moodshot('sinigang','GULAYAN')
     page.locator('#sound').click()
     assert page.locator('#sound').get_attribute('aria-pressed')=='false'
@@ -146,10 +173,10 @@ with sync_playwright() as p:
     assert page.evaluate("localStorage.getItem('luto-best')")=='22'
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang gulay')
     page.locator('#menu').click()
-    page.get_by_role('button',name='Magsimula').click();wait_step('Diligan ang bawang')
+    page.get_by_role('button',name='Magsimula').click();gather();wait_step('Diligan ang bawang')
     def run_new(recipe, water, harvest, third, fourth, fifth, sixth, seventh, last, actions, torta=False):
         page.locator('#menu').click()
-        page.locator('#'+recipe).click()
+        page.locator('#'+recipe).click();gather()
         wait_step(water);moodshot(recipe,'GULAYAN')
         gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step(harvest)
         for x in (210,400,590):swipe((x,236),(x,145))
@@ -185,7 +212,7 @@ with sync_playwright() as p:
     run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
     run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
     run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',22)
-    page.locator('#menu').click();page.locator('#start').click()
+    page.locator('#menu').click();page.locator('#start').click();gather()
     gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step('Ani na!')
     for _ in range(5):swipe((210,236),(210,325))
     for x in (210,400,590):swipe((x,236),(x,145))
@@ -212,7 +239,7 @@ with sync_playwright() as p:
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
     page.locator('#hint').click();assert page.locator('#hint').get_attribute('aria-pressed')=='false'
     if not os.getenv('INJECT_HTML'):
-        page.reload()
+        page.reload();enter_title()
         assert page.locator('#hint').get_attribute('aria-pressed')=='false'
         assert page.locator('#sound').get_attribute('aria-pressed')=='false'
         assert page.locator('.map-progress').inner_text()=='5/19 dishes cooked'
@@ -228,7 +255,7 @@ with sync_playwright() as p:
     def play_added(id, already_started=False):
         if not already_started:
             page.locator('#menu').click()
-            page.locator('#'+id).click()
+            page.locator('#'+id).click();gather()
         data=page.evaluate("steps.map(s=>({name:s.name,type:s.type,count:s.count}))")
         seen=set()
         for s in data:
@@ -301,7 +328,7 @@ with sync_playwright() as p:
     page.locator('[data-utensil="spatula"]').click()
     assert page.evaluate("localStorage.getItem('luto-utensil')")=='spatula'
     if not os.getenv('INJECT_HTML'):
-        page.reload()
+        page.reload();enter_title()
         assert page.evaluate("utensil")=='spatula'
         assert page.locator('.map-progress').inner_text()=='19/19 dishes cooked'
     page.locator('#menu').click()
@@ -313,7 +340,7 @@ with sync_playwright() as p:
     assert page.evaluate("gardenSkin")=='festival'
     page.locator('#decorback').click()
     page.locator('#challenge').click()
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.locator('#clock').is_visible()
     assert page.locator('.guide').count()==0
     # Force elapsed time past the target; completing remains possible.
@@ -326,7 +353,7 @@ with sync_playwright() as p:
     page.locator('#daily').click()
     assert 'Today' in page.locator('#daily-status').inner_text()
     daily=page.evaluate('dailyPlan().id')
-    page.locator('#daily-start').click()
+    page.locator('#daily-start').click();gather()
     play_added(daily,True)
     assert page.locator('#challenge-result').get_attribute('data-passed')=='true'
     assert page.evaluate('dailyWins()')==1
@@ -338,7 +365,7 @@ with sync_playwright() as p:
     assert page.locator('#daily-status').inner_text()=='Completed today'
     page.locator('#daily-back').click()
     if not os.getenv('INJECT_HTML'):
-        page.reload()
+        page.reload();enter_title()
         assert page.evaluate('theme')=='fiesta'
         assert page.evaluate('gardenSkin')=='festival'
         assert page.evaluate('dailyWins()')==1
@@ -350,11 +377,17 @@ with sync_playwright() as p:
         for control in ('start','daily','family','events','legacy','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==19
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#title-play').is_visible()
     assert page.evaluate("window.lutoBack()") is False
+    page.locator('#title-how').click()
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#title-play').is_visible()
+    enter_title()
     page.locator('#book').click()
     assert page.evaluate("window.lutoBack()") is True
     assert page.locator('#start').is_visible()
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.evaluate("window.lutoBack()") is True
     assert page.locator('#start').is_visible()
     assert len(list(moods.glob('*.png')))==35
@@ -362,7 +395,7 @@ with sync_playwright() as p:
     assert page.evaluate('growthFrame')==0
     # Cancelling another pointer must not cancel the active watering gesture.
     page.locator('#relax').click()
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     page.mouse.move(*coord(132,110));page.mouse.down()
     assert page.evaluate('active!==null')
     page.evaluate("scene.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,bubbles:true}))")
@@ -372,7 +405,7 @@ with sync_playwright() as p:
     # Back during an active growth frame must cancel the old run and reset seeds on replay.
     assert page.evaluate('window.lutoBack()') is True
     assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.locator('[data-growth="seed"]').count()==3
     page.locator('#menu').click()
     assert page.evaluate('growthFrame===0 && motionFrame===0 && active===null')
@@ -385,7 +418,7 @@ with sync_playwright() as p:
     page.locator('#family').click()
     assert page.locator('[data-request-person]').count()==19
     page.screenshot(path=str(family_preview/'01-family-table.png'))
-    page.locator('[data-request-person="inay"][data-request-recipe="adobo"]').click()
+    page.locator('[data-request-person="inay"][data-request-recipe="adobo"]').click();gather()
     assert page.locator('#clock').is_hidden()
     assert page.evaluate("runRequest.person==='inay' && runRequest.id==='adobo'")
     play_added('adobo',True)
@@ -399,21 +432,21 @@ with sync_playwright() as p:
     assert page.evaluate('memoryCount()')==1
     page.locator('#backmap').click()
     page.locator('#family').click()
-    page.locator('[data-request-person="bunso"][data-request-recipe="halo"]').click()
+    page.locator('[data-request-person="bunso"][data-request-recipe="halo"]').click();gather()
     play_added('halo',True)
     assert page.locator('#family-result').get_attribute('data-new-memory')=='true'
     assert page.evaluate('memoryCount()')==2
     page.screenshot(path=str(family_preview/'03-bunso-meal.png'))
     page.locator('#backmap').click()
-    if not os.getenv('INJECT_HTML'):page.reload()
+    if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate('memoryCount()')==2
     page.locator('#family').click()
     assert page.locator('#family-count').inner_text().startswith('2/19 meal memories')
-    page.locator('[data-request-person="lola"][data-request-recipe="kare"]').click()
+    page.locator('[data-request-person="lola"][data-request-recipe="kare"]').click();gather()
     page.locator('#menu').click()
     assert page.evaluate('memoryCount()')==2
     assert page.evaluate('runRequest===null && selectedRequest===null')
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.evaluate('runRequest===null')
     page.locator('#menu').click()
     # Two real completed meal memories unlock the first garden and kitchen reward.
@@ -432,7 +465,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(home_preview/'01-home-upgrades.png'))
     page.locator('#home-back').click()
     page.locator('#decorback').click()
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.locator('#scene [data-home-slot="garden"][data-home-decor="herbs"]').count()==1
     page.screenshot(path=str(home_preview/'02-upgraded-garden.png'))
     gesture([(132,110),(210,110),(400,110),(590,110)])
@@ -442,14 +475,14 @@ with sync_playwright() as p:
     assert page.locator('#scene [data-home-slot="kitchen"][data-home-decor="ceramics"]').count()==1
     page.screenshot(path=str(home_preview/'03-upgraded-kitchen.png'))
     page.locator('#menu').click()
-    if not os.getenv('INJECT_HTML'):page.reload()
+    if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate("homeChoice('garden')==='herbs' && homeChoice('kitchen')==='ceramics'")
     # Fixture high-memory profiles for later cosmetic milestones (not real earned rewards).
     page.evaluate("Object.entries(family).forEach(([p,f])=>f.favorites.forEach(id=>familyRecords[requestKey(p,id)]=true))")
     for slot,id in [('garden','trellis'),('garden','orchard'),('kitchen','window'),('kitchen','heirloom')]:
         assert page.evaluate("([slot,id])=>equipHome(slot,id)",[slot,id])
         assert page.evaluate("([slot,id])=>homeChoice(slot)===id",[slot,id])
-        page.locator('#start').click()
+        page.locator('#start').click();gather()
         if slot=='kitchen':
             gesture([(132,110),(210,110),(400,110),(590,110)])
             wait_step('Ani na!')
@@ -468,7 +501,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(event_preview/'01-celebration-menu.png'))
     before=page.evaluate('memoryCount()')
     for i,dish in enumerate(('adobo','tinola','pinakbet')):
-        page.locator('[data-event-id="sunday"][data-event-dish="'+dish+'"]').click()
+        page.locator('[data-event-id="sunday"][data-event-dish="'+dish+'"]').click();gather()
         assert page.locator('#clock').is_hidden()
         assert page.locator('#scene [data-celebration-art="sunday"]').count()==1
         play_added(dish,True)
@@ -480,23 +513,23 @@ with sync_playwright() as p:
         page.locator('#backmap').click()
     assert page.evaluate('eventCount()')==1
     assert page.evaluate('memoryCount()')==before
-    page.locator('[data-event-id="sunday"][data-event-dish="adobo"]').click()
+    page.locator('[data-event-id="sunday"][data-event-dish="adobo"]').click();gather()
     play_added('adobo',True)
     assert page.locator('#event-result').get_attribute('data-new-dish')=='false'
     assert page.evaluate('eventCount()')==1
     page.locator('#backmap').click()
-    page.locator('[data-event-id="noche"][data-event-dish="adobo"]').click()
+    page.locator('[data-event-id="noche"][data-event-dish="adobo"]').click();gather()
     assert page.locator('#scene [data-celebration-art="noche"]').count()==1
     page.screenshot(path=str(event_preview/'03-noche-buena.png'))
     page.locator('#menu').click()
     assert page.evaluate('eventProgress("noche")')==0
     assert page.evaluate('runEvent===null && chosenEvent===null')
-    if not os.getenv('INJECT_HTML'):page.reload()
+    if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate('eventCount()')==1
     page.locator('#events').click()
     assert page.locator('#event-count').inner_text().startswith('1/6 celebrations complete')
     page.locator('#events-back').click()
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.locator('#scene [data-celebration-art]').count()==0
     page.locator('#menu').click()
     # Story uses actual completed dishes, memories and events, then explicit later milestone fixtures.
@@ -531,11 +564,11 @@ with sync_playwright() as p:
         assert page.evaluate('legacyStage')==i+1
         page.locator('#legacy-chapter-back').click()
     if not os.getenv('INJECT_HTML'):
-        page.reload()
+        page.reload();enter_title()
         assert page.evaluate('legacyStage')==5
         page.locator('#legacy').click()
     page.locator('[data-chapter="5"]').click()
-    page.locator('#legacy-continue').click()
+    page.locator('#legacy-continue').click();gather()
     assert page.evaluate('runLegacy') is True
     assert page.locator('#clock').is_hidden()
     page.locator('#menu').click()
@@ -543,7 +576,7 @@ with sync_playwright() as p:
     assert page.evaluate('runLegacy===false && chosenLegacy===false')
     page.locator('#legacy').click()
     page.locator('[data-chapter="5"]').click()
-    page.locator('#legacy-continue').click()
+    page.locator('#legacy-continue').click();gather()
     play_added('adobo',True)
     assert page.locator('#legacy-result').count()==1
     assert page.locator('#scene .legacy-finale-table [data-family-character]').count()==6
@@ -553,9 +586,9 @@ with sync_playwright() as p:
     assert page.locator('#legacy-ending').is_visible()
     page.screenshot(path=str(legacy_preview/'05-epilogue.png'))
     page.locator('#legacy-freecook').click()
-    if not os.getenv('INJECT_HTML'):page.reload()
+    if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate('legacyDone()') is True
-    page.locator('#start').click()
+    page.locator('#start').click();gather()
     assert page.evaluate('runLegacy') is False
     gesture([(132,110),(210,110),(400,110),(590,110)])
     wait_step('Ani na!')
@@ -570,7 +603,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':720,'height':360})
     page.locator('#legacy').click()
     page.locator('[data-chapter="5"]').click()
-    page.locator('#legacy-replay').click()
+    page.locator('#legacy-replay').click();gather()
     assert page.evaluate('runLegacy && legacyDone()')
     play_added('adobo',True)
     assert page.locator('#legacy-result').get_attribute('data-replay')=='true'
@@ -583,6 +616,11 @@ with sync_playwright() as p:
     page.locator('#events').click()
     page.locator('#events-back').click()
     assert page.locator('#panel').evaluate('el=>el.scrollTop')==0
+    # Every recipe has an explicit non-garden supply plan and legitimate sources.
+    assert page.evaluate("order.every(id=>supplyPlans[id]?.length && supplyPlans[id].every(row=>row[1].split('/').every(z=>sourceInfo[z]) && row[2]>=0))")
+    page.locator('#title-home').click()
+    assert page.locator('#title-play').is_visible()
+    enter_title()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

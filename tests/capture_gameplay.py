@@ -27,8 +27,18 @@ with sync_playwright() as p:
         page.mouse.up()
     def swipe(a,b):gesture([a,b])
     def wait(name):page.get_by_text(name,exact=True).wait_for(timeout=5000)
+    page.screenshot(path=str(OUT/'title-screen.png'))
+    page.locator('#title-play').click()
     snap('01-recipe-map')
-    page.locator('#start').click();wait('Diligan ang bawang');snap('02-garden')
+    page.locator('#start').click()
+    page.screenshot(path=str(OUT/'farm-supplies.png'))
+    page.locator('[data-source="market"]').click()
+    page.screenshot(path=str(OUT/'market-supplies.png'))
+    page.locator('[data-supply="0"]').click()
+    page.locator('[data-source="store"]').click()
+    page.screenshot(path=str(OUT/'store-supplies.png'))
+    page.locator('[data-supply="1"]').click();page.locator('[data-supply="2"]').click()
+    page.locator('#gather-start').click();wait('Diligan ang bawang');snap('02-garden')
     # Record the real-time growth sequence without waiting for narrow intermediate states.
     gesture([(132,110),(210,110)])
     page.locator('[data-plant="0"][data-growth="ready"]').wait_for(timeout=5000)
@@ -38,7 +48,12 @@ with sync_playwright() as p:
     wait('Balatan ang bawang')
     for x in (245,400,555):swipe((x-35,245),(x+45,245))
     wait('Hiwain ang bawang');snap('04-chopping')
-    for x in (280,360,440,520):swipe((x,165),(x,275))
+    swipe((280,165),(280,275))
+    assert page.locator('[data-slice="0"][data-cut="split"]').count()==1
+    assert page.locator('[data-slice="1"][data-cut="whole"]').count()==1
+    page.wait_for_timeout(380)
+    page.screenshot(path=str(OUT/'slice-separated.png'))
+    for x in (360,440,520):swipe((x,165),(x,275))
     wait('Ilagay ang bawang at manok')
     swipe((118,175),(540,215));swipe((118,275),(540,215))
     wait('Timplahan ang adobo');snap('05-seasoning')
@@ -64,7 +79,9 @@ with sync_playwright() as p:
     page.clock.install(time=epoch)
     page.clock.pause_at(epoch+timedelta(seconds=5))
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
+    page.locator('#title-play').evaluate('el=>el.click()')
     page.locator('#start').evaluate('el=>el.click()')
+    page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     growth_shots=[]
     cdp=frame_context.new_cdp_session(page)
     def growth_snap(name):
@@ -171,3 +188,11 @@ for i,p in enumerate(legacy):
     im=Image.open(p).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
     sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),p.stem,fill='white')
 sheet.save(OUT/'legacy-gallery.jpg',quality=94)
+
+# Title, source locations, and a genuinely separated slice from real gesture gameplay.
+extras=['title-screen','farm-supplies','market-supplies','store-supplies','slice-separated']
+sheet=Image.new('RGB',(1440,1275),'#203c32')
+for i,name in enumerate(extras):
+    im=Image.open(OUT/(name+'.png')).convert('RGB');im.thumbnail((710,400));x=(i%2)*720+5;y=(i//2)*425+4
+    sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x+6,y+404),name,fill='white')
+sheet.save(OUT/'life-gallery.jpg',quality=94)

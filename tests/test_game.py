@@ -324,7 +324,7 @@ with sync_playwright() as p:
                         assert page.locator('[data-egg-state="whole"]').count()==2
                         if id=='flan' and not already_started:page.screenshot(path=str(cooking_fx/'egg-cracking.png'))
             elif kind=='chop':
-                check_cut({'lumpia':'carrot','pancit':'carrot','monggo':'tomato','bicol':'chili','binignit':'sweet-potato','ukoy':'sweet-potato'}[id],id+'-cut')
+                check_cut({'adobo':'garlic','sinigang':'tomato','tinola':'papaya','pinakbet':'squash','lumpia':'carrot','pancit':'carrot','monggo':'tomato','bicol':'chili','binignit':'sweet-potato','ukoy':'sweet-potato'}[id],id+'-cut')
             elif kind in ('add','fill'):
                 swipe((118,175),(540,215));swipe((118,275),(540,215))
             elif kind=='season':

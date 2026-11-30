@@ -1,32 +1,49 @@
 import XCTest
 
 final class GameSmokeTests: XCTestCase {
+    private func tapVisible(_ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        guard element.waitForExistence(timeout: 25) else {
+            XCTFail("Missing control: \(element)\n\(app.debugDescription)", file: file, line: line)
+            return
+        }
+        for _ in 0..<8 {
+            if element.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable, file: file, line: line)
+        if element.isHittable { element.tap() }
+    }
+
     func testOfflineTitleAndFarmSave() throws {
+        continueAfterFailure = false
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
-        let play = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Magsimula")).firstMatch
-        XCTAssertTrue(play.waitForExistence(timeout: 30))
-        play.tap()
-        let farm = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Farm & pantry")).firstMatch
-        XCTAssertTrue(farm.waitForExistence(timeout: 15))
-        if !farm.isHittable { app.swipeUp() }
-        farm.tap()
-        let feed = app.buttons["Feed"]
-        XCTAssertTrue(feed.waitForExistence(timeout: 10))
-        if !feed.isHittable { app.swipeUp() }
-        if feed.isEnabled { feed.tap() }
-        let progress = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "handfuls")).firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        let play = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Magsimula")).firstMatch
+        let farm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Farm & pantry")).firstMatch
+        let feed = app.buttons["Feed"].firstMatch
+        let progress = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "handfuls")).firstMatch
+        tapVisible(play, in: app)
+        tapVisible(farm, in: app)
+        XCTAssertTrue(progress.waitForExistence(timeout: 20))
+        let initial = progress.label
+        XCTAssertTrue(feed.waitForExistence(timeout: 20))
+        if feed.isEnabled {
+            tapVisible(feed, in: app)
+        } else {
+            let egg = app.buttons["Collect eggs"].firstMatch
+            XCTAssertTrue(egg.isEnabled)
+            tapVisible(egg, in: app)
+        }
+        let changed = NSPredicate(format: "label != %@", initial)
+        expectation(for: changed, evaluatedWith: progress)
+        waitForExpectations(timeout: 10)
         let prior = progress.label
         app.terminate()
         app.launch()
-        XCTAssertTrue(play.waitForExistence(timeout: 30))
-        play.tap()
-        XCTAssertTrue(farm.waitForExistence(timeout: 15))
-        if !farm.isHittable { app.swipeUp() }
-        farm.tap()
-        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        tapVisible(play, in: app)
+        tapVisible(farm, in: app)
+        XCTAssertTrue(progress.waitForExistence(timeout: 20))
         XCTAssertEqual(progress.label, prior)
     }
 }

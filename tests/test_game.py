@@ -17,6 +17,11 @@ with sync_playwright() as p:
     def moodshot(id,loc):
         assert page.locator('#scene').get_attribute('data-mood')==id+'-'+loc
         assert page.locator('#scene [data-atmosphere]').count()==1
+        if loc=='GULAYAN':
+            assert page.locator('#scene [data-environment-layer="garden-depth"]').count()==1
+            assert page.locator('#scene [data-environment-prop="nipa-house"]').count()==1
+        elif loc=='KUSINA':
+            assert page.locator('#scene [data-environment-layer="kitchen-depth"]').count()==1
         page.screenshot(path=str(moods/(id+'-'+loc+'.png')))
     def capture_dish(id):
         assert page.locator('#scene [data-food="'+id+'"]').count()==1
@@ -45,7 +50,10 @@ with sync_playwright() as p:
         return (b+.05)/(a+.05)
     assert contrast('fffaf0','b94c17')>=4.5
     assert contrast('4a3427','fff6e8')>=4.5
+    env_art=ROOT/'gameplay-preview'/'environment-art';env_art.mkdir(parents=True,exist_ok=True)
+    assert page.locator('.title-art [data-environment-prop="nipa-house"]').count()==1
     page.screenshot(path=str(art/'title.png'))
+    page.screenshot(path=str(env_art/'title.png'))
     page.locator('#title-credits').click()
     assert 'LokiJ07' in page.locator('#panel').inner_text()
     page.locator('#credits-back').click()
@@ -82,7 +90,9 @@ with sync_playwright() as p:
     assert page.locator('#basket-count').inner_text().startswith('0/3')
     assert page.evaluate("collectSupply(0,'store')") is False
     page.locator('[data-source="market"]').click()
+    assert page.locator('.supply-art [data-environment-prop="produce-crate"]').count()==5
     page.screenshot(path=str(art/'market.png'))
+    page.screenshot(path=str(env_art/'market.png'))
     page.locator('[data-supply="0"]').click()
     assert page.evaluate("basket.get(0)==='market' && spent===35")
     assert page.evaluate("collectSupply(0,'market')") is False
@@ -107,6 +117,7 @@ with sync_playwright() as p:
     def swipe(a,b):gesture([a,b])
     moodshot('adobo','GULAYAN')
     page.screenshot(path=str(art/'garden.png'))
+    page.screenshot(path=str(env_art/'garden.png'))
     assert page.locator('[data-growth="seed"]').count()==3
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
@@ -155,6 +166,7 @@ with sync_playwright() as p:
     for x in (400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
     page.screenshot(path=str(art/'kitchen.png'))
+    page.screenshot(path=str(env_art/'kitchen.png'))
     assert page.locator('.kitchen-life').count()==1
     ingredient_art=ROOT/'gameplay-preview'/'ingredient-art';ingredient_art.mkdir(parents=True,exist_ok=True)
     def check_cut(name,shot):
@@ -760,7 +772,10 @@ with sync_playwright() as p:
     page.locator('#house-back').click()
     # Living home: real entry and conversations, deterministic time transitions.
     page.locator('#living-home-link').click()
+    assert page.locator('.living-home-art [data-environment-prop="nipa-house"]').count()==1
+    assert page.locator('.living-home-art [data-environment-prop="bamboo-fence"]').count()==1
     page.screenshot(path=str(art/'living-home.png'))
+    page.screenshot(path=str(env_art/'living-home.png'))
     assert page.locator('[data-home-person]').count()==6
     page.locator('[data-home-person="lola"]').click()
     assert page.locator('#home-dialogue').inner_text().startswith('Lola:')
@@ -773,9 +788,11 @@ with sync_playwright() as p:
     assert page.locator('#living-home').get_attribute('data-period')=='Night'
     living=ROOT/'gameplay-preview'/'living-home';living.mkdir(parents=True,exist_ok=True)
     page.screenshot(path=str(living/'night.png'))
+    page.screenshot(path=str(env_art/'home-night.png'))
     page.evaluate("homeEpoch=Date.now()-homeDayMs-1000;refreshHome()")
     assert page.locator('#living-home').get_attribute('data-weather')=='rain'
     page.screenshot(path=str(living/'rain.png'))
+    page.screenshot(path=str(env_art/'home-rain.png'))
     page.evaluate("putSave('luto-home-clock-v1',homeEpoch)")
     page.locator('#home-farm').click()
     assert page.evaluate('homePulse===0')

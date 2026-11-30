@@ -44,6 +44,12 @@ with sync_playwright() as p:
         if t=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
         elif t in ('harvest','roast','grill','fry'):
             for x in (210,400,590):swipe((x,236),(x,145))
+        elif t=='grind':
+            for _ in range(3):swipe((400,165),(400,250))
+        elif t=='press':
+            for x in (210,400,590):swipe((x,165),(x,255))
+        elif t in ('fritter','leafFold'):
+            for x in (210,400,590):swipe((x,236),(x,145))
         elif t=='wrap':
             for x in (245,400,555):swipe((x,245),(x,145))
         elif t=='shave':
@@ -72,7 +78,7 @@ with sync_playwright() as p:
         elif t=='steam':swipe((400,90),(400,180))
         elif t=='serve':swipe((230,215),(600,211))
         else:raise AssertionError(t)
-    for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia','monggo','binignit','halo','puto'):
+    for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia','monggo','binignit','halo','puto','sisig','kare','ukoy','pastil'):
         launch(id,'market' if id=='tinola' else 'farm')
         while not page.evaluate('completed'):
             t=page.evaluate('steps[step].type');old=page.evaluate('step')
@@ -188,6 +194,39 @@ with sync_playwright() as p:
                 for x in (105,200,295):swipe((x,180),(555,252))
                 assert page.evaluate('prepState.unmolded.length')==3
                 shot(id+'-cooling-rack')
+            elif t in ('prepSisigMince','prepBeefCut'):
+                for x in (210,400,590):swipe((x,195),(x,270))
+                assert page.evaluate('prepState.mincedPork.length' if t=='prepSisigMince' else 'prepState.beefCuts.length')==3
+                shot(id+'-'+t)
+            elif t=='prepJuice':
+                for x in (210,400,590):swipe((x-40,165),(x+40,165))
+                assert page.evaluate('prepState.juice.length')==3
+                shot(id+'-calamansi')
+            elif t=='prepJuicePour':
+                swipe((175,215),(555,245))
+                assert page.evaluate('prepState.juiceAdded')
+                shot(id+'-juice-pour')
+            elif t=='prepBlanch':
+                for x in (115,210,305):swipe((x,180),(555,245))
+                assert page.evaluate('prepState.blanched.length')==3
+                shot(id+'-blanched')
+            elif t in ('prepPeanutMix','prepUkoyMix'):
+                for _ in range(4):swipe((335,219),(465,219))
+                assert page.evaluate('prepState.peanutMixed' if t=='prepPeanutMix' else 'prepState.batterMixed')==4
+                shot(id+'-'+t)
+            elif t in ('prepShrimpPeel','prepPastilShred','prepLeafClean'):
+                for x in (210,400,590):swipe((x-38,220),(x+40,220))
+                key={'prepShrimpPeel':'peeledShrimp','prepPastilShred':'shreddedChicken','prepLeafClean':'cleanLeaves'}[t]
+                assert page.evaluate('prepState.'+key+'.length')==3
+                shot(id+'-'+t)
+            elif t=='prepFritterDrain':
+                for x in (105,200,295):swipe((x,180),(555,252))
+                assert page.evaluate('prepState.fritterDrained.length')==3
+                shot(id+'-draining-rack')
+            elif t in ('prepRicePortion','prepPastilFill'):
+                for x in (210,400,590):swipe((x,150),(x,272))
+                assert page.evaluate('prepState.ricePortions.length' if t=='prepRicePortion' else 'prepState.pastilFilling.length')==3
+                shot(id+'-'+t)
             else:ordinary(t)
             if not page.evaluate('completed'):wait_next(old)
         assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
@@ -197,4 +236,4 @@ with sync_playwright() as p:
         shot(id+'-finished')
     assert not errors,errors
     browser.close()
-print('PASS: fifteen detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')
+print('PASS: nineteen detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')

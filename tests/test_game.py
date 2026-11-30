@@ -377,7 +377,13 @@ with sync_playwright() as p:
         for control in ('start','daily','family','events','legacy','book','tools','decor'):
             assert page.locator('#'+control).is_visible()
     assert len(list(preview.glob('*.png')))==19
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#title-play').is_visible()
     assert page.evaluate("window.lutoBack()") is False
+    page.locator('#title-how').click()
+    assert page.evaluate("window.lutoBack()") is True
+    assert page.locator('#title-play').is_visible()
+    enter_title()
     page.locator('#book').click()
     assert page.evaluate("window.lutoBack()") is True
     assert page.locator('#start').is_visible()

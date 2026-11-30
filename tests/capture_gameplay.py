@@ -130,7 +130,8 @@ gallery.save(OUT/'finished-dishes-gallery.jpg',quality=93)
 
 # Actual environment screenshots from completed regression playthroughs.
 scenes=sorted((OUT/'environments').glob('*.png'))
-assert len(scenes)==35
+assert len(scenes)==37
+assert {'home-garden-sprout.png','home-garden-ready.png'} <= {p.name for p in scenes}
 mosaic=Image.new('RGB',(1500,((len(scenes)+2)//3)*260),'#203c32')
 for i,p in enumerate(scenes):
     im=Image.open(p).convert('RGB');im.thumbnail((490,235));x=(i%3)*500+5;y=(i//3)*260+4

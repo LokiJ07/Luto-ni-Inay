@@ -1,0 +1,60 @@
+name: Test and build iOS
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'app/src/main/assets/**'
+      - '.github/workflows/ios.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec ios/project.yml
+          xcodebuild -version
+      - name: Compile unsigned iPhone and iPad build
+        run: |
+          xcodebuild -project ios/LutoNiInay.xcodeproj -scheme LutoNiInay -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build
+          cmp app/src/main/assets/index.html "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/LutoNiInay.app/index.html"
+      - name: Find iPhone simulator
+        run: |
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
+          SIM=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["devices"]; print(next(x["udid"] for k,v in reversed(list(d.items())) if "iOS" in k for x in v if x["name"].startswith("iPhone") and x.get("isAvailable",True)))' "$RUNNER_TEMP/simulators.json")
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl status_bar "$SIM" override --time '9:41' || true
+      - name: Build and verify native simulator launch
+        run: |
+          xcodebuild -project ios/LutoNiInay.xcodeproj -scheme LutoNiInay -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUNNER_TEMP/simulator" -parallel-testing-enabled NO build-for-testing
+          APP="$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/LutoNiInay.app"
+          xcrun simctl install "$SIM" "$APP"
+          xcrun simctl launch "$SIM" ph.lutonii.inay
+          xcrun simctl terminate "$SIM" ph.lutonii.inay
+      - name: Native offline launch and save persistence
+        run: |
+          xcodebuild -project ios/LutoNiInay.xcodeproj -scheme LutoNiInay -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUNNER_TEMP/simulator" -resultBundlePath "$RUNNER_TEMP/ios-tests.xcresult" -parallel-testing-enabled NO test-without-building
+      - name: Package unsigned device build and simulator app
+        run: |
+          mkdir -p ios-artifacts
+          ditto -c -k --keepParent "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/LutoNiInay.app" ios-artifacts/unsigned-device-app.zip
+          ditto -c -k --keepParent "$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/LutoNiInay.app" ios-artifacts/simulator-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luto-ni-Inay-iOS-development
+          path: ios-artifacts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iOS-test-results
+          path: ${{ runner.temp }}/ios-tests.xcresult
+          if-no-files-found: ignore

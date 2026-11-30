@@ -290,6 +290,10 @@ with sync_playwright() as p:
         styles.add(style)
         assert page.locator('#scene [data-environment-layer="kitchen-depth"]').count()==1
         assert page.locator('#scene #rc-counter-'+style).count()==1
+        assert page.locator('#scene [data-rc2-props="aligned"]').count()==1
+        assert page.locator('#scene [data-serving-mat="woven"]').count()==1
+        assert page.locator('#scene #rc-raw-meat').count()==1
+        assert page.locator('#scene #rc-cooked-meat').count()==1
         shot(id+'-finished')
     assert styles=={'home','rain','fiesta','grill','dessert','summer','evening'},styles
     # A separate run deliberately tests incorrect and duplicate gestures,

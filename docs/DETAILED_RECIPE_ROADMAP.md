@@ -35,3 +35,7 @@ All 19 detailed recipes must have genuine state transitions, distinct ingredient
 ## Alpha2 implementation checkpoint
 
 Added initial detailed steps for Sinigang (pork portions, reserve, vegetables, tamarind), Bicol Express (pork strips and chili/ginger), Pinakbet (individual squash, eggplant, tomato cuts and trays), Turon (lengthwise saba, sugar, filling, seal, drain), and Lumpia (diced carrot/onion, filling mix, filling, seal, drain). This extends the initial coverage from six to eleven recipes. These are stylized gesture-driven preparations; they are not a physically simulated cutting model. Recipe-specific animation refinements and remaining eight recipes are not yet complete. Alpha1 passed both platform CI; Alpha2 validation is pending.
+
+## Alpha3 checkpoint
+
+Alpha2 commit 8165150771ef04dd9313a2fd073023e61e14db88 passed Android run 46423439415 and iOS run 46423439461. Alpha3 adds initial detailed preparation for Monggo, Binignit, Halo-Halo and Cheese Puto, increasing coverage to fifteen. The remaining four are Sisig, Kare-Kare, Ukoy and Chicken Pastil. Topping cups and measuring cups represent portions; ingredient weights and persistent pantry conservation are not simulated. Soak, soften and cooling transitions remain deliberately accelerated. Alpha3 requires new CI and rendered visual review before proceeding.

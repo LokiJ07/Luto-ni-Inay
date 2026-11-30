@@ -645,6 +645,7 @@ function thermalSurface(x,y,level,kind='simmer',wide=false){if(level<=0)return '
  return '<g data-cooking-fx="'+kind+'" data-heat-level="'+level+'" pointer-events="none">'+s+'</g>'}
 function stirringRipple(x,y,at){if(!at)return '';let dx=Math.max(-47,Math.min(47,at.x-x)),dy=Math.max(-27,Math.min(27,at.y-y));return '<g data-cooking-fx="stir-ripple" pointer-events="none" transform="translate('+(x+dx*.5)+' '+(y+dy*.5)+')">'+path('M-56 0Q-24 -24 30 -15Q53 -8 56 4M-35 8Q-9 22 37 9','none','#fff3c699',2.5)+path('M-45 6Q-11 27 46 1','none','#855e3c88',2)+'</g>'}
 
+let cutTimes=new Map();
 function actionDelay(i){return -Math.min(650,Math.max(0,performance.now()-(cutTimes.get(i)??performance.now())))}
 function eggCrackArt(x,i,at){let doneEgg=done.has(i);if(!doneEgg){let moving=active&&Math.abs(active.start.x-x)<55&&at,dy=moving?Math.max(0,Math.min(42,at.y-active.start.y)):0;return '<g data-egg-state="whole" transform="translate(0 '+dy+')">'+ell(x,260,28,5,'#56432d22')+ell(x,215,31,43,'#f9e7c7')+ell(x-8,201,12,22,'#fff7df')+path('M'+(x-16)+' 242q16 7 33 -3','none','#d5b08b',2)+(dy>15?path('M'+(x-28)+' 214l12 -5 9 9 9 -12 12 8 14 -5','none','#ab855c',2):'')+'</g>'}
 let d=actionDelay(i),left=path('M-32 0Q-40 -24 -16 -39Q-5 -42 0 -37L-7 -21L0 -11L-9 0L0 11Q-20 15 -32 0Z','#f7dfb9','#b9946c',1.5),right=path('M32 0Q40 -24 16 -39Q5 -42 0 -37L7 -21L0 -11L9 0L0 11Q20 15 32 0Z','#f7dfb9','#b9946c',1.5);

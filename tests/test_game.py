@@ -718,6 +718,21 @@ with sync_playwright() as p:
     page.locator('#home-cook').click()
     assert page.evaluate('homePulse===0')
     assert page.locator('#start').is_enabled()
+    # Offline assurance: all gameplay assets are embedded; external connection blocked.
+    assert page.locator('meta[http-equiv="Content-Security-Policy"]').count()==1
+    attempted=[]
+    page.on('request',lambda req:attempted.append(req.url) if not req.url.startswith(URL.rsplit('/',1)[0]) else None)
+    assert page.evaluate("async()=>{try{await fetch('https://example.invalid/luto');return false}catch{return true}}")
+    assert not attempted,attempted
+    page.context.set_offline(True)
+    page.locator('#living-home-link').click()
+    page.locator('#home-cook').click()
+    page.locator('#start').click();gather()
+    wait_step('Diligan ang bawang')
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait_step('Ani na!')
+    page.locator('#menu').click()
+    page.context.set_offline(False)
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

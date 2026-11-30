@@ -116,7 +116,12 @@ with sync_playwright() as p:
     assert page.locator('[data-growth="ready"]').count()==3
     for x in (210,400,590):swipe((x,236),(x,145))
     wait_step('Balatan ang bawang')
-    for x in (245,400,555):swipe((x-35,245),(x+45,245))
+    cooking_fx=ROOT/'gameplay-preview'/'cooking-fx';cooking_fx.mkdir(parents=True,exist_ok=True)
+    assert page.locator('[data-peel-state="removed"]').count()==0
+    swipe((210,245),(290,245))
+    assert page.locator('[data-peel-state="removed"]').count()==1
+    page.screenshot(path=str(cooking_fx/'garlic-peeling.png'))
+    for x in (400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
     assert page.locator('.kitchen-life').count()==1
     for x in (280,360,440,520):swipe((x,165),(x,275))
@@ -268,13 +273,24 @@ with sync_playwright() as p:
                 page.screenshot(path=str(new_actions/(id+'-'+kind+'.png')))
             if kind=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
             elif kind in ('harvest','fry','roast'):
-                for x in (210,400,590):swipe((x,236),(x,145))
+                for i,x in enumerate((210,400,590)):
+                    swipe((x,236),(x,145))
+                    if kind=='fry' and i==0:
+                        assert page.locator('[data-roll-state="golden"]').count()==1
+                        assert page.locator('[data-roll-state="raw"]').count()==2
+                        if id=='turon' and not already_started:page.screenshot(path=str(cooking_fx/'turon-frying.png'))
             elif kind=='peel':
                 for x in (245,400,555):swipe((x-35,245),(x+45,245))
             elif kind=='wrap':
                 for x in (245,400,555):swipe((x,245),(x,155))
             elif kind=='crack':
-                for x in (245,400,555):swipe((x,165),(x,275))
+                assert page.locator('[data-egg-state="whole"]').count()==3
+                for i,x in enumerate((245,400,555)):
+                    swipe((x,165),(x,275))
+                    if i==0:
+                        assert page.locator('[data-egg-state="cracked"]').count()==1
+                        assert page.locator('[data-egg-state="whole"]').count()==2
+                        if id=='flan' and not already_started:page.screenshot(path=str(cooking_fx/'egg-cracking.png'))
             elif kind=='chop':
                 for x in (280,360,440,520):swipe((x,165),(x,275))
             elif kind in ('add','fill'):

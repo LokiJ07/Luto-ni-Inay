@@ -27,7 +27,12 @@ with sync_playwright() as p:
     def swipe(a,b):gesture([a,b])
     def shot(name):page.screenshot(path=str(out/(name+'.png')))
     def wait_next(old):
-        page.locator('#instruction').filter(has_not_text=old).wait_for(timeout=7000)
+        try:
+            page.wait_for_function("previous => completed || step === previous + 1",arg=old,timeout=7000)
+        except Exception as exc:
+            shot('failure-'+page.evaluate('recipe')+'-'+str(old))
+            state=page.evaluate("({recipe,step,type:steps[step]?.type,done:[...done],pending:!!pending,score,mistakes,completed})")
+            raise AssertionError(f"Step transition failed after {old}: {state}; JS errors: {errors}") from exc
     def launch(id,source='farm'):
         page.evaluate("order.forEach(id=>localStorage.setItem(recipes[id].key,'1'))") # unlock fixture only
         page.locator('#menu').click()
@@ -63,7 +68,7 @@ with sync_playwright() as p:
     for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia'):
         launch(id,'market' if id=='tinola' else 'farm')
         while not page.evaluate('completed'):
-            t=page.evaluate('steps[step].type');old=page.locator('#instruction').inner_text()
+            t=page.evaluate('steps[step].type');old=page.evaluate('step')
             if t=='prepChicken':
                 swipe((180,212),(545,212))
                 assert page.locator('[data-ingredient="whole-chicken"]').count()>=1

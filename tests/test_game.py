@@ -34,6 +34,18 @@ with sync_playwright() as p:
         # All acquisitions use the real source and collect button handlers.
         page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){const zone=row[1].split('/')[0];document.querySelector('[data-source="'+zone+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     assert page.locator('#title-play').is_visible()
+    art=ROOT/'gameplay-preview'/'cozy-color';art.mkdir(parents=True,exist_ok=True)
+    assert page.locator('#title-play').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(185, 76, 23)'
+    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--cream').trim().toLowerCase()")== '#f8e9d2'
+    def contrast(fg,bg):
+        def lum(rgb):
+            v=[int(rgb[i:i+2],16)/255 for i in (0,2,4)]
+            return sum(a*b for a,b in zip([c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4 for c in v],(.2126,.7152,.0722)))
+        a,b=sorted((lum(fg),lum(bg)))
+        return (b+.05)/(a+.05)
+    assert contrast('fffaf0','b94c17')>=4.5
+    assert contrast('4a3427','fff6e8')>=4.5
+    page.screenshot(path=str(art/'title.png'))
     page.locator('#title-credits').click()
     assert 'LokiJ07' in page.locator('#panel').inner_text()
     page.locator('#credits-back').click()
@@ -41,6 +53,7 @@ with sync_playwright() as p:
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==19
+    page.screenshot(path=str(art/'recipe-map.png'))
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
     page.locator('#family').click()
     assert page.locator('.family-card').count()==6
@@ -61,6 +74,7 @@ with sync_playwright() as p:
     assert page.locator('#basket-count').inner_text().startswith('0/3')
     assert page.evaluate("collectSupply(0,'store')") is False
     page.locator('[data-source="market"]').click()
+    page.screenshot(path=str(art/'market.png'))
     page.locator('[data-supply="0"]').click()
     assert page.evaluate("basket.get(0)==='market' && spent===35")
     assert page.evaluate("collectSupply(0,'market')") is False
@@ -84,6 +98,7 @@ with sync_playwright() as p:
         page.get_by_text(name,exact=True).wait_for(timeout=3000)
     def swipe(a,b):gesture([a,b])
     moodshot('adobo','GULAYAN')
+    page.screenshot(path=str(art/'garden.png'))
     assert page.locator('[data-growth="seed"]').count()==3
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
@@ -123,6 +138,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(cooking_fx/'garlic-peeling.png'))
     for x in (400,555):swipe((x-35,245),(x+45,245))
     wait_step('Hiwain ang bawang');moodshot('adobo','KUSINA')
+    page.screenshot(path=str(art/'kitchen.png'))
     assert page.locator('.kitchen-life').count()==1
     for x in (280,360,440,520):swipe((x,165),(x,275))
     wait_step('Ilagay ang bawang at manok')
@@ -135,6 +151,7 @@ with sync_playwright() as p:
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert '22 successful actions' in page.locator('#panel').inner_text()
     capture_dish('adobo')
+    page.screenshot(path=str(art/'adobo.png'))
     page.get_by_role('button',name='Lutuin ulit').click();wait_step('Diligan ang bawang')
     assert page.locator('.track').get_attribute('aria-valuenow')=='0'
     page.get_by_role('button',name='Menu').click();assert 'Best: 22 actions' in page.locator('#panel').inner_text()
@@ -697,6 +714,7 @@ with sync_playwright() as p:
     page.locator('#house-back').click()
     # Living home: real entry and conversations, deterministic time transitions.
     page.locator('#living-home-link').click()
+    page.screenshot(path=str(art/'living-home.png'))
     assert page.locator('[data-home-person]').count()==6
     page.locator('[data-home-person="lola"]').click()
     assert page.locator('#home-dialogue').inner_text().startswith('Lola:')

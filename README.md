@@ -123,3 +123,7 @@ Full-screen title with existing authored art, distinct menu and cooking screen m
 ## v3.0.0-rc8 — Immersion edition
 
 Heat-dependent simmer and oil bubbles, layered rising vapor, stirring ripples, distinct scene soundscapes for garden, rain, kitchen, simmer and sizzle, and an adjusted original instrumental mix. Everyday meal completion now includes a quality-sensitive Inay reaction without changing rewards or family-memory rules. Title art framing is refined. All audio and illustration assets are generated locally from authored code, offline. New regression checks and captures are under immersion. Physical-device audio, performance and visual review remain necessary. Feature freeze follows validation; official release signing is separate.
+
+## v4.0.0-alpha1 — Detailed recipe preparation (development)
+
+See [the 19-recipe roadmap](docs/DETAILED_RECIPE_ROADMAP.md). Detailed relaxed prep currently covers Adobo, Tinola, Pancit, Inasal, Tortang Talong and Leche Flan. Quick and timed modes retain v3 behavior. New interactive state and container art for whole dressed chicken, separated portions, recipe/reserve trays, egg cracking/separation, whisking, coating and custard straining. The other 13 recipes retain their original flow; additional realism within the six recipes remains planned. No production release until CI and visual/device QA.

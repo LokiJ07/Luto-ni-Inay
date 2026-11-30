@@ -46,6 +46,13 @@ with sync_playwright() as p:
             for x in (210,400,590):swipe((x,236),(x,145))
         elif t=='wrap':
             for x in (245,400,555):swipe((x,245),(x,145))
+        elif t=='shave':
+            for _ in range(3):swipe((300,200),(500,200))
+        elif t in ('layer','top'):
+            for y in (155,229,303):swipe((125,y),(540,226))
+        elif t=='milk':swipe((125,229),(540,226))
+        elif t in ('mold','cheese'):
+            for x in (245,400,555):swipe((125,150),(x,220))
         elif t=='peel':
             for x in (245,400,555):swipe((x-45,245),(x+40,245))
         elif t=='chop':
@@ -65,7 +72,7 @@ with sync_playwright() as p:
         elif t=='steam':swipe((400,90),(400,180))
         elif t=='serve':swipe((230,215),(600,211))
         else:raise AssertionError(t)
-    for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia'):
+    for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia','monggo','binignit','halo','puto'):
         launch(id,'market' if id=='tinola' else 'farm')
         while not page.evaluate('completed'):
             t=page.evaluate('steps[step].type');old=page.evaluate('step')
@@ -149,6 +156,38 @@ with sync_playwright() as p:
                 for x in (105,200,295):swipe((x,180),(555,252))
                 assert page.evaluate('prepState.drained.length')==3
                 shot(id+'-drained')
+            elif t=='prepBeanSort':
+                for x in (220,300,380):swipe((x,200),(620,229))
+                assert page.evaluate('prepState.beanRejects.length')==3
+                shot(id+'-sorted')
+            elif t=='prepBeanRinse':
+                for _ in range(3):swipe((335,219),(465,219))
+                assert page.evaluate('prepState.beanRinses')==3
+                shot(id+'-rinsed')
+            elif t in ('prepBeanSoak','prepBeanSoft'):
+                swipe((175,215),(555,240))
+                assert page.evaluate('prepState.beansSoaked' if t=='prepBeanSoak' else 'prepState.beansSoft')
+                shot(id+'-'+t)
+            elif t=='prepRootPeel':
+                for x in (210,400,590):swipe((x-38,218),(x+40,218))
+                assert page.evaluate('prepState.peeledRoots.length')==3
+                shot(id+'-peeled')
+            elif t=='prepSago':
+                swipe((175,215),(555,184))
+                assert page.evaluate('prepState.sagoReady')
+                shot(id+'-drained-sago')
+            elif t=='prepHaloTops':
+                for x in (210,400,590):swipe((x,150),(x,272))
+                assert page.evaluate('prepState.toppings.length')==3
+                shot(id+'-topping-cups')
+            elif t=='prepMeasure':
+                for x in (225,575):swipe((x,154),(x,273))
+                assert page.evaluate('prepState.measured.length')==2
+                shot(id+'-measured')
+            elif t=='prepUnmold':
+                for x in (105,200,295):swipe((x,180),(555,252))
+                assert page.evaluate('prepState.unmolded.length')==3
+                shot(id+'-cooling-rack')
             else:ordinary(t)
             if not page.evaluate('completed'):wait_next(old)
         assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
@@ -158,4 +197,4 @@ with sync_playwright() as p:
         shot(id+'-finished')
     assert not errors,errors
     browser.close()
-print('PASS: eleven detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')
+print('PASS: fifteen detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')

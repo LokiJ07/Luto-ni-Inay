@@ -651,6 +651,32 @@ with sync_playwright() as p:
     page.locator('#gather-start').click()
     assert page.evaluate('started && household.stock.Laurel===0 && household.stock.Itlog===1')
     page.locator('#menu').click()
+    # Persistent garden: real planting, watering, growth stages, restart and one harvest.
+    page.locator('#household').click()
+    page.locator('#open-garden').click()
+    plot=page.locator('.home-plot').first
+    assert plot.get_attribute('data-plot-stage')=='empty'
+    page.locator('[data-plot="0"]').click()
+    assert plot.get_attribute('data-plot-stage')=='seed'
+    page.locator('[data-plot="0"]').click()
+    assert plot.get_attribute('data-plot-stage')=='watered'
+    assert page.locator('[data-plot="0"]').is_disabled()
+    page.wait_for_function("homeCropStage(0)==='sprout'")
+    page.wait_for_function("document.querySelector('.home-plot').dataset.plotStage==='sprout'")
+    page.screenshot(path=str(moods/'home-garden-sprout.png'))
+    page.locator('#garden-back').click()
+    page.locator('#house-back').click()
+    if not os.getenv('INJECT_HTML'): page.reload();enter_title()
+    page.locator('#household').click()
+    page.locator('#open-garden').click()
+    page.wait_for_function("document.querySelector('.home-plot').dataset.plotStage==='ready'")
+    page.screenshot(path=str(moods/'home-garden-ready.png'))
+    coins=page.evaluate('household.coins')
+    page.locator('[data-plot="0"]').click()
+    assert page.evaluate('household.coins=== '+str(min(9999,coins+8)))
+    assert plot.get_attribute('data-plot-stage')=='empty'
+    page.locator('#garden-back').click()
+    page.locator('#house-back').click()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

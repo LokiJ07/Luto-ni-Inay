@@ -127,3 +127,7 @@ Heat-dependent simmer and oil bubbles, layered rising vapor, stirring ripples, d
 ## v4.0.0-alpha1 — Detailed recipe preparation (development)
 
 See [the 19-recipe roadmap](docs/DETAILED_RECIPE_ROADMAP.md). Detailed relaxed prep currently covers Adobo, Tinola, Pancit, Inasal, Tortang Talong and Leche Flan. Quick and timed modes retain v3 behavior. New interactive state and container art for whole dressed chicken, separated portions, recipe/reserve trays, egg cracking/separation, whisking, coating and custard straining. The other 13 recipes retain their original flow; additional realism within the six recipes remains planned. No production release until CI and visual/device QA.
+
+## v4.0.0-alpha2 — Pork, vegetables and rolled snacks
+
+Eleven relaxed-mode recipes now have initial detailed workflows. Sinigang and Bicol Express gain slab-to-portion cutting and a reserve tray; Sinigang gains tamarind straining. Pinakbet, Sinigang, Bicol Express and Lumpia have individual produce cutting and sorting. Turon gains lengthwise saba cuts and sugar coating; Lumpia gains minced vegetables and filling mixing. Both snacks use filling transfer, seam sealing and draining before serving. The classic mode and timed challenges retain v3.0 flows. Reserve portions are session-local, not persistent pantry items. Tests now exercise all eleven detailed recipes; CI and visual inspection must pass before merge. Eight other recipes remain for subsequent expansion.

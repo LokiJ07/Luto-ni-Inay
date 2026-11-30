@@ -107,3 +107,7 @@ Shared authored Filipino nipa-house illustration with front/side depth, layered 
 ## v3.0.0-rc7 — Kitchen interface edition
 
 Full-screen title with existing authored art, distinct menu and cooking screen modes, a responsive recipe library and household navigation, a side-by-side living-home conversation layout, improved recipe book and supply screen. The active cooking HUD and completed-dish result retain their own layout and original SVG coordinate system. Menus no longer display stale cooking instructions or progress. Responsive regression tests and actual screenshot captures are in ui-polish. Final visual review and device QA remain required.
+
+## v3.0.0-rc8 — Immersion edition
+
+Heat-dependent simmer and oil bubbles, layered rising vapor, stirring ripples, distinct scene soundscapes for garden, rain, kitchen, simmer and sizzle, and an adjusted original instrumental mix. Everyday meal completion now includes a quality-sensitive Inay reaction without changing rewards or family-memory rules. Title art framing is refined. All audio and illustration assets are generated locally from authored code, offline. New regression checks and captures are under immersion. Physical-device audio, performance and visual review remain necessary. Feature freeze follows validation; official release signing is separate.

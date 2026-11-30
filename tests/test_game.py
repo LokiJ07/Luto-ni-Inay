@@ -113,11 +113,20 @@ with sync_playwright() as p:
     page.locator('[data-supply="2"]').click()
     assert page.locator('#gather-start').is_enabled()
     page.locator('#gather-start').click()
+    # Wait on the actual screen transition, not the pre-rendered background SVG.
+    def assert_cooking_screen():
+        try:
+            page.locator('main[data-screen="cook"]').wait_for(state='visible',timeout=5000)
+            page.locator('#overlay').wait_for(state='hidden',timeout=5000)
+        except Exception as exc:
+            raise AssertionError(f"Cooking transition failed: {page.evaluate('({screen:document.querySelector(\"main\").dataset.screen,started,shopping,recipe,step})')}; JS errors: {errors}") from exc
+    assert_cooking_screen()
     assert page.evaluate('musicSource!==null && musicBuffer.duration>25')
     page.locator('#music').click()
     assert page.evaluate('musicSource===null')
     page.locator('#music').click()
     assert page.evaluate('musicSource!==null')
+    assert_cooking_screen()
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
     def gesture(points):
@@ -137,6 +146,10 @@ with sync_playwright() as p:
     page.screenshot(path=str(ui_art/'cooking-hud.png'))
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
+    assert page.evaluate("ambienceKey==='garden'")
+    immersion=ROOT/'gameplay-preview'/'immersion';immersion.mkdir(parents=True,exist_ok=True)
+    assert page.evaluate("thermalSurface(400,219,0)===''")
+    assert page.evaluate("thermalSurface(400,219,85).split('surface-bubble').length>thermalSurface(400,219,25).split('surface-bubble').length")
     def adjust_heat(wrong_first=False):
         wait_step('Ayusin ang apoy')
         assert page.evaluate('heat')==0
@@ -200,8 +213,15 @@ with sync_playwright() as p:
     wait_step('Timplahan ang adobo')
     for y in (155,229,303):swipe((125,y),(540,215))
     adjust_heat();wait_step('Pakuluan at haluin')
+    assert page.locator('#scene [data-cooking-fx="simmer"]').count()==1
+    assert page.locator('#scene [data-cooking-fx="steam"]').count()==1
+    assert page.evaluate("ambienceKey==='simmer'")
+    page.screenshot(path=str(immersion/'adobo-simmer.png'))
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
+    assert page.locator('[data-meal-reaction="joy"]').count()==1
+    assert page.evaluate("ambience===null && ambienceKey===''")
+    page.screenshot(path=str(immersion/'meal-reaction.png'))
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
     assert '22 successful actions' in page.locator('#panel').inner_text()
     assert page.locator('#scene [data-food="adobo"] [data-ingredient="chicken"][data-ingredient-state="cooked"]').count()>0
@@ -314,6 +334,7 @@ with sync_playwright() as p:
     adjust_heat(wrong_first=True);wait_step('Pakuluan at haluin')
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★☆')
+    assert page.locator('[data-meal-reaction="gentle"]').count()==1
     assert page.locator('#quality').inner_text()=='Accuracy: 79% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     page.locator('#backmap').click()
@@ -360,7 +381,10 @@ with sync_playwright() as p:
                     if kind=='fry' and i==0:
                         assert page.locator('[data-roll-state="golden"]').count()==1
                         assert page.locator('[data-roll-state="raw"]').count()==2
-                        if id=='turon' and not already_started:page.screenshot(path=str(cooking_fx/'turon-frying.png'))
+                        if id=='turon' and not already_started:
+                            assert page.locator('#scene [data-cooking-fx="oil"]').count()==1
+                            page.screenshot(path=str(cooking_fx/'turon-frying.png'))
+                            page.screenshot(path=str(immersion/'turon-oil.png'))
             elif kind=='peel':
                 for x in (245,400,555):swipe((x-35,245),(x+45,245))
             elif kind=='wrap':

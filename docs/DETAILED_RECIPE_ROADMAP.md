@@ -51,3 +51,7 @@ Alpha3 Android 46426741193 / iOS 46426741072 and Alpha4 Android 46429916356 / iO
 ## Beta2 checkpoint
 
 Beta1 commit 8c5ae61d5d15d70aa58a2a72a8d3291d45874aad passed Android 46433131042 and iOS 46433131047. Beta2 implements shared transfer art, progressive mold filling, custard-to-llanera transfer, Inasal marinade preparation, whisk and wrapper/leaf fold previews. A JavaScript syntax check passed. New end-to-end tests check visible streams, source emptying and recipient filling. Beta2 needs both CI checks and actual screenshot review; full recipe accuracy and device QA remain outstanding.
+
+## Beta3 checkpoint
+
+Beta2 Android 46436039305 and iOS 46436039237 passed. Beta3 addresses the missing stages identified in the [19-recipe audit](BETA3_RECIPE_AUDIT.md), and adds end-to-end assertions. Remaining limitations and release gates are documented there. Next is final regression and release-candidate review after green CI.

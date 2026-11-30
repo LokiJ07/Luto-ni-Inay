@@ -123,3 +123,39 @@ Full-screen title with existing authored art, distinct menu and cooking screen m
 ## v3.0.0-rc8 — Immersion edition
 
 Heat-dependent simmer and oil bubbles, layered rising vapor, stirring ripples, distinct scene soundscapes for garden, rain, kitchen, simmer and sizzle, and an adjusted original instrumental mix. Everyday meal completion now includes a quality-sensitive Inay reaction without changing rewards or family-memory rules. Title art framing is refined. All audio and illustration assets are generated locally from authored code, offline. New regression checks and captures are under immersion. Physical-device audio, performance and visual review remain necessary. Feature freeze follows validation; official release signing is separate.
+
+## v4.0.0-alpha1 — Detailed recipe preparation (development)
+
+See [the 19-recipe roadmap](docs/DETAILED_RECIPE_ROADMAP.md). Detailed relaxed prep currently covers Adobo, Tinola, Pancit, Inasal, Tortang Talong and Leche Flan. Quick and timed modes retain v3 behavior. New interactive state and container art for whole dressed chicken, separated portions, recipe/reserve trays, egg cracking/separation, whisking, coating and custard straining. The other 13 recipes retain their original flow; additional realism within the six recipes remains planned. No production release until CI and visual/device QA.
+
+## v4.0.0-alpha2 — Pork, vegetables and rolled snacks
+
+Eleven relaxed-mode recipes now have initial detailed workflows. Sinigang and Bicol Express gain slab-to-portion cutting and a reserve tray; Sinigang gains tamarind straining. Pinakbet, Sinigang, Bicol Express and Lumpia have individual produce cutting and sorting. Turon gains lengthwise saba cuts and sugar coating; Lumpia gains minced vegetables and filling mixing. Both snacks use filling transfer, seam sealing and draining before serving. The classic mode and timed challenges retain v3.0 flows. Reserve portions are session-local, not persistent pantry items. Tests now exercise all eleven detailed recipes; CI and visual inspection must pass before merge. Eight other recipes remain for subsequent expansion.
+
+## v4.0.0-alpha3 — Beans, desserts and steamed delicacies
+
+Fifteen relaxed-mode recipes have initial detailed preparation. Monggo gains stone sorting, rinsing, soaking and accelerated softening; Binignit gains individual root/banana peeling, cutting and separate trays, plus cooked sago draining. Halo-Halo has individual topping cups used during assembly. Cheese Puto uses measured flour and milk, progressive batter mixing, filled molds and post-steam unmolding onto a rack. The final cake count matches the three prepared molds. Existing v3 quick/timed flows are unchanged. Tests cover all fifteen initial workflows; new CI and screenshot review are pending. Soaking, softening and cooling are compressed gameplay actions, not realistic timers or cooking instructions. Four recipes remain.
+
+## v4.0.0-alpha4 — Complete initial recipe coverage
+
+All nineteen relaxed-mode recipes now have initial detailed preparation stages. Sisig gains cooked pork dicing, onion/chili trays and collected calamansi juice transfer; Kare-Kare gains beef portions, vegetable blanching and peanut sauce mixing; Ukoy gains vegetable julienne, shrimp peeling, flour/water measuring, batter mixing and draining; Pastil gains cooked chicken shredding, aromatics, clean banana leaves and individual rice/filling portions. Quick and timed modes retain v3 flows. Preparation animations are stylized and compressed, not physical simulations or complete cooking instructions. All nineteen detailed playthroughs are included in regression tests. CI, visual continuity review and real-device QA remain required before a release.
+
+## v4.0.0-beta1 — Ingredient continuity and gesture safety
+
+Alpha3 and Alpha4 passed both platform CI. Beta1 improves chicken cut separation and size, egg shell opening and falling contents, flattened and coated eggplant art, and matches the three Inasal preparation groups to marinade/grill/serve. Tortang Talong now plates the three prepared portions, and Pancit uses cooked chicken strips. Detailed prep dispatch rejects stale, duplicate, pending or out-of-range actions. Regression tests cover all 19 recipes, incorrect tray transfers, duplicate cuts, pointer cancellation and session reset. This is targeted visual continuity work, not full ingredient conservation or physical simulation. Beta1 CI and rendered review remain pending.
+
+## v4.0.0-beta2 — Kitchen interaction polish
+
+Beta1 passed both Android and iOS CI. Beta2 adds pointer-following tilted bowls, visible transfer streams and filled/receiving/empty states for custard, tamarind, sago and monggo transfer scenes. Leche Flan pours the strained custard into the caramel-lined mold; Cheese Puto batter decreases as molds are filled. Inasal uses a calamansi juice collection stage and a separate marinade mixing bowl before coating the three chicken portions. Wire whisk artwork and gesture-responsive wrapper/leaf fold previews refine preparation. All 19 detailed recipes and classic workflows remain under regression; new tests assert transfer-state and marinade continuity. Liquid levels are stylized (not continuous volumetric physics); cooking times are accelerated. Beta2 CI and rendered review remain pending.
+
+## v4.0.0-beta3 — Recipe accuracy review
+
+Beta2 passed both platforms. Reviewed all nineteen detailed recipe flows and finished captures. Added Tinola/Pancit/Monggo individual vegetable preparation, bihon soaking/draining, roasted eggplant flattening, custard cooling/unmolding, and detailed Halo-Halo layering order. Updated intermediate pan and finished ingredient artwork. See [19-recipe audit](docs/BETA3_RECIPE_AUDIT.md) for per-recipe findings and remaining stylization. Both platform CI and rendered review pending; stable v3 remains untouched.
+
+## v4.0.0-rc1 — Art direction and release validation
+
+All earlier milestone heads (PRs 32–37) passed both platform workflows. RC1 replaces the shared kitchen background with seven palette/station variants: home, rainy day, fiesta, grill, dessert, summer and evening. Updated green/gold HUD, patterned backsplash, detailed cabinetry, ceramic jars, wider textured workboards, garden borders and serving plate rims. Added time-stable cut, peel, press and fold reveals with reduced-motion support. All 19 detailed recipes and classic mode are retained. New visual structure and animation regression assertions are included. RC1 CI and actual rendered review are required before merge; physical-device performance and production signing remain unverified.
+
+## v4.0.0-rc2 — Final visual refinements
+
+RC1 Android 46444830608 and iOS 46444830550 passed. Reviewed actual before/after captures and all nineteen plated dishes. RC2 removes overlapping legacy kitchen props, aligns curtains/weather with new cabinetry, enlarges preparation and serving artwork, adds shaded meat materials and woven serving mats, and refines canvas framing. Existing gesture coordinates and recipe logic are retained. New regression assertions cover all nineteen servings. JavaScript syntax passed; RC2 rendered review, platform CI, physical-device performance and production signing remain release gates.

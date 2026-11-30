@@ -35,6 +35,8 @@ with sync_playwright() as p:
     else: page.goto(URL)
     def enter_title():
         page.locator('#title-play').click()
+        if page.locator('#detailed-prep').get_attribute('aria-pressed')=='true':
+            page.locator('#detailed-prep').click()
     def gather():
         # All acquisitions use the real source and collect button handlers.
         page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){const zone=row[1].split('/')[0];document.querySelector('[data-source="'+zone+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")

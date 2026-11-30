@@ -14,16 +14,32 @@ final class GameSmokeTests: XCTestCase {
         if element.isHittable { element.tap() }
     }
 
+    private func openRecipeMap(_ play: XCUIElement, farm: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(play.waitForExistence(timeout: 35))
+        for _ in 0..<3 {
+            if farm.exists { return }
+            if play.exists {
+                // Tap a real visible button, with coordinate fallback if the simulator
+                // did not deliver the initial accessibility tap.
+                if play.isHittable { play.tap() }
+                if farm.waitForExistence(timeout: 8) { return }
+                if play.exists { play.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                if farm.waitForExistence(timeout: 8) { return }
+            }
+        }
+        XCTAssertTrue(farm.exists, "Play did not transition to the recipe map")
+    }
+
     func testOfflineTitleAndFarmSave() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
-        let play = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Magsimula")).firstMatch
+        let play = app.buttons["Magsimula · Play"].firstMatch
         let farm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Farm & pantry")).firstMatch
         let feed = app.buttons["Feed"].firstMatch
         let progress = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "handfuls")).firstMatch
-        tapVisible(play, in: app)
+        openRecipeMap(play, farm: farm, in: app)
         tapVisible(farm, in: app)
         XCTAssertTrue(progress.waitForExistence(timeout: 20))
         let initial = progress.label
@@ -41,7 +57,7 @@ final class GameSmokeTests: XCTestCase {
         let prior = progress.label
         app.terminate()
         app.launch()
-        tapVisible(play, in: app)
+        openRecipeMap(play, farm: farm, in: app)
         tapVisible(farm, in: app)
         XCTAssertTrue(progress.waitForExistence(timeout: 20))
         XCTAssertEqual(progress.label, prior)

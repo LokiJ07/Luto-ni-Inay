@@ -1,0 +1,105 @@
+from pathlib import Path
+import math
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+ROOT=Path(__file__).resolve().parents[1]
+out=ROOT/'gameplay-preview'/'detailed-prep'
+out.mkdir(parents=True,exist_ok=True)
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT/'app/src/main/assets')))
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as p:
+    browser=p.chromium.launch(args=['--no-sandbox'])
+    page=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
+    page.locator('#title-play').click()
+    assert page.locator('#detailed-prep').get_attribute('aria-pressed')=='true'
+    def coord(x,y):
+        return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
+    def gesture(points):
+        page.mouse.move(*coord(*points[0]));page.mouse.down()
+        for q in points[1:]:page.mouse.move(*coord(*q),steps=2)
+        page.mouse.up()
+    def swipe(a,b):gesture([a,b])
+    def shot(name):page.screenshot(path=str(out/(name+'.png')))
+    def wait_next(old):
+        page.locator('#instruction').filter(has_not_text=old).wait_for(timeout=7000)
+    def launch(id,source='farm'):
+        page.evaluate("order.forEach(id=>localStorage.setItem(recipes[id].key,'1'))") # unlock fixture only
+        page.locator('#menu').click()
+        page.locator('[data-recipe="'+id+'"]').click()
+        page.evaluate("""source=>{for(const [i,row] of supplyList().entries()){let zones=row[1].split('/'),z=zones.includes(source)?source:zones[0];document.querySelector('[data-source="'+z+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()} }""",source)
+        page.locator('#gather-start').click()
+        assert page.locator('main').get_attribute('data-screen')=='cook'
+    def ordinary(t):
+        if t=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
+        elif t in ('harvest','roast','grill','fry'):
+            for x in (210,400,590):swipe((x,236),(x,145))
+        elif t=='peel':
+            for x in (245,400,555):swipe((x-45,245),(x+40,245))
+        elif t=='chop':
+            for x in (280,360,440,520):swipe((x,165),(x,275))
+        elif t in ('add','fill'):
+            for y in ([175] if page.evaluate('steps[step].count')==1 else [175,275]):swipe((118,y),(540,215))
+        elif t=='season':
+            for y in (155,229,303):swipe((125,y),(540,215))
+        elif t=='heat':swipe((200,298),(200+4*page.evaluate('targetHeat()'),298))
+        elif t in ('stir','mix','caramel'):
+            gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+        elif t=='squeeze':
+            for x in (245,400,555):swipe((x-45,220),(x+20,220))
+        elif t in ('marinate','baste'):
+            for x in (210,400,590):swipe((x-44,223),(x+44,223))
+        elif t=='flip':swipe((400,245),(400,141))
+        elif t=='steam':swipe((400,90),(400,180))
+        elif t=='serve':swipe((230,215),(600,211))
+        else:raise AssertionError(t)
+    for id in ('adobo','tinola','pancit','inasal','torta','flan'):
+        launch(id,'market' if id=='tinola' else 'farm')
+        while not page.evaluate('completed'):
+            t=page.evaluate('steps[step].type');old=page.locator('#instruction').inner_text()
+            if t=='prepChicken':
+                swipe((180,212),(545,212))
+                assert page.locator('[data-ingredient="whole-chicken"]').count()>=1
+                shot(id+'-whole')
+            elif t=='prepCut':
+                for i,(x,y) in enumerate(page.evaluate('chickenPositions')):
+                    swipe((x,y),(x,y+49))
+                    assert page.evaluate('prepState.cut.length')==i+1
+                    if i==0:shot(id+'-cut')
+            elif t=='prepSort':
+                for i,part in enumerate(page.evaluate('chickenParts')):
+                    use=page.evaluate('p=>usePart(recipe,p)',part)
+                    swipe((150+i*125,143),(235 if use else 565,267))
+                assert page.evaluate('prepState.used.length+prepState.reserved.length')==5
+                assert page.evaluate("prepState.reserved.includes('back')")
+                shot(id+'-trays')
+            elif t in ('prepEgg','prepSeparate'):
+                for i,x in enumerate((105,145,185)):
+                    swipe((x,210),(440,230))
+                    assert page.evaluate('prepState.shells')==i+1
+                    if i==0:shot(id+'-egg')
+                assert page.evaluate('prepState.eggs===3' if t=='prepEgg' else 'prepState.yolks===3&&prepState.whites===3')
+            elif t=='prepWhisk':
+                for _ in range(4):swipe((335,219),(465,219))
+                assert page.evaluate('prepState.whisk')==4
+                shot(id+'-whisked')
+            elif t=='prepCoat':
+                for x in (108,160,212):swipe((x,210),(540,215))
+                assert page.evaluate('prepState.coated')==3
+            elif t=='prepStrain':
+                swipe((170,215),(555,184))
+                assert page.evaluate('prepState.strained')
+                shot(id+'-strained')
+            else:ordinary(t)
+            if not page.evaluate('completed'):wait_next(old)
+        assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
+        assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
+        shot(id+'-finished')
+    assert not errors,errors
+    browser.close()
+print('PASS: six detailed recipes, ingredient states, tray sorting, whisking, separation, straining and completion')

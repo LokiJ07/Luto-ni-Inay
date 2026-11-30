@@ -39,3 +39,7 @@ Added initial detailed steps for Sinigang (pork portions, reserve, vegetables, t
 ## Alpha3 checkpoint
 
 Alpha2 commit 8165150771ef04dd9313a2fd073023e61e14db88 passed Android run 46423439415 and iOS run 46423439461. Alpha3 adds initial detailed preparation for Monggo, Binignit, Halo-Halo and Cheese Puto, increasing coverage to fifteen. The remaining four are Sisig, Kare-Kare, Ukoy and Chicken Pastil. Topping cups and measuring cups represent portions; ingredient weights and persistent pantry conservation are not simulated. Soak, soften and cooling transitions remain deliberately accelerated. Alpha3 requires new CI and rendered visual review before proceeding.
+
+## Alpha4 checkpoint
+
+Alpha3 Android run 46426741193 passed; iOS simulator validation was still running when Alpha4 was isolated on a separate stacked branch. Initial preparation stages for Sisig, Kare-Kare, Ukoy and Pastil bring implemented coverage to nineteen of nineteen. The remaining work is whole-recipe continuity, artwork and gesture refinement, invalid-input and cancellation checks, rendered visual review, device testing and release readiness. No claim of complete physical ingredient conservation or exact culinary simulation is made. Do not merge until both platform checks are green.

@@ -75,3 +75,7 @@ The same offline game HTML is bundled in an iPhone/iPad WKWebView app; minimum t
 ## v2.3.0-dev1 — Cooking motion (first increment)
 
 Gesture-linked egg motion and shell separation with falling yolk; visible removed peel fragments; lifted rolls, golden transformation, animated oil bubbles and splash; continuous liquid stream and impact ripple. Existing recipes, action counts, gesture coordinates, progression and save keys remain unchanged. CSS effects include reduced-motion handling. Regression checks first-action transformations and captures cooking-fx screenshots. More food-specific art, audio and physical device QA remain outstanding. This branch is stacked on v2.2 and must not merge before the prerequisite CI passes.
+
+## v2.4.0-dev1 — A living Filipino home
+
+Optional living home hub links the recipe map, farm, family requests and customization. A saved local clock advances through morning, afternoon, evening and night every four minutes, with a rainy day every third game-day (day 2, 5, etc.). Six family members offer time-specific conversations and routine labels, with different visible residents and illuminated windows at night. Existing recipe-specific environments and story remain unchanged; no restrictions on cooking or farm access at night. Home clock updates stop when leaving the hub. The art is procedural and characters have simple ambient animations, not pathfinding or free-walking. Regression checks dialogue, time/weather, persistence and navigation. Device QA and signing remain outstanding.

@@ -693,6 +693,31 @@ with sync_playwright() as p:
     assert plot.get_attribute('data-plot-stage')=='empty'
     page.locator('#garden-back').click()
     page.locator('#house-back').click()
+    # Living home: real entry and conversations, deterministic time transitions.
+    page.locator('#living-home-link').click()
+    assert page.locator('[data-home-person]').count()==6
+    page.locator('[data-home-person="lola"]').click()
+    assert page.locator('#home-dialogue').inner_text().startswith('Lola:')
+    assert page.locator('[data-home-person="lola"]').get_attribute('aria-pressed')=='true'
+    page.evaluate("homeEpoch=Date.now()-homeDayMs/4-1000;refreshHome()")
+    assert page.locator('#living-home').get_attribute('data-period')=='Afternoon'
+    page.evaluate("homeEpoch=Date.now()-homeDayMs*.75-1000;refreshHome()")
+    assert page.locator('#living-home').get_attribute('data-period')=='Night'
+    living=ROOT/'gameplay-preview'/'living-home';living.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=str(living/'night.png'))
+    page.evaluate("homeEpoch=Date.now()-homeDayMs-1000;refreshHome()")
+    assert page.locator('#living-home').get_attribute('data-weather')=='rain'
+    page.screenshot(path=str(living/'rain.png'))
+    page.evaluate("putSave('luto-home-clock-v1',homeEpoch)")
+    page.locator('#home-farm').click()
+    assert page.evaluate('homePulse===0')
+    page.locator('#house-back').click()
+    if not os.getenv('INJECT_HTML'):page.reload();enter_title()
+    page.locator('#living-home-link').click()
+    assert page.locator('#living-home').get_attribute('data-weather')=='rain'
+    page.locator('#home-cook').click()
+    assert page.evaluate('homePulse===0')
+    assert page.locator('#start').is_enabled()
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

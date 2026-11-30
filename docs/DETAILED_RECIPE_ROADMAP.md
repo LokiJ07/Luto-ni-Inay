@@ -47,3 +47,7 @@ Alpha3 Android run 46426741193 passed; iOS simulator validation was still runnin
 ## Beta1 checkpoint
 
 Alpha3 Android 46426741193 / iOS 46426741072 and Alpha4 Android 46429916356 / iOS 46429917262 passed. Actual Alpha4 screenshot review showed mismatched Inasal and Tortang Talong plate quantities and small chicken cuts. Beta1 addresses these, adds egg cracking motion, prepared chicken strips for Pancit, and tests invalid/duplicate gestures and cancellation. Other recipe-specific continuity and animation gaps remain subject to further review. No merge or production release before successful validation.
+
+## Beta2 checkpoint
+
+Beta1 commit 8c5ae61d5d15d70aa58a2a72a8d3291d45874aad passed Android 46433131042 and iOS 46433131047. Beta2 implements shared transfer art, progressive mold filling, custard-to-llanera transfer, Inasal marinade preparation, whisk and wrapper/leaf fold previews. A JavaScript syntax check passed. New end-to-end tests check visible streams, source emptying and recipient filling. Beta2 needs both CI checks and actual screenshot review; full recipe accuracy and device QA remain outstanding.

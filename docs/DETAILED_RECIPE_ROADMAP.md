@@ -31,3 +31,7 @@
 
 ## Release criteria
 All 19 detailed recipes must have genuine state transitions, distinct ingredient artwork, reusable container logic, and tests for incorrect/duplicate inputs, cancellation and completion. No claim that alpha1 completes the expansion. Test Android/iOS and inspect captures, then validate physical-device usability.
+
+## Alpha2 implementation checkpoint
+
+Added initial detailed steps for Sinigang (pork portions, reserve, vegetables, tamarind), Bicol Express (pork strips and chili/ginger), Pinakbet (individual squash, eggplant, tomato cuts and trays), Turon (lengthwise saba, sugar, filling, seal, drain), and Lumpia (diced carrot/onion, filling mix, filling, seal, drain). This extends the initial coverage from six to eleven recipes. These are stylized gesture-driven preparations; they are not a physically simulated cutting model. Recipe-specific animation refinements and remaining eight recipes are not yet complete. Alpha1 passed both platform CI; Alpha2 validation is pending.

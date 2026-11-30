@@ -277,7 +277,7 @@ function botanicalPlant(x,y,type,p){
  const stem=(d,w=3)=>path(d,'none','#426e3d',w),leaf=(a,b,z,rot)=>leafFood(a,b,z,rot);
  const flower=(a,b,c='#f7e2a1')=>ell(a-3,b,3,3,c)+ell(a+3,b,3,3,c)+ell(a,b-3,3,3,c)+ell(a,b+3,3,3,c)+ell(a,b,2,2,'#e7a836');
  if(kind==='underground'){
-  for(let j=0;j<5;j++){let dx=(j-2)*(7+11*q);s+=stem('M0 5Q'+dx+' '+(-h*.5)+' '+(dx*1.35)+' '+(-h),2.4+q*2);if(type===9||type===14||type===15||type===5){s+=leaf(dx*1.1,-h*.72,.38+.24*q,j%2?20:-30);if(type===9)s+=leaf(dx*1.35,-h,.27+.15*q,j%2?-45:30)}}
+  if(type===14||type===15){s+=stem(type===15?'M0 5Q-12 -20 5 -35T0 '+(-h):'M-43 4Q-17 -15 0 0T43 -10',3);if(type===15)s+=path('M-7 5V'+(-h-9),'none','#a88e64',3);for(let j=0;j<5;j++){let a=type===15?(j%2?1:-1)*14:-35+j*17,b=type===15?-h+9+j*h*.15:-9-j%2*12;s+=leaf(a,b,.4+.35*q,j%2?25:-30)}}else for(let j=0;j<5;j++){let dx=(j-2)*(7+11*q);s+=stem('M0 5Q'+dx+' '+(-h*.5)+' '+(dx*1.35)+' '+(-h),2.4+q*2);if(type===9||type===14||type===15||type===5){s+=leaf(dx*1.1,-h*.72,.38+.24*q,j%2?20:-30);if(type===9)s+=leaf(dx*1.35,-h,.27+.15*q,j%2?-45:30)}}
   // Only leaves and a small exposed crown appear above soil.
   if(q>.7&&type===9)s+=ell(0,2,8*q,4,'#db8536');
   if(q>.7&&type===10)s+=ell(0,3,10*q,4,'#a87599');
@@ -315,7 +315,7 @@ function botanicalPlant(x,y,type,p){
     else s+=cropSpecimen(a,b,type,.14+(type===3?.66:.43)*fruit)}
   }
  }
- return '<g data-botanical-kind="'+kind+'" data-crop-type="'+type+'" transform="translate('+x+' '+y+')">'+s+'</g>'
+ return '<g data-botanical-kind="'+kind+'" data-crop-type="'+type+'" data-produce-visible="'+(kind==='underground'?'false':String(fruit>0&&!([2,6,11,17].includes(type))))+'" transform="translate('+x+' '+y+')">'+s+'</g>'
 }
 function growPlant(x,y,i,p){return botanicalPlant(x,y,recipe==='adobo'?-1:crops()[i],p)}
 

@@ -6,7 +6,7 @@ android {
         applicationId 'ph.lutonii.inay'
         minSdk 23
         targetSdk 35
-        versionCode 23
-        versionName '2.4.0-dev1'
+        versionCode 24
+        versionName '3.0.0-rc1'
     }
 }

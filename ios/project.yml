@@ -5,8 +5,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.4.0"
-    CURRENT_PROJECT_VERSION: "23"
+    MARKETING_VERSION: "3.0.0"
+    CURRENT_PROJECT_VERSION: "24"
 targets:
   LutoNiInay:
     type: application
@@ -18,6 +18,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ph.lutonii.inay
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Luto ni Inay

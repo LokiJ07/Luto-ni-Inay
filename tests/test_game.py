@@ -677,15 +677,17 @@ with sync_playwright() as p:
     page.locator('[data-plot="0"]').click()
     assert plot.get_attribute('data-plot-stage')=='watered'
     assert page.locator('[data-plot="0"]').is_disabled()
-    page.wait_for_function("homeCropStage(0)==='sprout'")
-    page.wait_for_function("document.querySelector('.home-plot').dataset.plotStage==='sprout'")
+    # Use native DOM locator waits instead of eval-based polling (blocked by release CSP).
+    page.locator('.home-plot[data-plot-stage="sprout"]').first.wait_for(timeout=10000)
+    assert page.evaluate("homeCropStage(0)==='sprout'")
     page.screenshot(path=str(moods/'home-garden-sprout.png'))
     page.locator('#garden-back').click()
     page.locator('#house-back').click()
     if not os.getenv('INJECT_HTML'): page.reload();enter_title()
     page.locator('#household').click()
     page.locator('#open-garden').click()
-    page.wait_for_function("document.querySelector('.home-plot').dataset.plotStage==='ready'")
+    page.locator('.home-plot[data-plot-stage="ready"]').first.wait_for(timeout=15000)
+    assert page.evaluate("homeCropStage(0)==='ready'")
     page.screenshot(path=str(moods/'home-garden-ready.png'))
     coins=page.evaluate('household.coins')
     page.locator('[data-plot="0"]').click()
@@ -718,6 +720,21 @@ with sync_playwright() as p:
     page.locator('#home-cook').click()
     assert page.evaluate('homePulse===0')
     assert page.locator('#start').is_enabled()
+    # Offline assurance: all gameplay assets are embedded; external connection blocked.
+    assert page.locator('meta[http-equiv="Content-Security-Policy"]').count()==1
+    attempted=[]
+    page.on('request',lambda req:attempted.append(req.url) if not req.url.startswith(URL.rsplit('/',1)[0]) else None)
+    assert page.evaluate("async()=>{try{await fetch('https://example.invalid/luto');return false}catch{return true}}")
+    assert not attempted,attempted
+    page.context.set_offline(True)
+    page.locator('#living-home-link').click()
+    page.locator('#home-cook').click()
+    page.locator('#start').click();gather()
+    wait_step('Diligan ang bawang')
+    gesture([(132,110),(210,110),(400,110),(590,110)])
+    wait_step('Ani na!')
+    page.locator('#menu').click()
+    page.context.set_offline(False)
     assert not errors,errors
     print('PASS: complete recipe, invalid input, guidance, replay, score storage, responsive widths, emulated touch watering, no JavaScript errors')
     browser.close()

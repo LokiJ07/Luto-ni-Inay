@@ -103,3 +103,7 @@ Six individually authored family portraits with different face outlines, hair, c
 ## v3.0.0-rc6 — Environmental art edition
 
 Shared authored Filipino nipa-house illustration with front/side depth, layered thatch, window frames, bamboo fence, woven baskets and clay jars. Farm beds and terrain have layered edges and shadows; the kitchen adds counter depth, shelf supports and everyday utensils. Market stalls use angled canopies and produce crates; the sari-sari store has distinct packages. Day/night window lighting is preserved. All assets remain local SVG and original cooking coordinates are unchanged. Environment regression checks and screenshots are under environment-art. This is stylized 2D artwork with depth cues, not a 3D engine. Screen composition, HUD and compact landscape menus remain RC7 work. Actual render review and physical device validation still required.
+
+## v3.0.0-rc7 — Kitchen interface edition
+
+Full-screen title with existing authored art, distinct menu and cooking screen modes, a responsive recipe library and household navigation, a side-by-side living-home conversation layout, improved recipe book and supply screen. The active cooking HUD and completed-dish result retain their own layout and original SVG coordinate system. Menus no longer display stale cooking instructions or progress. Responsive regression tests and actual screenshot captures are in ui-polish. Final visual review and device QA remain required.

@@ -57,6 +57,14 @@ with sync_playwright() as p:
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
     page.locator('#family').click()
     assert page.locator('.family-card').count()==6
+    cast_shots=ROOT/'gameplay-preview'/'family-art';cast_shots.mkdir(parents=True,exist_ok=True)
+    assert page.locator('#inay [data-family-character="inay"][data-character-mood="mentor"]').count()==1
+    assert page.locator('#inay-mouth').count()==1
+    cast_ids=page.locator('.family-card [data-family-character]').evaluate_all("els=>els.map(e=>e.dataset.familyCharacter)")
+    assert set(cast_ids)=={'inay','tatay','lola','lolo','ate','bunso'}
+    assert page.evaluate("new Set(Object.values(castArt).map(a=>a.jaw)).size")==6
+    assert page.evaluate("new Set(Object.values(castArt).map(a=>a.hair)).size")==6
+    page.screenshot(path=str(cast_shots/'family-table.png'))
     assert page.locator('#family-count').inner_text().startswith('0/19 meal memories')
     assert page.locator('[data-request-person="inay"][data-request-recipe="adobo"]').is_enabled()
     assert page.locator('[data-request-person="bunso"][data-request-recipe="halo"]').is_disabled()
@@ -489,6 +497,8 @@ with sync_playwright() as p:
     assert page.evaluate("runRequest.person==='inay' && runRequest.id==='adobo'")
     play_added('adobo',True)
     assert page.locator('#family-result').get_attribute('data-new-memory')=='true'
+    assert page.locator('#family-result [data-character-mood="joy"]').count()==1
+    page.screenshot(path=str(cast_shots/'family-reaction.png'))
     assert page.evaluate('memoryCount()')==1
     assert page.locator('#scene .family-table').count()==1
     page.screenshot(path=str(family_preview/'02-inay-meal.png'))
@@ -646,6 +656,7 @@ with sync_playwright() as p:
     play_added('adobo',True)
     assert page.locator('#legacy-result').count()==1
     assert page.locator('#scene .legacy-finale-table [data-family-character]').count()==6
+    page.screenshot(path=str(cast_shots/'legacy-family-table.png'))
     assert page.evaluate('legacyDone()') is True
     page.screenshot(path=str(legacy_preview/'04-family-finale.png'))
     page.locator('#backmap').click()
@@ -753,6 +764,8 @@ with sync_playwright() as p:
     assert page.locator('[data-home-person]').count()==6
     page.locator('[data-home-person="lola"]').click()
     assert page.locator('#home-dialogue').inner_text().startswith('Lola:')
+    assert page.locator('[data-home-person="lola"] [data-character-mood="talk"]').count()==1
+    page.screenshot(path=str(cast_shots/'lola-dialogue.png'))
     assert page.locator('[data-home-person="lola"]').get_attribute('aria-pressed')=='true'
     page.evaluate("homeEpoch=Date.now()-homeDayMs/4-1000;refreshHome()")
     assert page.locator('#living-home').get_attribute('data-period')=='Afternoon'

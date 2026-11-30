@@ -233,7 +233,53 @@ with sync_playwright() as p:
         assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
         if id in ('sinigang','bicol'):
             assert page.locator('#scene [data-ingredient="'+('pork-strip' if id=='bicol' else 'pork-portion')+'"][data-ingredient-state="cooked"]').count()==3
+        if id=='inasal':
+            assert page.evaluate('prepState.used.length===3 && prepState.reserved.length===2')
+            assert page.locator('#scene [data-food="inasal"] [data-grill-part]').count()==3
+        if id=='torta':
+            assert page.locator('#scene [data-food="torta"] [data-ingredient-state="cooked-omelet"]').count()==3
+        if id=='pancit':
+            assert page.locator('#scene [data-food="pancit"] [data-ingredient-state="cooked-strips"]').count()>0
         shot(id+'-finished')
+    # A separate run deliberately tests incorrect and duplicate gestures,
+    # without weakening the perfect-accuracy checks for the 19 normal playthroughs.
+    launch('adobo')
+    while page.evaluate('steps[step].type')!='prepChicken':
+        old=page.evaluate('step')
+        ordinary(page.evaluate('steps[step].type'))
+        wait_next(old)
+    old=page.evaluate('step')
+    swipe((180,212),(545,212))
+    wait_next(old)
+    x,y=page.evaluate('chickenPositions[0]')
+    swipe((x,y),(x,y+49))
+    assert page.evaluate('prepState.cut.length')==1
+    score_before=page.evaluate('score')
+    swipe((x,y),(x,y+49))
+    assert page.evaluate('prepState.cut.length')==1
+    assert page.evaluate('score')==score_before
+    for x,y in page.evaluate('chickenPositions.slice(1)'):
+        swipe((x,y),(x,y+49))
+    wait_next(old+1)
+    score_before=page.evaluate('score')
+    swipe((150,143),(565,267))
+    assert page.evaluate('prepState.used.length+prepState.reserved.length')==0
+    assert page.evaluate('score')==score_before
+    assert page.evaluate('mistakes')>=1
+    # Cancel an active drag using the scene's actual pointer-cancellation listener.
+    page.mouse.move(*coord(150,143));page.mouse.down()
+    page.mouse.move(*coord(235,267))
+    page.locator('#scene').evaluate("el=>el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:active.id,bubbles:true}))")
+    page.mouse.up()
+    assert page.evaluate('active===null && done.size===0')
+    assert page.evaluate('prepState.used.length+prepState.reserved.length')==0
+    swipe((150,143),(235,267))
+    assert page.evaluate("prepState.used.includes('breast')")
+    shot('beta1-correct-transfer-after-retry')
+    page.locator('#menu').click()
+    assert page.evaluate('prepState===null && !started && pending===null')
+    launch('adobo')
+    assert page.evaluate('prepState.cut.length===0 && prepState.used.length===0 && prepState.reserved.length===0')
     assert not errors,errors
     browser.close()
 print('PASS: nineteen detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')

@@ -113,11 +113,20 @@ with sync_playwright() as p:
     page.locator('[data-supply="2"]').click()
     assert page.locator('#gather-start').is_enabled()
     page.locator('#gather-start').click()
+    # Wait on the actual screen transition, not the pre-rendered background SVG.
+    def assert_cooking_screen():
+        try:
+            page.locator('main[data-screen="cook"]').wait_for(state='visible',timeout=5000)
+            page.locator('#overlay').wait_for(state='hidden',timeout=5000)
+        except Exception as exc:
+            raise AssertionError(f"Cooking transition failed: {page.evaluate('({screen:document.querySelector(\"main\").dataset.screen,started,shopping,recipe,step})')}; JS errors: {errors}") from exc
+    assert_cooking_screen()
     assert page.evaluate('musicSource!==null && musicBuffer.duration>25')
     page.locator('#music').click()
     assert page.evaluate('musicSource===null')
     page.locator('#music').click()
     assert page.evaluate('musicSource!==null')
+    assert_cooking_screen()
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
     def gesture(points):

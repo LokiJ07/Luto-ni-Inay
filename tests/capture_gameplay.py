@@ -29,6 +29,7 @@ with sync_playwright() as p:
     def wait(name):page.get_by_text(name,exact=True).wait_for(timeout=5000)
     page.screenshot(path=str(OUT/'title-screen.png'))
     page.locator('#title-play').click()
+    if page.locator('#detailed-prep').get_attribute('aria-pressed')=='true':page.locator('#detailed-prep').click()
     snap('01-recipe-map')
     page.locator('#start').click()
     page.screenshot(path=str(OUT/'farm-supplies.png'))
@@ -80,6 +81,7 @@ with sync_playwright() as p:
     page.clock.pause_at(epoch+timedelta(seconds=5))
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.locator('#title-play').evaluate('el=>el.click()')
+    if page.locator('#detailed-prep').get_attribute('aria-pressed')=='true':page.locator('#detailed-prep').evaluate('el=>el.click()')
     page.locator('#start').evaluate('el=>el.click()')
     page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     growth_shots=[]

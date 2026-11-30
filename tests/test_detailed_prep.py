@@ -39,6 +39,8 @@ with sync_playwright() as p:
         if t=='water':gesture([(132,110),(210,110),(400,110),(590,110)])
         elif t in ('harvest','roast','grill','fry'):
             for x in (210,400,590):swipe((x,236),(x,145))
+        elif t=='wrap':
+            for x in (245,400,555):swipe((x,245),(x,145))
         elif t=='peel':
             for x in (245,400,555):swipe((x-45,245),(x+40,245))
         elif t=='chop':
@@ -58,7 +60,7 @@ with sync_playwright() as p:
         elif t=='steam':swipe((400,90),(400,180))
         elif t=='serve':swipe((230,215),(600,211))
         else:raise AssertionError(t)
-    for id in ('adobo','tinola','pancit','inasal','torta','flan'):
+    for id in ('adobo','tinola','pancit','inasal','torta','flan','sinigang','bicol','pinakbet','turon','lumpia'):
         launch(id,'market' if id=='tinola' else 'farm')
         while not page.evaluate('completed'):
             t=page.evaluate('steps[step].type');old=page.locator('#instruction').inner_text()
@@ -95,11 +97,60 @@ with sync_playwright() as p:
                 swipe((170,215),(555,184))
                 assert page.evaluate('prepState.strained')
                 shot(id+'-strained')
+            elif t=='prepProduce':
+                for i,x in enumerate((210,400,590)):
+                    swipe((x,195),(x,270))
+                    assert page.evaluate('prepState.produceCuts.length')==i+1
+                shot(id+'-produce-cuts')
+            elif t=='prepVegSort':
+                for x in (210,400,590):swipe((x,156),(x,274))
+                assert page.evaluate('prepState.produceTrays.length')==3
+                shot(id+'-vegetable-trays')
+            elif t=='prepPorkCut':
+                shot(id+'-whole-pork')
+                for i,x in enumerate((190,330,470,610)):
+                    swipe((x,190),(x,263))
+                    assert page.evaluate('prepState.porkCuts.length')==i+1
+                shot(id+'-pork-cuts')
+            elif t=='prepPorkSort':
+                for i,x in enumerate((190,330,470,610)):swipe((x,157),(565 if i==3 else 235,273))
+                assert page.evaluate('prepState.porkUsed.length===3 && prepState.porkReserved.length===1')
+                shot(id+'-pork-trays')
+            elif t=='prepTamarind':
+                swipe((175,215),(555,181))
+                assert page.evaluate('prepState.tamarind')
+                shot(id+'-strained-tamarind')
+            elif t=='prepBananaCut':
+                for x in (210,400,590):swipe((x,195),(x,270))
+                assert page.evaluate('prepState.produceCuts.length')==3
+                shot(id+'-lengthwise-saba')
+            elif t=='prepSugar':
+                for x in (120,195,270):swipe((x,171),(540,222))
+                assert page.evaluate('prepState.sugar.length')==3
+                shot(id+'-sugar-coated')
+            elif t=='prepFillingMix':
+                for _ in range(4):swipe((335,219),(465,219))
+                assert page.evaluate('prepState.mixed')==4
+                shot(id+'-mixed-filling')
+            elif t=='prepFillWrap':
+                for i,y in enumerate((166,214,262)):swipe((115,y),(300+i*180,221))
+                assert page.evaluate('prepState.filled.length')==3
+                shot(id+'-filled-wrappers')
+            elif t=='prepSeal':
+                for x in (210,400,590):swipe((x-35,220),(x+40,220))
+                assert page.evaluate('prepState.sealed.length')==3
+                shot(id+'-sealed')
+            elif t=='prepDrain':
+                for x in (105,200,295):swipe((x,180),(555,252))
+                assert page.evaluate('prepState.drained.length')==3
+                shot(id+'-drained')
             else:ordinary(t)
             if not page.evaluate('completed'):wait_next(old)
         assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
         assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
+        if id in ('sinigang','bicol'):
+            assert page.locator('#scene [data-ingredient="'+('pork-strip' if id=='bicol' else 'pork-portion')+'"][data-ingredient-state="cooked"]').count()==3
         shot(id+'-finished')
     assert not errors,errors
     browser.close()
-print('PASS: six detailed recipes, ingredient states, tray sorting, whisking, separation, straining and completion')
+print('PASS: eleven detailed recipes, ingredient states, tray sorting, whisking, separation, straining, filling, sealing, draining and completion')

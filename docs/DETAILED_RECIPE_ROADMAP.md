@@ -1,0 +1,33 @@
+# v4.0 — Detailed recipe preparation roadmap
+
+## Rules
+- Each preparation has an identifiable whole ingredient, visible changed state, a specific vessel, and a valid next action. Reserve and discard are separate; no unused chicken portion is included in the prepared tray.
+- Farm poultry preparation is implied off-screen by Tatay; no slaughter animation, blood, or graphic imagery. A clean dressed whole chicken is then shown. Market poultry is already dressed.
+- This is an accelerated, stylized game, not real-world food safety or butchery training. Raw poultry is not rinsed. Unused cuts are set aside for the current session; cross-recipe pantry inventory is future work.
+- Keep v3.0 quick mode and timed challenges intact. Detailed prep is on by default for implemented relaxed recipes, and can be toggled off. Keep old completion keys, normalize classic action count, store detailed best separately.
+- Alpha1 targets the six recipes below marked implemented. Remaining flows are planned, not implemented. Complete each group with real gesture tests and screenshot review before merge.
+
+| Recipe | Detailed flow (planned full version) | Alpha1 scope |
+|---|---|---|
+| Adobong Manok | Farm/market poultry → dressed chicken → separate cuts → recipe tray / reserve stock cuts → garlic peel/mince → sauce bowl and optional marinade → sauté → simmer → plate | Chicken prep, sorting, tray used in cooking and final dish; marinade and other prep later |
+| Tinolang Manok | Dressed poultry → cut/sort → ginger peel/slice → green papaya peel/seed/chunk → malunggay leaves → sauté aromatics/chicken → broth → papaya → leaves → bowl | Chicken prep/sorting and cooked cut art |
+| Pancit Bihon | Dressed poultry → breast/thigh tray, rest reserved → slice meat thinly → carrot strips, cabbage shreds, onion slices → soften and drain bihon → sauté → toss with sauce → plate | Chicken prep/sorting; thin slicing and noodle vessels later |
+| Chicken Inasal | Dressed poultry → portion and reserve → calamansi squeeze into bowl → ginger/tanglad marinade → coat and rest → grill → annatto baste → plate | Chicken prep/sorting; grill portion continuity and separate marinade bowl later |
+| Tortang Talong | Grill → peel → flatten → eggs cracked in bowl, shells discarded → whisk → coat each talong → pan fry/flip → plate | Egg bowl, whisk, coat, transfer; improved flattening art later |
+| Leche Flan | Crack → separate yolks/whites → milk mixture → gently mix → strain → caramel mold → pour → steam → cool → invert | Separate bowls, whisk via existing mix, straining, existing mold/steam; cooling and inversion later |
+| Sinigang na Baboy | Pork slab → serving cuts → reserve excess → rinse produce → tomato wedges, okra pods, kangkong → pork broth → tamarind strained → vegetables → bowl | Planned |
+| Pinakbet | Wash → squash wedge/rind → eggplant slices → tomato wedges → garlic mince → distinct trays → sauté → bagoong and vegetables → simmer → plate | Planned |
+| Turon | Saba bunch → separate and peel → lengthwise slices → sugar coat → wrapper → roll/seal → tray → fry → drain → plate | Planned |
+| Lumpiang Shanghai | Ground pork → mince onion and carrot → mix filling in bowl → portion → roll/seal → tray → fry → drain → plate | Planned |
+| Ginisang Monggo | Sort dry beans → rinse → soak/soften → drain as appropriate → slice tomato, mince garlic → sauté → add beans and broth → leaves → bowl | Planned |
+| Bicol Express | Pork slab → cut strips → reserve excess → slice chili/ginger → sauté → coconut milk and bagoong → gentle simmer → plate | Planned |
+| Binignit | Peel kamote/ube → separate cubes → peel/slice saba → jackfruit segments → cooked sago bowl → coconut simmer → add roots then fruit/sago → bowl | Planned |
+| Halo-Halo | Prepare sweet beans, jelly cubes, sliced saba in cups → shave ice → layer → milk → toppings → glass | Planned |
+| Sisig | Prepared cooked pork → chop fine → onion dice and chili slices → squeeze calamansi into cup → combine on sizzling plate → serve | Planned |
+| Kare-Kare | Prepared beef → portion → blanch vegetables and drain → grind peanuts → sauce bowl → simmer beef/broth → add sauce and vegetables → bagoong side → bowl | Planned |
+| Cheese Puto | Measure dry ingredients → mix with milk → smooth batter → fill molds → cheese → steam → cool/unmold → plate | Planned |
+| Ukoy | Peel shrimp and reserve shells → peel and julienne kamote/carrot → mix flour/water batter → fold in shrimp and vegetables → spoon/flatten → fry → drain → plate | Planned |
+| Chicken Pastil | Prepared cooked chicken → shred into fibers → chop aromatics → sauté filling → rice portion → leaf rinse/prepare → fold and serve | Planned |
+
+## Release criteria
+All 19 detailed recipes must have genuine state transitions, distinct ingredient artwork, reusable container logic, and tests for incorrect/duplicate inputs, cancellation and completion. No claim that alpha1 completes the expansion. Test Android/iOS and inspect captures, then validate physical-device usability.

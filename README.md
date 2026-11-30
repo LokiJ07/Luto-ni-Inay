@@ -147,3 +147,7 @@ Alpha3 and Alpha4 passed both platform CI. Beta1 improves chicken cut separation
 ## v4.0.0-beta2 — Kitchen interaction polish
 
 Beta1 passed both Android and iOS CI. Beta2 adds pointer-following tilted bowls, visible transfer streams and filled/receiving/empty states for custard, tamarind, sago and monggo transfer scenes. Leche Flan pours the strained custard into the caramel-lined mold; Cheese Puto batter decreases as molds are filled. Inasal uses a calamansi juice collection stage and a separate marinade mixing bowl before coating the three chicken portions. Wire whisk artwork and gesture-responsive wrapper/leaf fold previews refine preparation. All 19 detailed recipes and classic workflows remain under regression; new tests assert transfer-state and marinade continuity. Liquid levels are stylized (not continuous volumetric physics); cooking times are accelerated. Beta2 CI and rendered review remain pending.
+
+## v4.0.0-beta3 — Recipe accuracy review
+
+Beta2 passed both platforms. Reviewed all nineteen detailed recipe flows and finished captures. Added Tinola/Pancit/Monggo individual vegetable preparation, bihon soaking/draining, roasted eggplant flattening, custard cooling/unmolding, and detailed Halo-Halo layering order. Updated intermediate pan and finished ingredient artwork. See [19-recipe audit](docs/BETA3_RECIPE_AUDIT.md) for per-recipe findings and remaining stylization. Both platform CI and rendered review pending; stable v3 remains untouched.

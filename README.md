@@ -155,3 +155,7 @@ Beta2 passed both platforms. Reviewed all nineteen detailed recipe flows and fin
 ## v4.0.0-rc1 — Art direction and release validation
 
 All earlier milestone heads (PRs 32–37) passed both platform workflows. RC1 replaces the shared kitchen background with seven palette/station variants: home, rainy day, fiesta, grill, dessert, summer and evening. Updated green/gold HUD, patterned backsplash, detailed cabinetry, ceramic jars, wider textured workboards, garden borders and serving plate rims. Added time-stable cut, peel, press and fold reveals with reduced-motion support. All 19 detailed recipes and classic mode are retained. New visual structure and animation regression assertions are included. RC1 CI and actual rendered review are required before merge; physical-device performance and production signing remain unverified.
+
+## v4.0.0-rc2 — Final visual refinements
+
+RC1 Android 46444830608 and iOS 46444830550 passed. Reviewed actual before/after captures and all nineteen plated dishes. RC2 removes overlapping legacy kitchen props, aligns curtains/weather with new cabinetry, enlarges preparation and serving artwork, adds shaded meat materials and woven serving mats, and refines canvas framing. Existing gesture coordinates and recipe logic are retained. New regression assertions cover all nineteen servings. JavaScript syntax passed; RC2 rendered review, platform CI, physical-device performance and production signing remain release gates.

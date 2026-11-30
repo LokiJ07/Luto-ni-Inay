@@ -39,6 +39,12 @@ with sync_playwright() as p:
         # All acquisitions use the real source and collect button handlers.
         page.evaluate("""()=>{for(const [i,row] of supplyList().entries()){const zone=row[1].split('/')[0];document.querySelector('[data-source="'+zone+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     assert page.locator('#title-play').is_visible()
+    assert page.locator('main').get_attribute('data-screen')=='title'
+    assert page.locator('header').is_hidden()
+    assert page.locator('.instruction').is_hidden()
+    assert page.locator('.bar').is_hidden()
+    ui_art=ROOT/'gameplay-preview'/'ui-polish';ui_art.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=str(ui_art/'title.png'))
     art=ROOT/'gameplay-preview'/'cozy-color';art.mkdir(parents=True,exist_ok=True)
     assert page.locator('#title-play').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(185, 76, 23)'
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--cream').trim().toLowerCase()")== '#f8e9d2'
@@ -61,6 +67,12 @@ with sync_playwright() as p:
     assert page.locator('#sinigang').is_disabled()
     assert page.locator('#torta').is_disabled()
     assert page.locator('.dish-icon').count()==19
+    assert page.locator('main').get_attribute('data-screen')=='map'
+    assert page.locator('.instruction').is_hidden()
+    assert page.locator('.bar').is_hidden()
+    assert page.locator('.map-layout .recipe-library').count()==1
+    assert page.locator('.map-layout nav.map-shortcuts button').count()==9
+    page.screenshot(path=str(ui_art/'recipe-map.png'))
     page.screenshot(path=str(art/'recipe-map.png'))
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
     page.locator('#family').click()
@@ -119,6 +131,10 @@ with sync_playwright() as p:
     page.screenshot(path=str(art/'garden.png'))
     page.screenshot(path=str(env_art/'garden.png'))
     assert page.locator('[data-growth="seed"]').count()==3
+    assert page.locator('main').get_attribute('data-screen')=='cook'
+    assert page.locator('.instruction').is_visible()
+    assert page.locator('.bar').is_visible()
+    page.screenshot(path=str(ui_art/'cooking-hud.png'))
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
     def adjust_heat(wrong_first=False):
@@ -774,6 +790,18 @@ with sync_playwright() as p:
     page.locator('#living-home-link').click()
     assert page.locator('.living-home-art [data-environment-prop="nipa-house"]').count()==1
     assert page.locator('.living-home-art [data-environment-prop="bamboo-fence"]').count()==1
+    assert page.locator('.home-layout .home-conversation').count()==1
+    assert page.locator('.instruction').is_hidden()
+    page.screenshot(path=str(ui_art/'living-home.png'))
+    old_size=page.viewport_size
+    for width,height in [(720,360),(960,432),(360,720)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+        page.locator('#home-dialogue').scroll_into_view_if_needed()
+        assert page.locator('#home-dialogue').evaluate("e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}")
+        page.screenshot(path=str(ui_art/('home-'+str(width)+'x'+str(height)+'.png')))
+    page.set_viewport_size(old_size)
+    page.locator('#panel').evaluate("e=>e.scrollTop=0")
     page.screenshot(path=str(art/'living-home.png'))
     page.screenshot(path=str(env_art/'living-home.png'))
     assert page.locator('[data-home-person]').count()==6

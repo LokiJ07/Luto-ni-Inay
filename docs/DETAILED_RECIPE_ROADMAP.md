@@ -43,3 +43,7 @@ Alpha2 commit 8165150771ef04dd9313a2fd073023e61e14db88 passed Android run 464234
 ## Alpha4 checkpoint
 
 Alpha3 Android run 46426741193 passed; iOS simulator validation was still running when Alpha4 was isolated on a separate stacked branch. Initial preparation stages for Sisig, Kare-Kare, Ukoy and Pastil bring implemented coverage to nineteen of nineteen. The remaining work is whole-recipe continuity, artwork and gesture refinement, invalid-input and cancellation checks, rendered visual review, device testing and release readiness. No claim of complete physical ingredient conservation or exact culinary simulation is made. Do not merge until both platform checks are green.
+
+## Beta1 checkpoint
+
+Alpha3 Android 46426741193 / iOS 46426741072 and Alpha4 Android 46429916356 / iOS 46429917262 passed. Actual Alpha4 screenshot review showed mismatched Inasal and Tortang Talong plate quantities and small chicken cuts. Beta1 addresses these, adds egg cracking motion, prepared chicken strips for Pancit, and tests invalid/duplicate gestures and cancellation. Other recipe-specific continuity and animation gaps remain subject to further review. No merge or production release before successful validation.

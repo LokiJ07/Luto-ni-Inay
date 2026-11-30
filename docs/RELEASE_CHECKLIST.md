@@ -16,3 +16,10 @@
 - iOS: generate the project (see README), choose the owner's Apple development team, configure provisioning, archive, validate and distribute using TestFlight or App Store Connect. Simulator and unsigned device archives are not installable iPhone IPAs.
 - Complete store privacy/disclosure, screenshots, metadata and review requirements before public store submission. No signing secrets should appear in logs or source.
 - Never delete previous releases or overwrite player saves. Local saves are platform-specific, not cloud-synced.
+
+## Final candidate handoff
+
+- RC8 baseline: commit 3e205ccf3758e6f25352444f94f0818c45d457e3 passed Android run 46410118056 and iOS run 46410117954; merged into main as 970e584e297517b77dc8834941d3869e046b22de.
+- Final version: Android 3.0.0 / code 32; iOS 3.0.0 / build 32. Same package/bundle ID and save keys. No new gameplay features.
+- After final candidate CI is green and merged, the repository owner can open Actions > Sign Android release > Run workflow > main. Existing release-key credentials are required; their presence is not verified. Never substitute a new key without checking upgrade compatibility.
+- A signed release is not certified until physical-device QA and signing verification are completed. Do not publish a debug build or unsigned iOS archive as production.

@@ -91,3 +91,7 @@ Art direction: approved warm Filipino kitchen palette. Cream and wood surfaces, 
 ## v3.0.0-rc3 — Ingredient realism
 
 Distinct authored SVG cut surfaces for garlic, tomato, okra, eggplant, papaya, ginger, squash, saba, carrot, onion, cabbage, chili, sweet potato and ube. Chicken and pork use different silhouettes and fat/bone details; shrimp has segmented anatomy. Binignit uses actual root crops, banana and jackfruit instead of squash placeholders. Prep and pan art use matching forms, with independent cut animations and unchanged action counts. Regression checks actual slice gestures and finished dish contents; ingredient-art screenshot captures are included in CI. Visual inspection and device QA still required; this is a targeted ingredient pass, not a full character/environment redraw.
+
+## v3.0.0-rc4 — Natural farm and harvest
+
+Shared authored botanical growth renderer for recipe gardens and the permanent home garden: underground bulbs/root crops, climbing ube, creeping kamote and squash vines, fruit-bearing shrubs, banana and papaya silhouettes, leafy vegetables and mung bean pods. Produce appears only as the relevant plant matures; roots are hidden until pulled out, and harvesting reveals the specimen with soil details. Larger prep artwork preserves the original touch targets. Farm growth remains accelerated for gameplay; not a horticultural simulator. Natural-farm screenshots and botanical-state regression tests added. Device QA and actual screenshot review pending.

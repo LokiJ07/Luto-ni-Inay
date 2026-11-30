@@ -129,7 +129,15 @@ with sync_playwright() as p:
     assert page.locator('#instruction').inner_text()=='Diligan ang bawang'
     wait_step('Ani na!')
     assert page.locator('[data-growth="ready"]').count()==3
-    for x in (210,400,590):swipe((x,236),(x,145))
+    farm_art=ROOT/'gameplay-preview'/'natural-farm';farm_art.mkdir(parents=True,exist_ok=True)
+    assert page.locator('[data-growth="ready"] [data-botanical-kind="underground"][data-produce-visible="false"]').count()==3
+    page.screenshot(path=str(farm_art/'garlic-before-harvest.png'))
+    swipe((210,236),(210,145))
+    assert page.locator('[data-harvest-kind="underground"]').count()==1
+    assert page.locator('[data-plant="0"][data-growth="picked"]').count()==1
+    page.wait_for_timeout(350)
+    page.screenshot(path=str(farm_art/'garlic-pulled-from-soil.png'))
+    for x in (400,590):swipe((x,236),(x,145))
     wait_step('Balatan ang bawang')
     cooking_fx=ROOT/'gameplay-preview'/'cooking-fx';cooking_fx.mkdir(parents=True,exist_ok=True)
     assert page.locator('[data-peel-state="removed"]').count()==0
@@ -214,6 +222,12 @@ with sync_playwright() as p:
         page.locator('#'+recipe).click();gather()
         wait_step(water);moodshot(recipe,'GULAYAN')
         gesture([(132,110),(210,110),(400,110),(590,110)]);wait_step(harvest)
+        if recipe=='tinola':
+            assert page.locator('[data-growth="ready"] [data-crop-type="4"][data-botanical-kind="tree"][data-produce-visible="true"]').count()==1
+            assert page.locator('[data-growth="ready"] [data-crop-type="5"][data-produce-visible="false"]').count()==1
+        if recipe=='pinakbet':
+            assert page.locator('[data-growth="ready"] [data-crop-type="7"][data-botanical-kind="vine"][data-produce-visible="true"]').count()==1
+        page.screenshot(path=str(farm_art/(recipe+'-ready.png')))
         for x in (210,400,590):swipe((x,236),(x,145))
         wait_step(third);moodshot(recipe,'KUSINA')
         if torta:
@@ -724,7 +738,9 @@ with sync_playwright() as p:
     page.locator('#open-garden').click()
     page.locator('.home-plot[data-plot-stage="ready"]').first.wait_for(timeout=15000)
     assert page.evaluate("homeCropStage(0)==='ready'")
+    assert plot.locator('[data-botanical-kind="fruiting"][data-crop-type="0"][data-produce-visible="true"]').count()==1
     page.screenshot(path=str(moods/'home-garden-ready.png'))
+    page.screenshot(path=str(farm_art/'home-tomato-ready.png'))
     coins=page.evaluate('household.coins')
     page.locator('[data-plot="0"]').click()
     assert page.evaluate('household.coins=== '+str(min(9999,coins+8)))

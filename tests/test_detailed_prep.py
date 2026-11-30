@@ -246,12 +246,36 @@ with sync_playwright() as p:
                 checked_pour((175,215),(555,244),id+'-custard')
                 assert page.evaluate('prepState.custardPoured')
                 shot(id+'-filled-llanera')
+            elif t=='prepFlatten':
+                for x in (210,400,590):swipe((x,195),(x,270))
+                assert page.evaluate('prepState.flattened.length')==3
+                shot(id+'-flattened')
+            elif t in ('prepNoodleSoak','prepNoodleDrain'):
+                swipe((175,215),(555,240))
+                assert page.evaluate('prepState.noodlesSoaked' if t=='prepNoodleSoak' else 'prepState.noodlesDrained')
+                assert page.locator('[data-ingredient="bihon"][data-ingredient-state="'+('soaked' if t=='prepNoodleSoak' else 'drained')+'"]').count()==1
+                shot(id+'-'+t)
+            elif t in ('prepFlanCool','prepFlanInvert'):
+                swipe((175,215),(555,244))
+                assert page.evaluate('prepState.flanCooled' if t=='prepFlanCool' else 'prepState.flanUnmolded')
+                assert page.locator('[data-flan-state="'+('cooled' if t=='prepFlanCool' else 'unmolded')+'"]').count()==1
+                shot(id+'-'+t)
             else:ordinary(t)
             if not page.evaluate('completed'):wait_next(old)
         assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
         assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
         if id in ('sinigang','bicol'):
             assert page.locator('#scene [data-ingredient="'+('pork-strip' if id=='bicol' else 'pork-portion')+'"][data-ingredient-state="cooked"]').count()==3
+        if id in ('tinola','pancit','monggo'):
+            assert page.evaluate('prepState.produceCuts.length===3 && prepState.produceTrays.length===3')
+        if id=='pancit':
+            assert page.evaluate('prepState.noodlesSoaked && prepState.noodlesDrained')
+        if id=='flan':
+            assert page.evaluate('prepState.custardPoured && prepState.flanCooled && prepState.flanUnmolded')
+        if id=='halo':
+            assert page.evaluate("steps.findIndex(t=>t.type==='layer')<steps.findIndex(t=>t.type==='shave')")
+        if id=='torta':
+            assert page.evaluate('prepState.flattened.length===3')
         if id=='inasal':
             assert page.evaluate('prepState.used.length===3 && prepState.reserved.length===2 && prepState.marinadeMix===4 && prepState.marinated.length===3')
             assert page.locator('#scene [data-food="inasal"] [data-grill-part]').count()==3

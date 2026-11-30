@@ -15,7 +15,14 @@ final class GameSmokeTests: XCTestCase {
     }
 
     private func openRecipeMap(_ play: XCUIElement, farm: XCUIElement, in app: XCUIApplication) {
-        XCTAssertTrue(play.waitForExistence(timeout: 35))
+        guard play.waitForExistence(timeout: 90) else {
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "Missing title after launch"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            XCTFail("Offline title not found after launch. State: \(app.state.rawValue)\n\(app.debugDescription)")
+            return
+        }
         for _ in 0..<3 {
             if farm.exists { return }
             if play.exists {

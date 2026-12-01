@@ -748,6 +748,27 @@ with sync_playwright() as p:
         cast.locator('.world-stage').screenshot(path=str(out/f'araw-character-direction-{direction}.png'))
         cast.locator('#world-back').click()
     cast.close()
+    # Araw lighting: exact simulation clock drives every scene; capture distinct day/night states.
+    lights=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    lights.on('pageerror',lambda e:errors.append(str(e)))
+    lights.goto(url)
+    lights.locator('#title-life').click()
+    assert lights.evaluate("""()=>{const a=worldLight(0),b=worldLight(360),c=worldLight(720),d=worldLight(1050),e=worldLight(1200);return a.night===1&&b.night>0&&b.night<1&&c.night===0&&d.warm>0&&e.windows===1&&worldLight(1440).night===a.night}""")
+    for name,minute,low,high in [('morning',420,0,.02),('noon',720,0,.02),('sunset',1095,0,.25),('night',1200,.98,1)]:
+        assert lights.evaluate("(m)=>{const n=lifeFoundation.snapshot().minute;return m>=n&& (m===n||lifeFoundation.advanceMinutes(Math.ceil(m-n)))}",minute)
+        assert lights.evaluate("lifeFoundation.saveWorld({region:'yard',x:4,y:6.5,direction:2,outfit:'cream'})")
+        lights.locator('#life-world-preview').click()
+        lights.locator('#world-preview-canvas[data-light]').wait_for(state='visible')
+        level=float(lights.locator('#world-preview-canvas').get_attribute('data-light'))
+        assert low<=level<=high,(name,level)
+        lights.locator('.world-stage').screenshot(path=str(out/f'araw-light-{name}.png'))
+        if name=='night':
+            assert float(lights.locator('#world-preview-canvas').get_attribute('data-window-glow'))>.98
+            lights.locator('#world-interact').filter(has_text='Enter house').click()
+            lights.locator('#world-preview-canvas[data-region="inside"][data-light]').wait_for(state='visible')
+            lights.locator('.world-stage').screenshot(path=str(out/'araw-interior-night.png'))
+        lights.locator('#world-back').click()
+    lights.close()
     assert not errors,errors
     browser.close()
 server.shutdown()

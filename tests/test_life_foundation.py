@@ -759,6 +759,7 @@ with sync_playwright() as p:
         assert lights.evaluate("lifeFoundation.saveWorld({region:'yard',x:4,y:6.5,direction:2,outfit:'cream'})")
         lights.locator('#life-world-preview').click()
         lights.locator('#world-preview-canvas[data-light]').wait_for(state='visible')
+        assert lights.evaluate("""()=>{const st=document.querySelector('.world-stage'),p=document.querySelector('#panel'),b=st.getBoundingClientRect(),v=p.getBoundingClientRect(),j=document.querySelector('#world-stick').getBoundingClientRect(),i=document.querySelector('#world-interact').getBoundingClientRect();return Number(getComputedStyle(st).opacity)===1&&b.bottom<=v.bottom+1&&j.bottom<=v.bottom+1&&i.bottom<=v.bottom+1}"""),'landscape scene and controls must fit on first view'
         level=float(lights.locator('#world-preview-canvas').get_attribute('data-light'))
         assert low<=level<=high,(name,level)
         lights.locator('.world-stage').screenshot(path=str(out/f'araw-light-{name}.png'))

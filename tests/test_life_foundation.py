@@ -24,6 +24,12 @@ with sync_playwright() as p:
     assert page.evaluate("JSON.parse(localStorage.getItem(LIFE_BACKUP)).entries.some(([k,v])=>k==='luto-household-v1'&&JSON.parse(v).coins===123)")
     page.locator('#title-life').click()
     assert page.locator('#life-foundation').is_visible()
+    assert not page.locator('#life-offline').is_checked()
+    page.locator('#life-offline').check()
+    assert page.evaluate('lifeFoundation.snapshot().offlineFarm.enabled')
+    page.locator('#life-offline').uncheck()
+    assert not page.evaluate('lifeFoundation.snapshot().offlineFarm.enabled')
+    page.screenshot(path=str(out/'offline-farm-setting.png'))
     page.locator('[data-life-speed="48"]').click()
     assert page.evaluate('lifeFoundation.snapshot().speed===48')
     page.locator('#life-plot-0').click()
@@ -121,7 +127,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===4&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===5&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -162,7 +168,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===4&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===5&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -179,7 +185,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===4&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===5&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -201,7 +207,32 @@ with sync_playwright() as p:
       check(f.usable('tomato')===0&&!f.sell('tomato')&&!f.reserve({tomato:1}),'expired sale and reservation blocked');
       const spoiled=f.inventoryBatches()[0];check(!f.moveBatch(spoiled.id,'fridge')&&f.discardBatch(spoiled.id),'expired cannot revive; compost');
       check(f.snapshot().stock.tomato===4-spoiled.qty,'compost conservation');
-      return 'PASS schema migrations, economy, backups, batches, refrigeration and expiry conservation';
+      // Offline time is injected for deterministic tests, never real-time waiting.
+      map.clear();let wall=1000000;f=createLifeFoundation(storage,()=>wall);
+      check(!f.snapshot().offlineFarm.enabled&&f.act(0)&&f.act(0),'offline disabled by default');
+      check(f.suspendFarm(),'disabled suspension');wall+=48*60000;f=createLifeFoundation(storage,()=>wall);
+      check(f.snapshot().plots[0].growth===0,'disabled no growth');
+      check(f.setOfflineFarm(true)&&f.act(1)&&f.act(1)&&f.act(2),'opt in, two watered and one dry plot');
+      check(f.buy('tomato')&&f.suspendFarm(),'leave with produce');
+      const suspended=f.snapshot(),offlineBackup=f.exportBackup();
+      wall+=12*60000;check(f.suspendFarm()&&f.snapshot().offlineFarm.awaySince===suspended.offlineFarm.awaySince,'duplicate suspension preserves anchor');
+      check(f.resumeFarm()===0&&f.snapshot().plots[0].growth===0,'short absence no growth');
+      check(f.suspendFarm(),'new absence');wall+=10*24*60*60000;
+      f=createLifeFoundation(storage,()=>wall);let resumed=f.snapshot();
+      check(resumed.plots[0].growth===1&&resumed.plots[1].growth===1&&resumed.plots[2].growth===0&&!resumed.plots[0].watered,'one growth step, watered crops only');
+      check(resumed.minute===suspended.minute&&JSON.stringify(resumed.economy)===JSON.stringify(suspended.economy)&&JSON.stringify(resumed.batches)===JSON.stringify(suspended.batches)&&JSON.stringify(resumed.stock)===JSON.stringify(suspended.stock),'no time, currency, eggs, inventory or freshness advancement');
+      check(f.resumeFarm()===0,'duplicate resume blocked');f=createLifeFoundation(storage,()=>wall);check(f.snapshot().plots[0].growth===1,'no repeated grant on reload');
+      check(f.act(0)&&f.suspendFarm(),'water again');wall-=60000;check(f.resumeFarm()===0&&f.snapshot().plots[0].growth===1,'backward clock rejected');
+      check(f.suspendFarm(),'new valid absence');wall+=24*60000;fail=true;check(f.resumeFarm()===0&&f.snapshot().plots[0].growth===1,'failed save no grant');fail=false;
+      check(f.resumeFarm()===1&&f.snapshot().plots[0].growth===2,'retry grants once after write recovers');
+      check(f.importBackup(offlineBackup)&&f.snapshot().offlineFarm.awaySince===null&&f.resumeFarm()===0,'restoring backup clears old absence');
+      check(f.setOfflineFarm(false)&&f.suspendFarm()&&f.snapshot().offlineFarm.awaySince===null,'opt out');
+      // Upgrade an actual schema 4 payload without changing stock, balance or clock.
+      let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
+      let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
+      raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
+      check(f.snapshot().schema===5&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      return 'PASS migrations, economy, storage, freshness and opt-in offline growth safeguards';
     }""")
     print(report)
     assert not errors,errors

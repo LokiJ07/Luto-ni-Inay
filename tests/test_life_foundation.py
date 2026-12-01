@@ -735,6 +735,19 @@ with sync_playwright() as p:
     assert market.evaluate("Object.keys(LIFE_ITEM_CATALOG).every(k=>shopItemArt(k).includes('data-shop-item'))")
     assert market.evaluate("""()=>[['pancit',0],['pancit',1],['binignit',0],['binignit',1]].every(([id,i])=>vegCutArt(0,0,producePlan[id][i],1,false)!==vegCutArt(0,0,producePlan[id][i],1,true))""")
     assert market.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--teal').trim()==='#279c98'")
+    assert market.evaluate("""()=>rollArt(0,0,1,false).includes('data-roll-state="wrapped"')&&rollArt(0,0,1,true).includes('data-roll-state="fried"')&&rollArt(0,0,1,false)!==rollArt(0,0,1,true)""")
+    # Capture all eight facing directions using valid saved positions and the actual renderer.
+    cast=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    cast.on('pageerror',lambda e:errors.append(str(e)))
+    cast.goto(url)
+    cast.locator('#title-life').click()
+    for direction in range(8):
+        assert cast.evaluate("(d)=>lifeFoundation.saveWorld({region:'yard',x:8,y:9,direction:d,outfit:'blue'})", direction)
+        cast.locator('#life-world-preview').click()
+        cast.locator('#world-preview-canvas[data-render-cap]').wait_for(state='visible')
+        cast.locator('.world-stage').screenshot(path=str(out/f'araw-character-direction-{direction}.png'))
+        cast.locator('#world-back').click()
+    cast.close()
     assert not errors,errors
     browser.close()
 server.shutdown()

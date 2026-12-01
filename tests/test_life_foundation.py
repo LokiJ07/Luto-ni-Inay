@@ -192,6 +192,7 @@ with sync_playwright() as p:
     assert page.locator('.farm-focus[data-stage="seed"]').is_visible()
     page.locator('#farm-focus-action').click()
     assert page.locator('.farm-focus[data-action="water"]').is_visible()
+    assert page.locator('.farm-focus .farm-droplet').count()==18
     assert page.locator('#farm-focus-action').is_disabled()
     assert page.evaluate("lifeFoundation.snapshot().plots[2].watered")
     page.locator('.farm-focus').evaluate("(el)=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished))")
@@ -732,6 +733,8 @@ with sync_playwright() as p:
     market.screenshot(path=str(out/'sari-sari-mobile.png'))
     assert market.evaluate("""()=>{const svg=s=>s.replace(/data-ingredient-state="[^"]+"/g,'');return [1,3,7,9,10,11,13,14,15].every(k=>svg(preparedProduce(0,0,k,1,0,false))!==svg(preparedProduce(0,0,k,1,0,true)))&&['breast','wing','thigh','back','drumstick'].every(k=>svg(chickenPartArt(0,0,k,1,0,false))!==svg(chickenPartArt(0,0,k,1,0,true))) }""")
     assert market.evaluate("Object.keys(LIFE_ITEM_CATALOG).every(k=>shopItemArt(k).includes('data-shop-item'))")
+    assert market.evaluate("""()=>[['pancit',0],['pancit',1],['binignit',0],['binignit',1]].every(([id,i])=>vegCutArt(0,0,producePlan[id][i],1,false)!==vegCutArt(0,0,producePlan[id][i],1,true))""")
+    assert market.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--teal').trim()==='#279c98'")
     assert not errors,errors
     browser.close()
 server.shutdown()

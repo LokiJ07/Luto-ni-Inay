@@ -111,7 +111,9 @@ with sync_playwright() as p:
     assert page.locator('[data-shop-scene="market"] [data-shop-item="chicken"][data-shop-state="dressed"]').count()==1
     assert page.locator('[data-shop-scene="market"] [data-shop-item="pork"][data-shop-state="raw-slab"]').count()==1
     assert page.locator('[data-shop-scene="market"] [data-shop-item="egg"][data-shop-state="whole"]').count()==1
-    assert page.locator('[data-shop-scene="market"] [data-shop-item]').count()>=6
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="tomato"][data-shop-state="whole"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="eggplant"][data-shop-state="whole"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item]').count()==12
     page.screenshot(path=str(art/'market.png'))
     page.screenshot(path=str(env_art/'market.png'))
     page.locator('[data-supply="0"]').click()

@@ -73,7 +73,10 @@ with sync_playwright() as p:
     assert page.locator('.instruction').is_hidden()
     assert page.locator('.bar').is_hidden()
     assert page.locator('.map-layout .recipe-library').count()==1
-    assert page.locator('.map-layout nav.map-shortcuts button').count()==9
+    # Verify every original shortcut plus the intentional v4.1 life-mode entry.
+    shortcut_ids=page.locator('.map-layout nav.map-shortcuts button').evaluate_all('els=>els.map(e=>e.id)')
+    assert len(shortcut_ids)==10 and set(shortcut_ids)=={'title-home','living-home-link','life-link','household','legacy','events','family','book','tools','decor'}
+    assert page.locator('#life-link').is_visible() and page.locator('#life-link').is_enabled()
     page.screenshot(path=str(ui_art/'recipe-map.png'))
     page.screenshot(path=str(art/'recipe-map.png'))
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'

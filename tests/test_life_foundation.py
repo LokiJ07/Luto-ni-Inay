@@ -157,7 +157,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===6&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===7&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -198,7 +198,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===6&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===7&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -215,7 +215,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===6&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===7&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -261,7 +261,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===6&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===7&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -283,7 +283,19 @@ with sync_playwright() as p:
         for(const [k,n] of Object.entries(def.leftovers)){const source=k.startsWith('chicken_')?'chicken':k==='pork_portion'?'pork':'egg';check(f.usable(k)===n&&f.inventoryBatches().find(b=>b.item===k).expires<=Math.min(...parents.filter(b=>b.item===source).map(b=>b.expires)),'leftover age '+k)}
         f=createLifeFoundation(storage);check(f.snapshot().meals[id]===1&&f.snapshot().cookJob===null,'reload completed '+id);
       }
-      return 'PASS prior regressions and all 19 persistent recipe transactions, rollback, leftovers and replay protection';
+      for(const [id,inputs] of Object.entries(LIFE_CUT_PLANS)){
+        map.clear();f=createLifeFoundation(storage);
+        let fixture=JSON.parse(f.exportBackup());delete fixture.checksum;fixture.schema=2;
+        for(const k of Object.keys(fixture.stock))fixture.stock[k]=inputs[k]||0;
+        let raw=JSON.stringify(fixture),h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
+        map.set(LIFE_KEY,JSON.stringify({...fixture,checksum:(h>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
+        check(!f.recipeStatus(id).ready&&f.recipeStatus(id,'cuts').ready,'stored cut alternative '+id);
+        check(f.beginCook(id,'cuts'),'reserve cuts '+id);f=createLifeFoundation(storage);
+        check(f.snapshot().cookJob.variant==='cuts'&&f.cancelCook()&&f.recipeStatus(id,'cuts').ready,'cut cancel '+id);
+        check(f.beginCook(id,'cuts')&&f.finishCook(id)&&!f.finishCook(id),'serve stored cuts '+id);
+        check(Object.values(f.snapshot().stock).every(n=>n===0)&&f.snapshot().meals[id]===1,'no minted leftovers '+id);
+      }
+      return 'PASS 19 whole recipes, six stored-cut alternatives and prior regressions';
     }""")
     print(report)
     assert not errors,errors

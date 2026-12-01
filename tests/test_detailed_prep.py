@@ -141,6 +141,8 @@ with sync_playwright() as p:
                 for i,x in enumerate((190,330,470,610)):
                     swipe((x,190),(x,263))
                     assert page.evaluate('prepState.porkCuts.length')==i+1
+                    assert page.locator('[data-separated-pork]').count()==i+1
+                    assert page.locator('[data-attached-pork]').count()==3-i
                 shot(id+'-pork-cuts')
             elif t=='prepPorkSort':
                 for i,x in enumerate((190,330,470,610)):swipe((x,157),(565 if i==3 else 235,273))

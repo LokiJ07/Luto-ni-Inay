@@ -187,7 +187,7 @@ with sync_playwright() as p:
     assert page.evaluate("lifeFoundation.saveWorld({region:'yard',x:5.45,y:10.29,direction:2,outfit:'green'})")
     page.locator('#life-world-preview').click()
     page.locator('#world-interact').filter(has_text='Plant Kalabasa').click()
-    assert page.locator('.farm-focus[data-stage="empty"]').is_visible()
+    page.locator('.farm-focus[data-stage="empty"]').wait_for(state='visible')
     page.locator('#farm-focus-action').click()
     assert page.locator('.farm-focus[data-stage="seed"]').is_visible()
     page.locator('#farm-focus-action').click()

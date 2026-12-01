@@ -84,6 +84,28 @@ with sync_playwright() as p:
     assert 'imported' in page.locator('#life-backup-message').inner_text()
     assert page.evaluate('lifeFoundation.snapshot().stock.tomato===3')
     page.locator('#life-backup-back').click()
+    # Economy screens: separate legacy balance, purchase, sale and daily coop.
+    page.locator('#life-market').click()
+    assert '₱100.00' in page.locator('#life-wallet').inner_text()
+    page.locator('[data-life-buy="chicken"]').click()
+    assert '₱65.00' in page.locator('#life-wallet').inner_text()
+    page.locator('[data-life-market-tab="sell"]').click()
+    page.locator('[data-life-sell="tomato"]').click()
+    assert '₱69.00' in page.locator('#life-wallet').inner_text()
+    page.locator('[data-life-market-tab="coop"]').click()
+    assert page.locator('#life-eggs').is_disabled()
+    for _ in range(3):
+        page.locator('#life-feed').click()
+    page.locator('#life-eggs').click()
+    assert page.locator('#life-eggs').is_disabled()
+    assert page.evaluate("lifeFoundation.snapshot().stock.egg===2 && household.coins===123 && household.stock.Laurel===2")
+    page.screenshot(path=str(out/'coop.png'))
+    page.locator('[data-life-market-tab="ledger"]').click()
+    assert 'Purchase' in page.locator('#panel').inner_text()
+    page.screenshot(path=str(out/'ledger.png'))
+    page.reload()
+    assert page.evaluate("lifeFoundation.snapshot().economy.cents===6900 && lifeFoundation.snapshot().stock.chicken===1 && lifeFoundation.snapshot().stock.tomato===2")
+    assert page.evaluate('lifeFoundation.coopStatus().collected')
     # Alpha2 core invariants, isolated storage: no mutation of the real profile.
     report=page.evaluate("""()=>{
       const map=new Map();let fail=false,writes=0;
@@ -91,7 +113,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===2&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===3&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -127,7 +149,24 @@ with sync_playwright() as p:
       map.delete(LIFE_KEY);f=createLifeFoundation(storage);
       check(f.snapshot().minute===recoveryMinute&&f.status().error.includes('Recovered'),'recover missing primary');
       check(f.slotInfo(1).status==='ready'&&f.slotInfo(2).status==='ready','slot persistence after reload');
-      return 'PASS alpha2 core plus inventory save slots, transfer, isolation and missing-primary recovery';
+      // Isolated economy and schema 2 -> 3 migration, with legacy fixture untouched.
+      map.clear();map.set('luto-household-v1',JSON.stringify({coins:123,stock:{Laurel:2}}));
+      f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
+      let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
+      raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
+      check(f.snapshot().schema===3&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
+      check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
+      check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
+      const hold=f.reserve({tomato:4});check(hold&&!f.sell('tomato'),'reserved stock cannot sell');check(f.settle(hold),'release stock');
+      check(f.sell('tomato',2)&&f.snapshot().economy.cents===7300&&f.snapshot().stock.tomato===2,'sale atomic');
+      fail=true;check(!f.buy('garlic')&&f.snapshot().economy.cents===7300&&!f.snapshot().stock.garlic,'failed write no charge');fail=false;
+      check(!f.collectEggs()&&f.feedHen()&&f.feedHen()&&f.feedHen()&&!f.feedHen()&&f.collectEggs()&&!f.collectEggs(),'egg daily limits');
+      f=createLifeFoundation(storage);check(f.snapshot().economy.cents===7300&&f.snapshot().stock.chicken===1&&f.snapshot().stock.egg===2&&!f.collectEggs(),'reload no duplicate grant or collection');
+      check(f.sleep()&&f.feedHen()&&f.feedHen()&&f.feedHen()&&f.collectEggs()&&f.snapshot().stock.egg===4,'next calendar day');
+      check(JSON.parse(map.get('luto-household-v1')).coins===123&&JSON.parse(map.get('luto-household-v1')).stock.Laurel===2,'legacy unchanged');
+      check(f.snapshot().economy.ledger.map(t=>t.id).join(',')==='1,2,3,4,5','ledger order');
+      return 'PASS schema migrations, inventory, backups, economy conservation, ledger and daily egg limits';
     }""")
     print(report)
     assert not errors,errors

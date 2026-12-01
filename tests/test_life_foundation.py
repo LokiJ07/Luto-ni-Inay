@@ -269,7 +269,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===11&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===12&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -310,7 +310,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===11&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===12&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -327,7 +327,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===11&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===12&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -373,7 +373,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===11&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===12&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -417,7 +417,7 @@ with sync_playwright() as p:
       let schema7=JSON.parse(f.exportBackup());delete schema7.checksum;delete schema7.world;schema7.schema=7;
       let r7=JSON.stringify(schema7),h7=2166136261;for(let i=0;i<r7.length;i++)h7=Math.imul(h7^r7.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...schema7,checksum:(h7>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(f.snapshot().schema===11&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
+      check(f.snapshot().schema===12&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
       // Flood-fill walkable positions at quarter-tile intervals to check all stations.
       for(const [region,layout] of Object.entries(WORLD_REGIONS)){
         const seen=new Set(),queue=[[Math.round(layout.spawn.x*4),Math.round(layout.spawn.y*4)]];
@@ -448,7 +448,7 @@ with sync_playwright() as p:
       let old9=JSON.parse(f.exportBackup());delete old9.checksum;delete old9.daily;delete old9.stock.goat_milk;old9.schema=9;old9.world.x=8;old9.world.y=2;
       let r9=JSON.stringify(old9),h9=2166136261;for(let i=0;i<r9.length;i++)h9=Math.imul(h9^r9.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...old9,checksum:(h9>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(!f.status().blocked&&f.snapshot().schema===11&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
+      check(!f.status().blocked&&f.snapshot().schema===12&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
       for(const [id,event] of Object.entries(LIFE_OCCASIONS)){
         map.clear();f=createLifeFoundation(storage);
         let fixture=JSON.parse(f.exportBackup());delete fixture.checksum;fixture.schema=2;fixture.minute=event.start*1440+360;
@@ -468,7 +468,22 @@ with sync_playwright() as p:
       map.clear();f=createLifeFoundation(storage);
       for(let d=0;d<8;d++)check(f.advanceMinutes(1440),'daily advance');
       check(!f.occasionStatus().active&&!f.celebrateOccasion('birthday'),'missed event no forced penalty');
-      return 'PASS 25 recipe variants, world and daily life regressions, four annual occasions and memory album';
+      map.clear();f=createLifeFoundation(storage);
+      check(f.openCarinderia()&&!f.openCarinderia()&&f.carinderiaStatus().orders.length===3,'daily orders generated once');
+      let customer=f.carinderiaStatus().orders[0],dish=customer.recipe;
+      check(!f.beginCook(dish,'whole',customer.id),'customer stock gate');
+      for(const [k,n] of Object.entries(LIFE_RECIPES[dish].inputs))check(f.buy(k,n),'buy customer stock');
+      const balance=f.snapshot().economy.cents;
+      check(!f.beginCook(dish,'whole',999)&&f.beginCook(dish,'whole',customer.id),'valid customer order only');
+      f=createLifeFoundation(storage);check(f.snapshot().cookJob.orderId===customer.id&&f.cancelCook(),'customer reservation survives reload and cancels');
+      check(f.snapshot().economy.cents===balance&&f.beginCook(dish,'whole',customer.id),'cancel returns inputs and no payment');
+      fail=true;check(!f.finishCook(dish,93)&&f.carinderiaStatus().served===0&&f.snapshot().economy.cents===balance,'atomic customer payout rollback');fail=false;
+      check(f.finishCook(dish,93)&&!f.finishCook(dish,93),'customer serves once');
+      check(f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish]&&f.carinderiaStatus().revenue===CARINDERIA_MENU[dish]&&f.carinderiaStatus().mastery[dish].best===93,'sales accounting and mastery');
+      check(f.occasionStatus().events.find(e=>e.id==='birthday').progress.dishes.length===0,'customer food not double counted');
+      f=createLifeFoundation(storage);check(f.carinderiaStatus().served===1&&f.carinderiaStatus().orders[0].status==='served','customer reload');
+      check(f.sleep()&&f.openCarinderia()&&f.carinderiaStatus().orders.every(o=>o.id>customer.id&&o.status==='waiting'),'new daily orders');
+      return 'PASS 25 recipe variants, prior world and celebration regressions, carinderia and mastery';
     }""")
     print(report)
     # Independent browser profile: daily-life screens.
@@ -533,6 +548,31 @@ with sync_playwright() as p:
     event_page.screenshot(path=str(out/'family-memory-album.png'))
     event_page.reload()
     assert event_page.evaluate("lifeFoundation.occasionStatus().album.length===1")
+    # Independent carinderia UI and reservation flow.
+    cafe_page=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    cafe_page.on('pageerror',lambda e:errors.append(str(e)))
+    cafe_page.goto(url)
+    cafe_page.locator('#title-life').click()
+    cafe_page.locator('#life-carinderia').click()
+    cafe_page.locator('#carinderia-open').click()
+    assert cafe_page.locator('[data-carinderia-order]').count()==3
+    assert cafe_page.locator('[data-carinderia-order="1"]').is_disabled()
+    assert cafe_page.evaluate("""()=>{for(const [k,n] of Object.entries(LIFE_RECIPES.adobo.inputs))if(!lifeFoundation.buy(k,n))return false;return true}""")
+    cafe_page.reload()
+    cafe_page.locator('#title-life').click()
+    cafe_page.locator('#life-carinderia').click()
+    assert cafe_page.locator('[data-carinderia-order="1"]').is_enabled()
+    cafe_page.screenshot(path=str(out/'carinderia-orders.png'))
+    cafe_page.locator('[data-carinderia-order="1"]').click()
+    assert cafe_page.evaluate("lifeFoundation.snapshot().cookJob.orderId===1")
+    cafe_page.locator('#menu').click()
+    assert cafe_page.evaluate("lifeFoundation.snapshot().cookJob===null")
+    assert cafe_page.evaluate("lifeFoundation.beginCook('adobo','whole',1)&&lifeFoundation.finishCook('adobo',95)")
+    cafe_page.locator('#life-kitchen-carinderia').click()
+    assert 'Lifetime meals sold: 1' in cafe_page.locator('#carinderia-stats').inner_text()
+    cafe_page.locator('#carinderia-mastery').click()
+    assert 'Best 95%' in cafe_page.locator('#panel').inner_text()
+    cafe_page.screenshot(path=str(out/'recipe-mastery.png'))
     assert not errors,errors
     browser.close()
 server.shutdown()

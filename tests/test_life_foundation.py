@@ -195,6 +195,43 @@ with sync_playwright() as p:
     page.screenshot(path=str(out/'direct-world-farming.png'))
     page.locator('#world-back').click()
     page.locator('#life-title').click()
+    # Connected barangay: enter road, reopen, use market, return home.
+    assert page.evaluate("lifeFoundation.saveWorld({region:'yard',x:13.1,y:6.7,direction:0,outfit:'green'})")
+    page.locator('#title-life').click()
+    page.locator('#life-world-preview').click()
+    page.locator('#world-interact').filter(has_text='Road to barangay').click()
+    assert page.locator('#world-heading').inner_text()=='Our barangay'
+    assert page.evaluate("lifeFoundation.snapshot().world.region==='barangay'")
+    page.locator('#world-frame-stats').filter(has_text='FPS').wait_for(state='visible',timeout=10000)
+    page.locator('#world-map').click()
+    assert 'Palengke' in page.locator('#world-map-panel').inner_text()
+    page.screenshot(path=str(out/'barangay-entry.png'))
+    page.reload()
+    page.locator('#title-life').click()
+    page.locator('#life-world-preview').click()
+    assert page.locator('#world-heading').inner_text()=='Our barangay'
+    assert page.locator('#world-outfit').input_value()=='green'
+    page.locator('#world-back').click()
+    assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:12,y:7.65,direction:2,outfit:'green'})")
+    page.locator('#life-world-preview').click()
+    page.locator('#world-interact').filter(has_text='Sari-sari store').click()
+    assert page.locator('[data-life-market-tab="store"]').get_attribute('aria-pressed')=='true'
+    page.locator('#life-market-world').click()
+    assert page.locator('#world-heading').inner_text()=='Our barangay'
+    page.locator('#world-back').click()
+    assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:18.5,y:19.3,direction:2,outfit:'green'})")
+    page.locator('#life-world-preview').click()
+    page.locator('#world-interact').filter(has_text='Riverside path').click()
+    assert 'not walkable' in page.locator('#world-location').inner_text()
+    page.screenshot(path=str(out/'barangay-riverside.png'))
+    page.locator('#world-back').click()
+    assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:1.1,y:10.5,direction:2,outfit:'green'})")
+    page.locator('#life-world-preview').click()
+    page.locator('#world-interact').filter(has_text='Road home').click()
+    assert page.locator('#world-heading').inner_text()=='A day at home'
+    assert page.evaluate("lifeFoundation.snapshot().world.region==='yard'")
+    page.locator('#world-back').click()
+    page.locator('#life-title').click()
     # Persistent kitchen: check inventory gate, real entry, cancel, reload recovery.
     page.locator('#title-life').click()
     page.locator('#life-stock-cook').click()
@@ -232,7 +269,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===8&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===9&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -273,7 +310,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===8&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===9&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -290,7 +327,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===8&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===9&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -336,7 +373,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===8&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===9&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -380,8 +417,21 @@ with sync_playwright() as p:
       let schema7=JSON.parse(f.exportBackup());delete schema7.checksum;delete schema7.world;schema7.schema=7;
       let r7=JSON.stringify(schema7),h7=2166136261;for(let i=0;i<r7.length;i++)h7=Math.imul(h7^r7.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...schema7,checksum:(h7>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(f.snapshot().schema===8&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
-      return 'PASS 25 recipe variants, prior regressions and persistent world migration';
+      check(f.snapshot().schema===9&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
+      // Flood-fill walkable positions at quarter-tile intervals to check all stations.
+      for(const [region,layout] of Object.entries(WORLD_REGIONS)){
+        const seen=new Set(),queue=[[Math.round(layout.spawn.x*4),Math.round(layout.spawn.y*4)]];
+        for(let i=0;i<queue.length;i++){const [x,y]=queue[i],key=x+','+y;if(seen.has(key)||!homeWorldOpen(x/4,y/4,region))continue;seen.add(key);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])queue.push([x+dx,y+dy])}
+        check(layout.places.every(p=>[...seen].some(k=>{const [x,y]=k.split(',').map(Number);return Math.hypot(x/4-p.x,y/4-p.y)<.6})),'reachable stations '+region);
+      }
+      check(Object.values(WORLD_LINKS).every(e=>homeWorldOpen(e.x,e.y,e.region)),'portal safe landing');
+      let river={x:18.5,y:19};for(let i=0;i<100;i++)river=homeWorldMove(river,0,1,.05,'barangay');
+      check(river.y<19.77&&river.y>19.6&&!homeWorldOpen(18.5,21,'barangay'),'river barrier');
+      check(barangayPeople('Night').length===0&&barangayPeople('Morning').length===3&&barangayPeople('Afternoon').every(n=>homeWorldOpen(n.x,n.y,'barangay')),'daily schedule positions');
+      check(barangayWeather(4)==='rain'&&barangayWeather(11)==='rain','deterministic weather');
+      check(f.saveWorld({region:'barangay',x:12,y:12.4,direction:2,outfit:'green'}),'save village');
+      f=createLifeFoundation(storage);check(f.snapshot().world.region==='barangay','reload village');
+      return 'PASS 25 recipe variants, prior regressions, all world routes and barangay persistence';
     }""")
     print(report)
     assert not errors,errors

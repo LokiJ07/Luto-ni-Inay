@@ -127,7 +127,7 @@ with sync_playwright() as p:
     assert page.evaluate("homeWorldCleanup!==null && homeWorldOpen(8,9) && !homeWorldOpen(3,3)")
     assert page.evaluate("""()=>{let p={x:6.5,y:4};for(let i=0;i<100;i++)p=homeWorldMove(p,-1,0,.05);return homeWorldOpen(p.x,p.y)&&p.x>=6.23&&p.x<6.35}""")
     assert page.evaluate("homeWorldNearest({x:4,y:6.5}).id==='kitchen'")
-    page.wait_for_function("document.querySelector('#world-frame-stats').textContent.includes('FPS')")
+    page.locator('#world-frame-stats').filter(has_text='FPS').wait_for(state='visible',timeout=10000)
     page.screenshot(path=str(out/'world-renderer-experiment.png'))
     page.keyboard.down('ArrowUp')
     page.wait_for_timeout(1050)

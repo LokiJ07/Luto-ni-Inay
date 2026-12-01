@@ -437,6 +437,9 @@ with sync_playwright() as p:
       let river={x:18.5,y:19};for(let i=0;i<100;i++)river=homeWorldMove(river,0,1,.05,'barangay');
       check(river.y<19.77&&river.y>19.6&&!homeWorldOpen(18.5,21,'barangay'),'river barrier');
       check(barangayPeople('Night').length===0&&barangayPeople('Morning').length===3&&barangayPeople('Afternoon').every(n=>homeWorldOpen(n.x,n.y,'barangay')),'daily schedule positions');
+      for(let d=0;d<7;d++)for(let m=360;m<1140;m+=.5)check(barangayAt(d*1440+m).every(n=>homeWorldOpen(n.x,n.y,'barangay')),'safe NPC route');
+      check(barangayAt(735).every(n=>n.moving)&&barangayAt(1200).length===0,'walk and rest schedule');
+      check(barangayAt(4*1440+735).every(n=>!n.moving&&n.weather==='rain'),'rain shelter');
       check(barangayWeather(4)==='rain'&&barangayWeather(11)==='rain','deterministic weather');
       check(f.saveWorld({region:'barangay',x:12,y:12.4,direction:2,outfit:'green'}),'save village');
       f=createLifeFoundation(storage);check(f.snapshot().world.region==='barangay','reload village');

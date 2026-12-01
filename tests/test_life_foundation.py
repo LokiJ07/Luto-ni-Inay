@@ -127,16 +127,44 @@ with sync_playwright() as p:
     assert page.evaluate("homeWorldCleanup!==null && homeWorldOpen(8,9) && !homeWorldOpen(3,3)")
     assert page.evaluate("""()=>{let p={x:6.5,y:4};for(let i=0;i<100;i++)p=homeWorldMove(p,-1,0,.05);return homeWorldOpen(p.x,p.y)&&p.x>=6.23&&p.x<6.35}""")
     assert page.evaluate("homeWorldNearest({x:4,y:6.5}).id==='kitchen'")
+    assert page.evaluate("HOME_WORLD.places.every(p=>homeWorldOpen(p.x,p.y)) && !homeWorldOpen(1,7) && !homeWorldOpen(13,12)")
+    assert page.evaluate("Array.from({length:8},(_,i)=>homeWorldDirection(Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4))).every((d,i)=>d===i)")
+    assert page.locator('#world-clock').inner_text().startswith('Year ')
+    clock_before=page.evaluate('lifeFoundation.snapshot().minute')
     page.locator('#world-frame-stats').filter(has_text='FPS').wait_for(state='visible',timeout=10000)
     page.screenshot(path=str(out/'world-renderer-experiment.png'))
+    canvas=page.locator('#world-preview-canvas')
+    initial_pos=canvas.get_attribute('data-position')
     page.keyboard.down('ArrowUp')
     page.wait_for_timeout(1050)
     page.keyboard.up('ArrowUp')
+    assert canvas.get_attribute('data-direction')=='6'
+    assert canvas.get_attribute('data-position')!=initial_pos
+    assert page.evaluate('lifeFoundation.snapshot().minute')>clock_before
+    # Joystick pointer input: rightward movement and clean release.
+    page.locator('#world-stick').scroll_into_view_if_needed()
+    bounds=page.locator('#world-stick').bounding_box()
+    joystick_before=canvas.get_attribute('data-position')
+    page.mouse.move(bounds['x']+bounds['width']*.82,bounds['y']+bounds['height']*.5)
+    page.mouse.down()
+    page.wait_for_timeout(500)
+    page.mouse.up()
+    assert canvas.get_attribute('data-direction')=='0'
+    assert canvas.get_attribute('data-position')!=joystick_before
+    page.wait_for_timeout(200)
+    assert canvas.get_attribute('data-moving')=='false'
+    page.set_viewport_size({'width':360,'height':720})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+    page.screenshot(path=str(out/'world-mobile-portrait.png'))
+    page.set_viewport_size({'width':900,'height':500})
     page.screenshot(path=str(out/'world-renderer-movement.png'))
     assert page.locator('#world-preview-canvas').is_visible()
     page.locator('#world-back').click()
     assert page.evaluate('homeWorldCleanup===null')
     page.locator('#life-title').click()
+    paused_clock=page.evaluate('lifeFoundation.snapshot().minute')
+    page.wait_for_timeout(500)
+    assert page.evaluate('lifeFoundation.snapshot().minute')==paused_clock
     # Persistent kitchen: check inventory gate, real entry, cancel, reload recovery.
     page.locator('#title-life').click()
     page.locator('#life-stock-cook').click()

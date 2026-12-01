@@ -56,6 +56,34 @@ with sync_playwright() as p:
     page.reload()
     assert page.evaluate('lifeFoundation.snapshot().stock.tomato===3')
     assert 'Recovered' in page.evaluate('lifeFoundation.status().error')
+    # Inventory and local save-management UI, using the harvested tomato fixture.
+    page.locator('#title-life').click()
+    page.locator('#life-inventory').click()
+    assert page.locator('[data-life-item="tomato"]').is_visible()
+    assert '3 available' in page.locator('[data-life-item="tomato"]').inner_text()
+    assert page.locator('[data-life-item="egg"]').count()==0
+    page.locator('#life-show-empty').check()
+    assert page.locator('[data-life-item="egg"]').is_visible()
+    page.screenshot(path=str(out/'inventory.png'))
+    page.locator('#life-inventory-back').click()
+    page.locator('#life-backups').click()
+    page.locator('[data-life-save="1"]').click()
+    assert page.evaluate("lifeFoundation.slotInfo(1).status==='ready'")
+    page.locator('[data-life-restore="1"]').click()
+    assert 'Confirm' in page.locator('#life-backup-message').inner_text()
+    page.locator('#life-export').click()
+    backup=page.locator('#life-backup-text').input_value()
+    assert '"checksum"' in backup
+    page.screenshot(path=str(out/'local-saves.png'))
+    page.locator('#life-confirm-restore').check()
+    page.locator('#life-backup-text').fill('invalid backup')
+    page.locator('#life-import').click()
+    assert 'rejected' in page.locator('#life-backup-message').inner_text()
+    page.locator('#life-backup-text').fill(backup)
+    page.locator('#life-import').click()
+    assert 'imported' in page.locator('#life-backup-message').inner_text()
+    assert page.evaluate('lifeFoundation.snapshot().stock.tomato===3')
+    page.locator('#life-backup-back').click()
     # Alpha2 core invariants, isolated storage: no mutation of the real profile.
     report=page.evaluate("""()=>{
       const map=new Map();let fail=false,writes=0;
@@ -86,7 +114,20 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);check(f.snapshot().stock.tomato===0&&f.status().error.includes('Recovered'),'checksum detects tampering');
       check(f.advanceMinutes(1080)&&f.clock().day===2&&f.clock().hour===0,'midnight rollover');
       check(f.sleep()&&f.clock().day===2&&f.clock().hour===6,'pre-dawn sleep');
-      return 'PASS alpha2 schema, integrity, future guard, transaction conservation, reload, write failure and clock boundaries';
+      check(f.saveSlot(1)&&f.slotInfo(1).status==='ready','manual slot save');
+      const transfer=f.exportBackup(),savedMinute=f.snapshot().minute,activeId=f.snapshot().profileId;
+      check(f.advanceMinutes(120)&&f.saveSlot(2),'second independent slot');
+      const slot2=map.get('luto-life-manual-slot-2'),beforeBad=map.get(LIFE_KEY);
+      check(!f.importBackup('invalid')&&!f.importBackup(future)&&map.get(LIFE_KEY)===beforeBad,'reject invalid import');
+      check(f.restoreSlot(1)&&f.snapshot().minute===savedMinute&&map.get('luto-life-manual-slot-2')===slot2,'restore slot isolation');
+      check(f.importBackup(transfer)&&f.snapshot().profileId===activeId,'backup transfer identity');
+      map.set('luto-life-manual-slot-3',future);
+      check(!f.saveSlot(3)&&!f.restoreSlot(3)&&map.get('luto-life-manual-slot-3')===future,'protect future slot');
+      const recoveryMinute=JSON.parse(map.get(LIFE_RECOVERY)).minute;
+      map.delete(LIFE_KEY);f=createLifeFoundation(storage);
+      check(f.snapshot().minute===recoveryMinute&&f.status().error.includes('Recovered'),'recover missing primary');
+      check(f.slotInfo(1).status==='ready'&&f.slotInfo(2).status==='ready','slot persistence after reload');
+      return 'PASS alpha2 core plus inventory save slots, transfer, isolation and missing-primary recovery';
     }""")
     print(report)
     assert not errors,errors

@@ -1257,7 +1257,7 @@ function homeWorldNearest(p,region='yard'){return worldLayout(region).places.map
 // Keep character silhouettes separated in projected screen space; prefer original route positions.
 // Depth values match the renderer's solid objects. Compare along the isometric view ray,
 // not simply x+y, so a character beside a large house is not hidden by its front wall.
-const WORLD_DEPTH_BLOCKS=Object.freeze({yard:[12,15,16,22,8,25,15,12],inside:[4,9.5,9,8.6],barangay:[14,21,28,24,32,34,48,16.2,23.8,34.3],upland:[11,19,22,31,12,27]});
+const WORLD_DEPTH_BLOCKS=Object.freeze({yard:[12,15,16,22,8,25,15,12],inside:[4,9.5,9,8.6],barangay:[14,21,28,24,32,34,48,16.2,23.8,34.3],upland:[13,21,22,31,12,27]});
 // A behind-building cutaway is only activated when the projected solid would hide the player.
 function worldOccludes(p,b,height){const u=p.x-p.y,depth=p.x+p.y,near=Math.min(2*(b.x+b.w)-u,2*(b.y+b.h)+u),far=Math.max(2*b.x-u,2*b.y+u);return near>=far&&depth<far-.04&&(far-depth)*17<height+12}
 function worldActorDepth(x,y,region){let depth=x+y;const u=x-y,blocks=worldLayout(region).blocks;for(let i=0;i<blocks.length;i++){const b=blocks[i];if(region==='barangay'&&i===6)continue;const near=Math.min(2*(b.x+b.w)-u,2*(b.y+b.h)+u),far=Math.max(2*b.x-u,2*b.y+u);if(near>=far-.9&&x+y>=near+.05){const d=WORLD_DEPTH_BLOCKS[region]?.[i]??b.x+b.y+b.w+b.h;depth=Math.max(depth,d+.35)}}return depth}

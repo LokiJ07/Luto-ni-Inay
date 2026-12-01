@@ -810,6 +810,24 @@ with sync_playwright() as p:
     assert ground.evaluate("window.worldTextDraws===0")
     ground.locator('.world-stage').screenshot(path=str(out/'grounded-bright-barangay.png'))
     ground.close()
+    # Physical collision sweeps and front/side/rear visual regression.
+    collision=browser.new_page(viewport={'width':1050,'height':650},has_touch=True)
+    collision.on('pageerror',lambda e:errors.append(str(e)))
+    collision.goto(url)
+    collision.locator('#title-life').click()
+    assert collision.evaluate("""()=>{let count=0;for(const region of Object.keys(WORLD_REGIONS)){for(const b of worldPhysicalBlocks(region)){for(const f of [.2,.5,.8])for(const [x,y,dx,dy] of [[b.x-.8,b.y+b.h*f,1,0],[b.x+b.w+.8,b.y+b.h*f,-1,0],[b.x+b.w*f,b.y-.8,0,1],[b.x+b.w*f,b.y+b.h+.8,0,-1]]){if(!worldWalkable(x,y,region))continue;let q={x,y};for(let i=0;i<40;i++){q=homeWorldMove(q,dx,dy,.12,region);count++;if(!worldWalkable(q.x,q.y,region))return false}if(Math.hypot(q.x-x,q.y-y)>=.85)return false}}}return count>=11000}""")
+    assert collision.evaluate("""()=>{let q={x:8,y:9},n={x:10,y:9};for(let i=0;i<120;i++)q=homeWorldMove(q,1,0,.12,'yard',[n]);return !worldCastOverlap(q,n)&&q.x<n.x}""")
+    assert collision.evaluate("""()=>{for(const [region,layout] of Object.entries(WORLD_REGIONS)){const q=[[Math.round(layout.spawn.x*10),Math.round(layout.spawn.y*10)]],seen=new Set();for(let i=0;i<q.length;i++){let [x,y]=q[i],k=x+','+y;if(seen.has(k)||!worldWalkable(x/10,y/10,region))continue;seen.add(k);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])q.push([x+dx,y+dy])}for(const t of layout.places)if(![...seen].some(k=>{let [x,y]=k.split(',').map(Number);return Math.hypot(x/10-t.x,y/10-t.y)<1.1}))return false}return true}""")
+    assert collision.evaluate("lifeFoundation.advanceMinutes(120)")
+    for region,x,y,cutaway in [('yard',4,6.5,False),('yard',6.4,4,False),('yard',4,1.6,True),('yard',1.6,4,True),('yard',10.2,10.5,False),('barangay',12,7.65,False),('inside',4,5.2,False),('upland',5,6.65,False)]:
+        assert collision.evaluate('p=>lifeFoundation.saveWorld(p)',{'region':region,'x':x,'y':y,'direction':2,'outfit':'cream'})
+        collision.locator('#life-world-preview').click()
+        cv=collision.locator('#world-preview-canvas[data-collision-clear="true"]')
+        cv.wait_for(state='visible')
+        assert (int(cv.get_attribute('data-cutaways'))>0)==cutaway
+        collision.locator('.world-stage').screenshot(path=str(out/f'collision-{region}-{x}-{y}.png'))
+        collision.locator('#world-back').click()
+    collision.close()
     assert not errors,errors
     browser.close()
 server.shutdown()

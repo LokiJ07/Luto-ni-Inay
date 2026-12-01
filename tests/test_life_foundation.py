@@ -269,7 +269,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===9&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===10&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -310,7 +310,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===9&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===10&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -327,7 +327,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===9&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===10&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -373,7 +373,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===9&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===10&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -417,7 +417,7 @@ with sync_playwright() as p:
       let schema7=JSON.parse(f.exportBackup());delete schema7.checksum;delete schema7.world;schema7.schema=7;
       let r7=JSON.stringify(schema7),h7=2166136261;for(let i=0;i<r7.length;i++)h7=Math.imul(h7^r7.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...schema7,checksum:(h7>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(f.snapshot().schema===9&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
+      check(f.snapshot().schema===10&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
       // Flood-fill walkable positions at quarter-tile intervals to check all stations.
       for(const [region,layout] of Object.entries(WORLD_REGIONS)){
         const seen=new Set(),queue=[[Math.round(layout.spawn.x*4),Math.round(layout.spawn.y*4)]];
@@ -431,9 +431,65 @@ with sync_playwright() as p:
       check(barangayWeather(4)==='rain'&&barangayWeather(11)==='rain','deterministic weather');
       check(f.saveWorld({region:'barangay',x:12,y:12.4,direction:2,outfit:'green'}),'save village');
       f=createLifeFoundation(storage);check(f.snapshot().world.region==='barangay','reload village');
-      return 'PASS 25 recipe variants, prior regressions, all world routes and barangay persistence';
+      map.clear();f=createLifeFoundation(storage);
+      check(!f.careGoat('feed')&&!f.helpVillager('sabel'),'adoption and greeting required');
+      check(f.adoptGoat()&&!f.adoptGoat()&&f.snapshot().economy.cents===6000,'single goat adoption');
+      check(!f.careGoat('milk')&&f.careGoat('feed')&&!f.careGoat('feed')&&f.careGoat('water'),'daily care');
+      fail=true;check(!f.careGoat('milk')&&f.usable('goat_milk')===0,'failed milk write atomic');fail=false;
+      check(f.careGoat('milk')&&!f.careGoat('milk')&&f.usable('goat_milk')===1,'milk once');
+      check(f.inventoryBatches().find(b=>b.item==='goat_milk').storage==='fridge'&&f.sell('goat_milk'),'milk storage and sale');
+      check(f.talkVillager('sabel')&&!f.talkVillager('sabel')&&!f.helpVillager('sabel')&&f.buy('tomato',2),'greet once and require stock');
+      fail=true;check(!f.helpVillager('sabel')&&f.usable('tomato')===2,'failed delivery atomic');fail=false;
+      check(f.helpVillager('sabel')&&!f.helpVillager('sabel')&&f.usable('tomato')===0&&f.dailyStatus().relations.sabel.points===5,'delivery once');
+      check(f.buyDecor('woven')&&!f.buyDecor('woven')&&!f.buyDecor('unknown'),'decor once');
+      f=createLifeFoundation(storage);check(f.dailyStatus().goat.milk&&f.dailyStatus().decor.woven&&f.dailyStatus().relations.sabel.points===5,'daily life reload');
+      check(f.sleep()&&f.talkVillager('sabel')&&!f.dailyStatus().goat.milk&&!f.dailyStatus().goat.feed,'daily reset');
+      map.clear();f=createLifeFoundation(storage);
+      let old9=JSON.parse(f.exportBackup());delete old9.checksum;delete old9.daily;delete old9.stock.goat_milk;old9.schema=9;old9.world.x=8;old9.world.y=2;
+      let r9=JSON.stringify(old9),h9=2166136261;for(let i=0;i<r9.length;i++)h9=Math.imul(h9^r9.charCodeAt(i),16777619);
+      map.set(LIFE_KEY,JSON.stringify({...old9,checksum:(h9>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
+      check(!f.status().blocked&&f.snapshot().schema===10&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
+      return 'PASS 25 recipe variants, prior world regressions and daily life transactions';
     }""")
     print(report)
+    # Independent browser profile: daily-life screens.
+    daily_page=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    daily_page.on('pageerror',lambda e:errors.append(str(e)))
+    daily_page.goto(url)
+    daily_page.locator('#title-life').click()
+    daily_page.locator('#life-market').click()
+    daily_page.locator('[data-life-market-tab="goats"]').click()
+    daily_page.locator('#goat-adopt').click()
+    assert daily_page.locator('[data-goat-care="milk"]').is_disabled()
+    daily_page.locator('[data-goat-care="feed"]').click()
+    daily_page.locator('[data-goat-care="water"]').click()
+    daily_page.locator('[data-goat-care="milk"]').click()
+    assert daily_page.locator('[data-goat-care="milk"]').is_disabled()
+    assert daily_page.evaluate("lifeFoundation.usable('goat_milk')===1")
+    daily_page.screenshot(path=str(out/'goat-care.png'))
+    daily_page.locator('[data-life-market-tab="market"]').click()
+    for _ in range(2):
+        daily_page.locator('[data-life-buy="tomato"]').click()
+    daily_page.locator('#life-market-back').click()
+    assert daily_page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:5.6,y:8.6,direction:2,outfit:'cream'})")
+    daily_page.locator('#life-world-preview').click()
+    daily_page.locator('#world-interact').filter(has_text='Talk to Aling Sabel').click()
+    daily_page.locator('[data-community-talk="sabel"]').click()
+    daily_page.locator('[data-community-help="sabel"]').click()
+    assert daily_page.locator('[data-community-help="sabel"]').is_disabled()
+    assert daily_page.evaluate("lifeFoundation.dailyStatus().relations.sabel.points===5")
+    daily_page.screenshot(path=str(out/'community-relationship.png'))
+    daily_page.locator('#community-back').click()
+    daily_page.locator('#world-back').click()
+    assert daily_page.evaluate("lifeFoundation.saveWorld({region:'inside',x:6.65,y:5.65,direction:2,outfit:'cream'})")
+    daily_page.locator('#life-world-preview').click()
+    daily_page.locator('#world-interact').filter(has_text='Decorate home').click()
+    daily_page.locator('[data-home-decor="woven"]').click()
+    assert daily_page.locator('[data-home-decor="woven"]').is_disabled()
+    daily_page.locator('#decor-back').click()
+    daily_page.screenshot(path=str(out/'decorated-interior.png'))
+    daily_page.reload()
+    assert daily_page.evaluate("lifeFoundation.dailyStatus().decor.woven && lifeFoundation.dailyStatus().goat.milk && lifeFoundation.dailyStatus().relations.sabel.points===5")
     assert not errors,errors
     browser.close()
 server.shutdown()

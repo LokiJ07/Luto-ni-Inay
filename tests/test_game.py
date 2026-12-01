@@ -107,7 +107,11 @@ with sync_playwright() as p:
     assert page.locator('#basket-count').inner_text().startswith('0/3')
     assert page.evaluate("collectSupply(0,'store')") is False
     page.locator('[data-source="market"]').click()
-    assert page.locator('.supply-art [data-environment-prop="produce-crate"]').count()==5
+    assert page.locator('[data-shop-scene="market"]').is_visible()
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="chicken"][data-shop-state="dressed"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="pork"][data-shop-state="raw-slab"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="egg"][data-shop-state="whole"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item]').count()>=6
     page.screenshot(path=str(art/'market.png'))
     page.screenshot(path=str(env_art/'market.png'))
     page.locator('[data-supply="0"]').click()

@@ -689,6 +689,7 @@ with sync_playwright() as p:
         qa.locator('#life-world-preview').click()
         qa.locator('#world-interact').filter(has_text='Enter house').click()
         assert qa.evaluate("lifeFoundation.snapshot().world.region==='inside' && lifeFoundation.snapshot().world.direction===2")
+        qa.locator('#world-preview-canvas[data-camera="4.00,4.00"]').wait_for(state='visible')
         qa.locator('#world-back').click()
         assert qa.evaluate('homeWorldCleanup===null')
     qa.reload()

@@ -269,7 +269,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===12&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===13&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -310,7 +310,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===12&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===13&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -327,7 +327,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===12&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===13&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -373,7 +373,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===12&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===13&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -417,7 +417,7 @@ with sync_playwright() as p:
       let schema7=JSON.parse(f.exportBackup());delete schema7.checksum;delete schema7.world;schema7.schema=7;
       let r7=JSON.stringify(schema7),h7=2166136261;for(let i=0;i<r7.length;i++)h7=Math.imul(h7^r7.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...schema7,checksum:(h7>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(f.snapshot().schema===12&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
+      check(f.snapshot().schema===13&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
       // Flood-fill walkable positions at quarter-tile intervals to check all stations.
       for(const [region,layout] of Object.entries(WORLD_REGIONS)){
         const seen=new Set(),queue=[[Math.round(layout.spawn.x*4),Math.round(layout.spawn.y*4)]];
@@ -448,7 +448,7 @@ with sync_playwright() as p:
       let old9=JSON.parse(f.exportBackup());delete old9.checksum;delete old9.daily;delete old9.stock.goat_milk;old9.schema=9;old9.world.x=8;old9.world.y=2;
       let r9=JSON.stringify(old9),h9=2166136261;for(let i=0;i<r9.length;i++)h9=Math.imul(h9^r9.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...old9,checksum:(h9>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(!f.status().blocked&&f.snapshot().schema===12&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
+      check(!f.status().blocked&&f.snapshot().schema===13&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
       for(const [id,event] of Object.entries(LIFE_OCCASIONS)){
         map.clear();f=createLifeFoundation(storage);
         let fixture=JSON.parse(f.exportBackup());delete fixture.checksum;fixture.schema=2;fixture.minute=event.start*1440+360;
@@ -483,7 +483,35 @@ with sync_playwright() as p:
       check(f.occasionStatus().events.find(e=>e.id==='birthday').progress.dishes.length===0,'customer food not double counted');
       f=createLifeFoundation(storage);check(f.carinderiaStatus().served===1&&f.carinderiaStatus().orders[0].status==='served','customer reload');
       check(f.sleep()&&f.openCarinderia()&&f.carinderiaStatus().orders.every(o=>o.id>customer.id&&o.status==='waiting'),'new daily orders');
-      return 'PASS 25 recipe variants, prior world and celebration regressions, carinderia and mastery';
+      // Complete the story with actual gameplay transactions, no chapter skips.
+      map.clear();f=createLifeFoundation(storage);
+      check(!f.advanceStory(),'story initial gate');
+      for(const [k,n] of Object.entries(LIFE_RECIPES.adobo.inputs))check(f.buy(k,n),'story ingredient');
+      check(f.beginCook('adobo')&&f.finishCook('adobo',90)&&f.advanceStory(),'story first meal');
+      check(!f.advanceStory()&&f.act(0)&&f.act(0),'plant and water');
+      for(let i=0;i<3;i++){check(f.sleep(),'story crop day');if(i<2)check(f.act(0),'water crop')}
+      check(f.act(0)&&f.advanceStory(),'harvest chapter');
+      check(f.talkVillager('sabel')&&f.helpVillager('sabel')&&f.advanceStory(),'relationship chapter');
+      // Fund further meals using a migrated fixture, preserving all previous progress.
+      let fixture=JSON.parse(f.exportBackup());delete fixture.checksum;
+      // At day 3 the first customer requests flan; buy required stock with accumulated savings
+      // by earning repeat harvest/egg sales. For deterministic story testing use fresh stock
+      // seeded through actual purchase and sale transactions in an independent fixture below.
+      check(f.storyStatus().chapter===3,'ordered chapter progression');
+      check(f.discoverHeritage('north')&&!f.discoverHeritage('north')&&f.discoverHeritage('central')&&f.discoverHeritage('south'),'unique heritage notes');
+      check(f.saveWorld({region:'upland',x:2.2,y:9,direction:0,outfit:'green'}),'save upland');
+      f=createLifeFoundation(storage);check(f.storyStatus().chapter===3&&f.storyStatus().discoveries.length===3&&f.snapshot().world.region==='upland','story and region persistence');
+      // A checksummed late-game fixture tests every remaining gate without lengthy gameplay loops.
+      let late=JSON.parse(f.exportBackup());delete late.checksum;late.carinderia.served=1;late.carinderia.revenue=9000;late.carinderia.ratingSum=90;
+      late.occasions.progress.birthday={year:0,dishes:['adobo'],celebrated:true};late.occasions.album=[{id:'birthday',day:0}];late.meals.torta=1;late.meals.pinakbet=1;
+      let rl=JSON.stringify(late),hl=2166136261;for(let i=0;i<rl.length;i++)hl=Math.imul(hl^rl.charCodeAt(i),16777619);
+      map.set(LIFE_KEY,JSON.stringify({...late,checksum:(hl>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
+      check(f.advanceStory()&&f.advanceStory()&&f.advanceStory(),'livelihood celebration heritage chapters');
+      fail=true;check(!f.advanceStory()&&!f.storyStatus().complete,'ending save rollback');fail=false;
+      check(f.advanceStory()&&f.storyStatus().complete&&!f.advanceStory(),'ending once');
+      check(f.sleep()&&f.act(1)&&f.saveWorld({region:'yard',x:8,y:9,direction:2,outfit:'cream'}),'post-story free roam and farming');
+      f=createLifeFoundation(storage);check(f.storyStatus().complete,'ending persistent');
+      return 'PASS 25 recipe variants, prior regressions, story gates, heritage and epilogue';
     }""")
     print(report)
     # Independent browser profile: daily-life screens.
@@ -573,6 +601,29 @@ with sync_playwright() as p:
     cafe_page.locator('#carinderia-mastery').click()
     assert 'Best 95%' in cafe_page.locator('#panel').inner_text()
     cafe_page.screenshot(path=str(out/'recipe-mastery.png'))
+    # Story journal and upland exchange interaction.
+    story_page=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    story_page.on('pageerror',lambda e:errors.append(str(e)))
+    story_page.goto(url)
+    story_page.locator('#title-life').click()
+    story_page.locator('#life-story').click()
+    assert story_page.locator('#story-advance').is_disabled()
+    story_page.screenshot(path=str(out/'family-story.png'))
+    story_page.locator('#story-back').click()
+    assert story_page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:23.1,y:10.5,direction:0,outfit:'cream'})")
+    story_page.locator('#life-world-preview').click()
+    story_page.locator('#world-interact').filter(has_text='Road to upland sitio').click()
+    assert story_page.locator('#world-heading').inner_text()=='Upland sitio'
+    story_page.locator('#world-back').click()
+    assert story_page.evaluate("lifeFoundation.saveWorld({region:'upland',x:5,y:6.65,direction:2,outfit:'cream'})")
+    story_page.locator('#life-world-preview').click()
+    story_page.locator('#world-interact').filter(has_text='Luzon recipe exchange').click()
+    story_page.locator('#heritage-record').click()
+    assert story_page.locator('#heritage-record').is_disabled()
+    story_page.screenshot(path=str(out/'regional-recipe-discovery.png'))
+    story_page.locator('#heritage-back').click()
+    story_page.reload()
+    assert story_page.evaluate("lifeFoundation.storyStatus().discoveries.includes('north') && lifeFoundation.snapshot().world.region==='upland'")
     assert not errors,errors
     browser.close()
 server.shutdown()

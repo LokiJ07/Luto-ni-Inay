@@ -65,6 +65,14 @@ with sync_playwright() as p:
     page.locator('#life-show-empty').check()
     assert page.locator('[data-life-item="egg"]').is_visible()
     page.screenshot(path=str(out/'inventory.png'))
+    page.locator('[data-life-item="tomato"] [data-life-move]').click()
+    assert 'Moved without resetting freshness' in page.locator('#life-storage-message').inner_text()
+    page.locator('[data-life-storage="fridge"]').click()
+    assert page.locator('[data-life-item="tomato"]').is_visible()
+    page.screenshot(path=str(out/'refrigerator.png'))
+    page.locator('[data-life-storage="pantry"]').click()
+    assert page.locator('[data-life-item="tomato"]').count()==0
+    page.locator('[data-life-storage="all"]').click()
     page.locator('#life-inventory-back').click()
     page.locator('#life-backups').click()
     page.locator('[data-life-save="1"]').click()
@@ -113,7 +121,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===3&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===4&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -154,7 +162,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===3&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===4&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -166,7 +174,34 @@ with sync_playwright() as p:
       check(f.sleep()&&f.feedHen()&&f.feedHen()&&f.feedHen()&&f.collectEggs()&&f.snapshot().stock.egg===4,'next calendar day');
       check(JSON.parse(map.get('luto-household-v1')).coins===123&&JSON.parse(map.get('luto-household-v1')).stock.Laurel===2,'legacy unchanged');
       check(f.snapshot().economy.ledger.map(t=>t.id).join(',')==='1,2,3,4,5','ledger order');
-      return 'PASS schema migrations, inventory, backups, economy conservation, ledger and daily egg limits';
+      // Schema 3 migration preserves quantities, wallet, and outstanding reservations.
+      const heldEgg=f.reserve({egg:1});check(heldEgg,'held egg fixture');
+      let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
+      let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
+      raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
+      check(f.snapshot().schema===4&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
+      check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
+      // Distinct purchase dates and earliest-expiring stock consumed first.
+      map.clear();f=createLifeFoundation(storage);
+      check(f.buy('tomato',3)&&f.sleep()&&f.buy('tomato',2),'two batches');
+      let first=f.inventoryBatches()[0],second=f.inventoryBatches()[1];
+      check(first.expires<second.expires&&first.source==='purchase','batch provenance');
+      const tx=f.reserve({tomato:2});check(tx&&f.usable('tomato')===3,'batch reservation');
+      const locked=f.inventoryBatches().find(b=>b.reservation===tx);
+      check(locked.expires===first.expires&&!f.moveBatch(locked.id,'fridge'),'oldest batch reserved and protected');
+      check(f.settle(tx,{tomato:1})&&f.usable('tomato')===4,'partial consumption conservation');
+      check(f.inventoryBatches().filter(b=>b.expires===first.expires).reduce((n,b)=>n+b.qty,0)===2,'cancel preserves expiry');
+      check(f.moveBatch(second.id,'fridge'),'refrigeration');
+      const cooled=f.inventoryBatches().find(b=>b.id===second.id);
+      check(cooled.expires>second.expires&&cooled.acquired===second.acquired,'remaining life extended');
+      check(f.moveBatch(second.id,'pantry')&&f.inventoryBatches().find(b=>b.id===second.id).expires<=second.expires,'no freshness reset');
+      f=createLifeFoundation(storage);check(f.usable('tomato')===4,'batch persistence');
+      for(let i=0;i<5;i++)check(f.sleep(),'advance to expiry');
+      check(f.usable('tomato')===0&&!f.sell('tomato')&&!f.reserve({tomato:1}),'expired sale and reservation blocked');
+      const spoiled=f.inventoryBatches()[0];check(!f.moveBatch(spoiled.id,'fridge')&&f.discardBatch(spoiled.id),'expired cannot revive; compost');
+      check(f.snapshot().stock.tomato===4-spoiled.qty,'compost conservation');
+      return 'PASS schema migrations, economy, backups, batches, refrigeration and expiry conservation';
     }""")
     print(report)
     assert not errors,errors

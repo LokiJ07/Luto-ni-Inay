@@ -511,7 +511,19 @@ with sync_playwright() as p:
       check(f.advanceStory()&&f.storyStatus().complete&&!f.advanceStory(),'ending once');
       check(f.sleep()&&f.act(1)&&f.saveWorld({region:'yard',x:8,y:9,direction:2,outfit:'cream'}),'post-story free roam and farming');
       f=createLifeFoundation(storage);check(f.storyStatus().complete,'ending persistent');
-      return 'PASS 25 recipe variants, prior regressions, story gates, heritage and epilogue';
+      // v4.9: reject malformed checksummed backup without changing current profile.
+      {
+      map.clear();f=createLifeFoundation(storage);
+      const qaRev=f.snapshot().revision,qaWorld=f.snapshot().world;
+      check(f.saveWorld(qaWorld)&&f.snapshot().revision===qaRev,'unchanged world does not rewrite save');
+      check(f.tick(1)&&f.saveWorld(qaWorld)&&!f.status().dirty&&f.snapshot().revision===qaRev+1,'unchanged position still flushes dirty clock');
+      for(const mutation of [v=>delete v.meals,v=>{v.reservations=null},v=>{v.carinderia=null},v=>{v.story={chapter:99,discoveries:[],completedDay:0}},v=>{v.world.x=NaN}]){
+        let bad=JSON.parse(f.exportBackup());delete bad.checksum;mutation(bad);let raw=JSON.stringify(bad),h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
+        const prev=f.exportBackup();check(!f.importBackup(JSON.stringify({...bad,checksum:(h>>>0).toString(16).padStart(8,'0')}))&&f.exportBackup()===prev,'reject malformed backup atomically')
+      }
+      check(f.saveSlot(1)&&f.saveWorld({region:'upland',x:2.2,y:9,direction:2,outfit:'green'})&&f.restoreSlot(1)&&f.snapshot().world.region==='yard','cross-region manual backup restore');
+      }
+      return 'PASS 25 recipe variants, prior world and story regressions, malformed backup protection and save-write optimization';
     }""")
     print(report)
     # Independent browser profile: daily-life screens.
@@ -652,6 +664,40 @@ with sync_playwright() as p:
     polish_page.locator('#title-life').click()
     polish_page.locator('#life-world-preview').click()
     assert polish_page.locator('#world-reduce-motion').is_checked()
+    # v4.9: cap preference, input focus, repeated transitions and external request checks.
+    qa=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
+    qa.on('pageerror',lambda e:errors.append(str(e)))
+    external=[]
+    qa.on('request',lambda req: external.append(req.url) if req.url.startswith(('http://','https://')) and not req.url.startswith(url.rsplit('/',1)[0]+'/') else None)
+    qa.goto(url)
+    qa.locator('#title-life').click()
+    qa.locator('#life-world-preview').click()
+    qa.locator('#world-performance').select_option('battery')
+    qa.locator('#world-preview-canvas[data-render-cap="30"]').wait_for(state='visible')
+    qa.locator('#world-performance').select_option('balanced')
+    qa.locator('#world-preview-canvas[data-render-cap="60"]').wait_for(state='visible')
+    qa.locator('#world-performance').select_option('battery')
+    qa.locator('#world-performance').focus()
+    before=qa.locator('#world-preview-canvas').get_attribute('data-position')
+    qa.keyboard.press('ArrowUp')
+    qa.wait_for_timeout(150)
+    assert qa.locator('#world-preview-canvas').get_attribute('data-position')==before
+    qa.locator('#world-performance').select_option('battery')
+    qa.locator('#world-back').click()
+    for _ in range(3):
+        assert qa.evaluate("lifeFoundation.saveWorld({region:'yard',x:4,y:6.5,direction:0,outfit:'cream'})")
+        qa.locator('#life-world-preview').click()
+        qa.locator('#world-interact').filter(has_text='Enter house').click()
+        assert qa.evaluate("lifeFoundation.snapshot().world.region==='inside' && lifeFoundation.snapshot().world.direction===2")
+        qa.locator('#world-back').click()
+        assert qa.evaluate('homeWorldCleanup===null')
+    qa.reload()
+    qa.locator('#title-life').click()
+    qa.locator('#life-world-preview').click()
+    assert qa.locator('#world-performance').input_value()=='battery'
+    qa.locator('#world-preview-canvas[data-render-cap="30"]').wait_for(state='visible')
+    qa.locator('.world-stage').screenshot(path=str(out/'battery-saver.png'))
+    assert not external,external
     assert not errors,errors
     browser.close()
 server.shutdown()

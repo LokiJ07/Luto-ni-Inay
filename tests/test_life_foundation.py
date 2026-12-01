@@ -624,6 +624,34 @@ with sync_playwright() as p:
     story_page.locator('#heritage-back').click()
     story_page.reload()
     assert story_page.evaluate("lifeFoundation.storyStatus().discoveries.includes('north') && lifeFoundation.snapshot().world.region==='upland'")
+    # Visual polish: every region shares the same controls and readable mobile HUD.
+    polish_page=browser.new_page(viewport={'width':360,'height':720},has_touch=True)
+    polish_page.on('pageerror',lambda e:errors.append(str(e)))
+    polish_page.goto(url)
+    polish_page.locator('#title-life').click()
+    for region,x,y in [('yard',8,9),('inside',4,6.7),('barangay',12,10.5),('upland',2.2,9)]:
+        assert polish_page.evaluate("p=>lifeFoundation.saveWorld(p)",{'region':region,'x':x,'y':y,'direction':2,'outfit':'cream'})
+        polish_page.locator('#life-world-preview').click()
+        assert polish_page.locator('#world-preview-canvas').get_attribute('data-region')==region
+        polish_page.locator('#world-frame-stats').filter(has_text='FPS').wait_for(state='visible',timeout=10000)
+        assert polish_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+        assert polish_page.locator('#world-stick').bounding_box()['width']>=64
+        assert polish_page.locator('#world-interact').bounding_box()['height']>=44
+        polish_page.locator('#world-reduce-motion').check()
+        assert polish_page.locator('#world-preview-canvas').get_attribute('data-reduced-motion')=='true'
+        polish_page.locator('#world-map').click()
+        assert polish_page.locator('#world-map-player').is_visible()
+        polish_page.locator('#world-map').click()
+        polish_page.locator('.world-stage').screenshot(path=str(out/('polished-'+region+'-portrait.png')))
+        polish_page.set_viewport_size({'width':900,'height':500})
+        polish_page.locator('.world-stage').screenshot(path=str(out/('polished-'+region+'-landscape.png')))
+        polish_page.set_viewport_size({'width':360,'height':720})
+        polish_page.locator('#world-back').click()
+        assert polish_page.evaluate('homeWorldCleanup===null')
+    polish_page.reload()
+    polish_page.locator('#title-life').click()
+    polish_page.locator('#life-world-preview').click()
+    assert polish_page.locator('#world-reduce-motion').is_checked()
     assert not errors,errors
     browser.close()
 server.shutdown()

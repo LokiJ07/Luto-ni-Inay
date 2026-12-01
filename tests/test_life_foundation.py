@@ -187,10 +187,10 @@ with sync_playwright() as p:
       check(f.buy('tomato',3)&&f.sleep()&&f.buy('tomato',2),'two batches');
       let first=f.inventoryBatches()[0],second=f.inventoryBatches()[1];
       check(first.expires<second.expires&&first.source==='purchase','batch provenance');
-      const tx=f.reserve({tomato:2});check(tx&&f.usable('tomato')===3,'batch reservation');
-      const locked=f.inventoryBatches().find(b=>b.reservation===tx);
+      const freshTx=f.reserve({tomato:2});check(freshTx&&f.usable('tomato')===3,'batch reservation');
+      const locked=f.inventoryBatches().find(b=>b.reservation===freshTx);
       check(locked.expires===first.expires&&!f.moveBatch(locked.id,'fridge'),'oldest batch reserved and protected');
-      check(f.settle(tx,{tomato:1})&&f.usable('tomato')===4,'partial consumption conservation');
+      check(f.settle(freshTx,{tomato:1})&&f.usable('tomato')===4,'partial consumption conservation');
       check(f.inventoryBatches().filter(b=>b.expires===first.expires).reduce((n,b)=>n+b.qty,0)===2,'cancel preserves expiry');
       check(f.moveBatch(second.id,'fridge'),'refrigeration');
       const cooled=f.inventoryBatches().find(b=>b.id===second.id);

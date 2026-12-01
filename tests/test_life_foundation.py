@@ -811,6 +811,7 @@ with sync_playwright() as p:
     ground.locator('.world-stage').screenshot(path=str(out/'grounded-bright-barangay.png'))
     ground.close()
     # Physical collision sweeps and front/side/rear visual regression.
+    assert page.evaluate("WORLD_DEPTH_BLOCKS.upland.slice(0,3).every((d,i)=>{const b=UPLAND.blocks[i];return d===b.x+b.y+b.w+b.h})")
     collision=browser.new_page(viewport={'width':1050,'height':650},has_touch=True)
     collision.on('pageerror',lambda e:errors.append(str(e)))
     collision.goto(url)

@@ -56,6 +56,39 @@ with sync_playwright() as p:
     page.reload()
     assert page.evaluate('lifeFoundation.snapshot().stock.tomato===3')
     assert 'Recovered' in page.evaluate('lifeFoundation.status().error')
+    # Alpha2 core invariants, isolated storage: no mutation of the real profile.
+    report=page.evaluate("""()=>{
+      const map=new Map();let fail=false,writes=0;
+      const storage={get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>{if(fail&&k===LIFE_KEY)throw Error('test quota');writes++;map.set(k,v)}};
+      const check=(v,m)=>{if(!v)throw Error(m)};
+      const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
+      map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
+      check(f.snapshot().schema===2&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
+      f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
+      check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
+      check(!f.reserve({tomato:8})&&!f.reserve({unknown:1})&&!f.reserve({tomato:-1}),'invalid reservation');
+      const tx=f.reserve({tomato:4,eggplant:1});check(tx&&f.snapshot().stock.tomato===3,'reserve');
+      f=createLifeFoundation(storage);check(f.snapshot().reservations[tx].tomato===4,'resume reservation');
+      check(!f.settle(tx,{tomato:5}),'overconsumption blocked');
+      check(f.settle(tx,{tomato:2})&&!f.settle(tx),'settle once');
+      check(f.snapshot().stock.tomato===5&&f.snapshot().stock.eggplant===1,'return unused and conserve');
+      const cancel=f.reserve({tomato:3});check(f.settle(cancel)&&f.snapshot().stock.tomato===5,'cancel returns stock');
+      const raw=map.get(LIFE_KEY),count=writes;
+      check(f.tick(0.25)&&f.tick(0.25)&&writes===count&&map.get(LIFE_KEY)===raw,'clock buffered');
+      check(f.flush()&&writes===count+2,'checkpoint');
+      const before=f.snapshot();fail=true;check(!f.reserve({tomato:1})&&f.snapshot().stock.tomato===before.stock.tomato,'failed storage no stock change');fail=false;
+      check(f.setSpeed(12),'recover from write failure');
+      const future=JSON.stringify({schema:99,payload:'preserve me'});map.set(LIFE_KEY,future);f=createLifeFoundation(storage);
+      check(f.status().blocked&&!f.act(0)&&!f.reserve({tomato:1})&&map.get(LIFE_KEY)===future,'future schema protected');
+      map.clear();f=createLifeFoundation(storage);check(f.setSpeed(48)&&f.setSpeed(12),'recovery fixture');
+      let bad=JSON.parse(map.get(LIFE_KEY));bad.stock.tomato=9000;map.set(LIFE_KEY,JSON.stringify(bad));
+      f=createLifeFoundation(storage);check(f.snapshot().stock.tomato===0&&f.status().error.includes('Recovered'),'checksum detects tampering');
+      check(f.advanceMinutes(1080)&&f.clock().day===2&&f.clock().hour===0,'midnight rollover');
+      check(f.sleep()&&f.clock().day===2&&f.clock().hour===6,'pre-dawn sleep');
+      return 'PASS alpha2 schema, integrity, future guard, transaction conservation, reload, write failure and clock boundaries';
+    }""")
+    print(report)
     assert not errors,errors
     browser.close()
 server.shutdown()

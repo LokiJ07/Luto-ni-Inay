@@ -295,6 +295,10 @@ with sync_playwright() as p:
         assert page.locator('#scene #rc-raw-meat').count()==1
         assert page.locator('#scene #rc-cooked-meat').count()==1
         shot(id+'-finished')
+    # Staged thermal rendering: new food is not displayed fully cooked on the first frame.
+    assert page.evaluate("COOK_TRANSITION_MS>=900 && ['stir','fry','fritter','grill','steam','flip','caramel','roast','baste'].every(t=>COOK_STAGES.has(t))")
+    assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
+    assert page.evaluate("heatMix('#000000','#ffffff',.5)==='#808080'")
     assert styles=={'home','rain','fiesta','grill','dessert','summer','evening'},styles
     # A separate run deliberately tests incorrect and duplicate gestures,
     # without weakening the perfect-accuracy checks for the 19 normal playthroughs.

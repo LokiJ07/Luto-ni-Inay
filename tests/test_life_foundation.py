@@ -222,7 +222,7 @@ with sync_playwright() as p:
     assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:18.5,y:19.3,direction:2,outfit:'green'})")
     page.locator('#life-world-preview').click()
     page.locator('#world-interact').filter(has_text='Riverside path').click()
-    assert 'not walkable' in page.locator('#world-location').inner_text()
+    page.locator('#world-location').filter(has_text='not walkable').wait_for(state='visible',timeout=5000)
     page.screenshot(path=str(out/'barangay-riverside.png'))
     page.locator('#world-back').click()
     assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:1.1,y:10.5,direction:2,outfit:'green'})")

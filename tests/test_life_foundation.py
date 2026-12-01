@@ -194,6 +194,7 @@ with sync_playwright() as p:
     assert page.locator('.farm-focus[data-action="water"]').is_visible()
     assert page.locator('#farm-focus-action').is_disabled()
     assert page.evaluate("lifeFoundation.snapshot().plots[2].watered")
+    page.locator('.farm-focus').evaluate("(el)=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished))")
     page.screenshot(path=str(out/'farm-closeup-watering.png'))
     page.locator('#farm-focus-back').click()
     page.locator('#world-inventory').click()
@@ -717,10 +718,14 @@ with sync_playwright() as p:
     assert market.locator('.shop-product [data-shop-item="carrot"][data-shop-state="whole"]').count()==1
     assert market.locator('.shop-product [data-shop-item="cooked_pork"][data-shop-state="pre-cooked"]').count()==1
     fresh_count=market.locator('.shop-product').count()
+    market.locator('.shop-closeup').evaluate("(el)=>Promise.all(el.getAnimations().map(a=>a.finished))")
+    assert market.locator('.shop-products').bounding_box()['x'] > market.locator('.shop-closeup').bounding_box()['x']
+    assert market.locator('.shop-product button').first.bounding_box()['y'] < 500
     market.screenshot(path=str(out/'palengke-closeup.png'))
     market.locator('[data-life-market-tab="store"]').click()
     assert market.locator('[data-shop-scene="store"]').is_visible()
     assert fresh_count+market.locator('.shop-product').count()==market.evaluate('Object.keys(LIFE_MARKET).length')
+    market.locator('.shop-closeup').evaluate("(el)=>Promise.all(el.getAnimations().map(a=>a.finished))")
     market.screenshot(path=str(out/'sari-sari-closeup.png'))
     market.set_viewport_size({'width':360,'height':720})
     assert market.evaluate('document.documentElement.scrollWidth <= innerWidth+1')

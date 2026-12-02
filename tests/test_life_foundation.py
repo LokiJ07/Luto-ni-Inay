@@ -55,10 +55,12 @@ with sync_playwright() as p:
     page.reload()
     assert page.evaluate("household.coins===123 && household.stock.Laurel===2 && finished('adobo')")
     assert page.evaluate("lifeFoundation.sharedRecipe('adobo').teaching===1 && lifeFoundation.snapshot().economy.cents===10000")
+    # Profile-backed preferences survive export, import and schema 15 upgrade.
+    assert page.evaluate("""()=>{const m=new Map(),store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),old=JSON.parse(f.exportBackup());delete old.checksum;delete old.preferences;old.schema=15;let h=2166136261,v=JSON.stringify(old);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);const raw=JSON.stringify({...old,checksum:(h>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);if(f.snapshot().schema!==16||m.get('luto-life-schema15-backup')!==raw||f.preferenceStatus()!==null)return false;const a={guide:false,sound:false,music:true,detailed:true,motion:null,performance:'battery',controls:{side:'right',size:100,opacity:70,zoom:115}};if(!f.setPreferences(a)||!f.saveSlot(1))return false;const rev=f.snapshot().revision;if(!f.setPreferences(a)||f.snapshot().revision!==rev||f.setPreferences({...a,controls:{...a.controls,size:999}}))return false;f=createLifeFoundation(store);if(JSON.stringify(f.preferenceStatus())!==JSON.stringify(a)||!f.setPreferences({...a,sound:true,motion:true}))return false;return f.restoreSlot(1)&&JSON.stringify(f.preferenceStatus())===JSON.stringify(a)&&f.snapshot().economy.cents===10000}""")
     # A schema 14 profile and earned legacy achievements must survive migration and slot restore.
-    assert page.evaluate("""()=>{const m=new Map(),store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),old=JSON.parse(f.exportBackup());delete old.checksum;delete old.legacyAchievements;old.schema=14;let h=2166136261,v=JSON.stringify(old);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);const raw=JSON.stringify({...old,checksum:(h>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);if(f.snapshot().schema!==15||m.get('luto-life-schema14-backup')!==raw)return false;const initial=f.exportBackup(),a={family:{'inay:adobo':true},events:{'sunday:adobo':true},stage:1};if(!f.mergeLegacyAchievements(a)||!f.saveSlot(1))return false;const rev=f.snapshot().revision;if(!f.mergeLegacyAchievements(a)||f.snapshot().revision!==rev||f.mergeLegacyAchievements({family:{'fake:adobo':true},events:{},stage:0})||f.mergeLegacyAchievements({family:{},events:{},stage:99}))return false;f=createLifeFoundation(store);if(!f.importBackup(initial)||!f.legacyAchievementStatus().family['inay:adobo']||f.legacyAchievementStatus().stage!==1)return false;return f.restoreSlot(1)&&f.legacyAchievementStatus().events['sunday:adobo']&&f.snapshot().economy.cents===10000}""")
+    assert page.evaluate("""()=>{const m=new Map(),store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),old=JSON.parse(f.exportBackup());delete old.checksum;delete old.legacyAchievements;delete old.preferences;old.schema=14;let h=2166136261,v=JSON.stringify(old);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);const raw=JSON.stringify({...old,checksum:(h>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);if(f.snapshot().schema!==16||m.get('luto-life-schema14-backup')!==raw)return false;const initial=f.exportBackup(),a={family:{'inay:adobo':true},events:{'sunday:adobo':true},stage:1};if(!f.mergeLegacyAchievements(a)||!f.saveSlot(1))return false;const rev=f.snapshot().revision;if(!f.mergeLegacyAchievements(a)||f.snapshot().revision!==rev||f.mergeLegacyAchievements({family:{'fake:adobo':true},events:{},stage:0})||f.mergeLegacyAchievements({family:{},events:{},stage:99}))return false;f=createLifeFoundation(store);if(!f.importBackup(initial)||!f.legacyAchievementStatus().family['inay:adobo']||f.legacyAchievementStatus().stage!==1)return false;return f.restoreSlot(1)&&f.legacyAchievementStatus().events['sunday:adobo']&&f.snapshot().economy.cents===10000}""")
     # Isolated journal test: migration, bounded reward, no teaching-stock injection, replay and restore.
-    assert page.evaluate("""()=>{const m=new Map(),store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);const old=JSON.parse(f.exportBackup());delete old.checksum;delete old.journey;delete old.legacyAchievements;old.schema=13;let h=2166136261,v=JSON.stringify(old);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);const raw=JSON.stringify({...old,checksum:(h>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);if(f.snapshot().schema!==15||m.get('luto-life-schema13-backup')!==raw)return false;if(!f.importLegacyJournal({adobo:{best:92}})||f.recordJourney('adobo',94)?.grant!==0)return false;const stock=JSON.stringify(f.snapshot().stock);if(f.recordJourney('sinigang',80)?.grant!==1000||f.recordJourney('sinigang',97)?.grant!==0||f.recordJourney('invalid',100)!==null||JSON.stringify(f.snapshot().stock)!==stock||f.snapshot().economy.cents!==11000)return false;const backup=f.exportBackup();f=createLifeFoundation(store);if(f.sharedRecipe('sinigang').count!==2||f.sharedRecipe('sinigang').best!==97||f.recordJourney('sinigang',100)?.grant!==0)return false;return f.importBackup(backup)&&f.sharedRecipe('sinigang').count===2&&f.snapshot().economy.cents===11000&&f.recordJourney('sinigang',97)?.grant===0}""")
+    assert page.evaluate("""()=>{const m=new Map(),store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);const old=JSON.parse(f.exportBackup());delete old.checksum;delete old.journey;delete old.legacyAchievements;delete old.preferences;old.schema=13;let h=2166136261,v=JSON.stringify(old);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);const raw=JSON.stringify({...old,checksum:(h>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);if(f.snapshot().schema!==16||m.get('luto-life-schema13-backup')!==raw)return false;if(!f.importLegacyJournal({adobo:{best:92}})||f.recordJourney('adobo',94)?.grant!==0)return false;const stock=JSON.stringify(f.snapshot().stock);if(f.recordJourney('sinigang',80)?.grant!==1000||f.recordJourney('sinigang',97)?.grant!==0||f.recordJourney('invalid',100)!==null||JSON.stringify(f.snapshot().stock)!==stock||f.snapshot().economy.cents!==11000)return false;const backup=f.exportBackup();f=createLifeFoundation(store);if(f.sharedRecipe('sinigang').count!==2||f.sharedRecipe('sinigang').best!==97||f.recordJourney('sinigang',100)?.grant!==0)return false;return f.importBackup(backup)&&f.sharedRecipe('sinigang').count===2&&f.snapshot().economy.cents===11000&&f.recordJourney('sinigang',97)?.grant===0}""")
     assert page.evaluate("JSON.parse(localStorage.getItem(LIFE_BACKUP)).entries.some(([k,v])=>k==='luto-household-v1'&&JSON.parse(v).coins===123)")
     page.locator('#title-life').click()
     assert page.locator('#life-foundation').is_visible()
@@ -338,7 +340,7 @@ with sync_playwright() as p:
       const check=(v,m)=>{if(!v)throw Error(m)};
       const old={schema:1,revision:5,minute:1800,speed:48,plots:[{phase:'seed',growth:0,watered:false},{phase:'empty',growth:0,watered:false},{phase:'empty',growth:0,watered:false}],stock:{tomato:7,eggplant:1,squash:0}};
       map.set(LIFE_KEY,JSON.stringify(old));let f=createLifeFoundation(storage),id=f.snapshot().profileId;
-      check(f.snapshot().schema===15&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
+      check(f.snapshot().schema===16&&f.snapshot().stock.tomato===7&&f.snapshot().minute===1800,'schema1 upgrade');
       check(map.get('luto-life-schema1-backup')===JSON.stringify(old),'raw schema1 backup');
       f=createLifeFoundation(storage);check(f.snapshot().profileId===id,'idempotent upgrade');
       check(Object.keys(LIFE_ITEM_CATALOG).length>40&&LIFE_ITEM_CATALOG.chicken_breast.unit==='portion','catalog');
@@ -379,7 +381,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);let old2=JSON.parse(f.exportBackup());delete old2.checksum;delete old2.economy;old2.schema=2;old2.stock.tomato=4;
       let h=2166136261,raw2=JSON.stringify(old2);for(let i=0;i<raw2.length;i++)h=Math.imul(h^raw2.charCodeAt(i),16777619);
       raw2=JSON.stringify({...old2,checksum:(h>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw2);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===15&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
+      check(f.snapshot().schema===16&&f.snapshot().stock.tomato===4&&f.snapshot().economy.cents===10000,'schema2 migration');
       check(map.get('luto-life-schema2-backup')===raw2,'raw schema2 backup');
       check(f.buy('chicken')&&f.snapshot().economy.cents===6500,'purchase atomic');
       check(!f.buy('chicken',99)&&!f.buy('unknown')&&!f.buy('chicken',-1),'invalid purchase');
@@ -396,7 +398,7 @@ with sync_playwright() as p:
       let old3=JSON.parse(f.exportBackup());delete old3.checksum;delete old3.batches;delete old3.nextBatch;old3.schema=3;
       let h3=2166136261,raw3=JSON.stringify(old3);for(let i=0;i<raw3.length;i++)h3=Math.imul(h3^raw3.charCodeAt(i),16777619);
       raw3=JSON.stringify({...old3,checksum:(h3>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw3);f=createLifeFoundation(storage);
-      check(f.snapshot().schema===15&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
+      check(f.snapshot().schema===16&&f.snapshot().economy.cents===7300&&f.snapshot().reservations[heldEgg].egg===1,'schema3 migration conservation');
       check(map.get('luto-life-schema3-backup')===raw3&&f.inventoryBatches().every(b=>b.source==='migration'),'migration provenance');
       check(f.settle(heldEgg)&&f.usable('egg')===4,'return migrated reservation');
       // Distinct purchase dates and earliest-expiring stock consumed first.
@@ -442,7 +444,7 @@ with sync_playwright() as p:
       let old4=JSON.parse(f.exportBackup());delete old4.checksum;delete old4.offlineFarm;old4.schema=4;
       let h4=2166136261,raw4=JSON.stringify(old4);for(let i=0;i<raw4.length;i++)h4=Math.imul(h4^raw4.charCodeAt(i),16777619);
       raw4=JSON.stringify({...old4,checksum:(h4>>>0).toString(16).padStart(8,'0')});map.set(LIFE_KEY,raw4);f=createLifeFoundation(storage,()=>wall);
-      check(f.snapshot().schema===15&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
+      check(f.snapshot().schema===16&&!f.snapshot().offlineFarm.enabled&&f.snapshot().stock.tomato===old4.stock.tomato&&f.snapshot().economy.cents===old4.economy.cents&&map.get('luto-life-schema4-backup')===raw4,'schema 4 migration');
       // Each recipe is independently exercised using a migrated fixture with exactly its inputs.
       check(Object.keys(LIFE_RECIPES).length===19,'nineteen recipe contracts');
       for(const [id,def] of Object.entries(LIFE_RECIPES)){
@@ -486,7 +488,7 @@ with sync_playwright() as p:
       let schema7=JSON.parse(f.exportBackup());delete schema7.checksum;delete schema7.world;schema7.schema=7;
       let r7=JSON.stringify(schema7),h7=2166136261;for(let i=0;i<r7.length;i++)h7=Math.imul(h7^r7.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...schema7,checksum:(h7>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(f.snapshot().schema===15&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
+      check(f.snapshot().schema===16&&f.snapshot().world.region==='yard'&&f.snapshot().world.x===8,'schema7 world migration');
       // Flood-fill walkable positions at quarter-tile intervals to check all stations.
       for(const [region,layout] of Object.entries(WORLD_REGIONS)){
         const seen=new Set(),queue=[[Math.round(layout.spawn.x*4),Math.round(layout.spawn.y*4)]];
@@ -520,7 +522,7 @@ with sync_playwright() as p:
       let old9=JSON.parse(f.exportBackup());delete old9.checksum;delete old9.daily;delete old9.stock.goat_milk;old9.schema=9;old9.world.x=8;old9.world.y=2;
       let r9=JSON.stringify(old9),h9=2166136261;for(let i=0;i<r9.length;i++)h9=Math.imul(h9^r9.charCodeAt(i),16777619);
       map.set(LIFE_KEY,JSON.stringify({...old9,checksum:(h9>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(storage);
-      check(!f.status().blocked&&f.snapshot().schema===15&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
+      check(!f.status().blocked&&f.snapshot().schema===16&&f.snapshot().stock.goat_milk===0&&homeWorldOpen(f.snapshot().world.x,f.snapshot().world.y),'schema9 migration');
       for(const [id,event] of Object.entries(LIFE_OCCASIONS)){
         map.clear();f=createLifeFoundation(storage);
         let fixture=JSON.parse(f.exportBackup());delete fixture.checksum;fixture.schema=2;fixture.minute=event.start*1440+360;

@@ -34,3 +34,8 @@
 - Schema 14 preserves schema 13 raw backup and migrates the shared recipe journal without retroactive cash grants. Historical legacy score/quality keys seed one known completion, not an invented historical meal count.
 - Both modes contribute to recipe completion/mastery; the shared journal is included in life backups. A first newly completed teaching recipe grants up to 1,000 centavos to the persistent wallet once, with no reward for migrated completions, life-cooked recipes, or replay. Teaching supplies and legacy household savings remain separate. No wholesale currency or stock conversion.
 - Remaining dual-mode work: legacy family/occasion/story achievements and all settings in a single profile; unified legitimate household economy migration; replay/restore UX and full device upgrade QA. Exact-head CI required for this bridge.
+
+## Permanent legacy achievement bridge (schema 15)
+- Schema 14 baseline 9ece75c: Android 46902009965 and iOS 46902009708 passed.
+- Schema 15 adds validated family meal memories, legacy celebration dish records and completed legacy chapter count to profile backups. Existing local legacy keys are retained and mirrored. Restoring an older life slot retains already earned legacy achievements; dated life calendar events remain separate. No money or stock granted for importing achievements.
+- Regression covers migration backup, invalid keys, idempotence, reload and slot restore. Exact-head CI and actual device upgrade acceptance pending. Full legacy household economy and settings reconciliation remain open.

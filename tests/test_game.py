@@ -647,6 +647,7 @@ with sync_playwright() as p:
     if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate("homeChoice('garden')==='herbs' && homeChoice('kitchen')==='ceramics'")
     # Fixture high-memory profiles for later cosmetic milestones (not real earned rewards).
+    real_memories=page.evaluate("JSON.stringify(familyRecords)")
     page.evaluate("Object.entries(family).forEach(([p,f])=>f.favorites.forEach(id=>familyRecords[requestKey(p,id)]=true))")
     for slot,id in [('garden','trellis'),('garden','orchard'),('kitchen','window'),('kitchen','heirloom')]:
         assert page.evaluate("([slot,id])=>equipHome(slot,id)",[slot,id])
@@ -662,6 +663,8 @@ with sync_playwright() as p:
         page.locator('#menu').click()
     assert page.evaluate("equipHome('garden','classic')")
     assert page.evaluate("homeChoice('garden')")== 'classic'
+    page.evaluate("(raw)=>{familyRecords=JSON.parse(raw)}",real_memories)
+    assert page.evaluate("memoryCount()") == 2
     # Real multi-dish celebration, persistence, replay and no family-memory cross-credit.
     event_preview=ROOT/'gameplay-preview'/'celebrations';event_preview.mkdir(parents=True,exist_ok=True)
     page.locator('#events').click()

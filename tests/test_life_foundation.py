@@ -148,7 +148,12 @@ with sync_playwright() as p:
     assert page.evaluate("lifeFoundation.snapshot().stock.egg===2 && household.coins===123 && household.stock.Laurel===2")
     page.screenshot(path=str(out/'coop.png'))
     page.locator('[data-life-market-tab="ledger"]').click()
-    assert 'Purchase' in page.locator('#panel').inner_text()
+    purchase=page.locator('.supply-row:visible').filter(has_text='Purchase')
+    for _ in range(32):
+        if purchase.first.is_visible() or page.locator('[data-browse-next]').is_disabled(): break
+        page.locator('[data-browse-next]').click()
+    assert purchase.first.is_visible()
+    assert page.evaluate("lifeFoundation.snapshot().economy.ledger.some(x=>x.kind==='buy')")
     page.screenshot(path=str(out/'ledger.png'))
     page.reload()
     assert page.evaluate("lifeFoundation.snapshot().economy.cents===6900 && lifeFoundation.snapshot().stock.chicken===1 && lifeFoundation.snapshot().stock.tomato===2")
@@ -161,6 +166,11 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':height})
         assert page.evaluate("""()=>{const c=document.querySelector('#world-preview-canvas').getBoundingClientRect(),p=document.querySelector('#panel');return c.x===0&&c.y===0&&Math.abs(c.width-innerWidth)<1&&Math.abs(c.height-innerHeight)<1&&document.documentElement.scrollHeight<=innerHeight+1&&p.scrollHeight<=innerHeight+1&&['world-stick','world-interact'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})}""")
     page.set_viewport_size({'width':900,'height':500})
+    assert page.evaluate('window.lutoBack()')
+    assert page.locator('#world-dialog').is_visible()
+    assert page.evaluate('window.lutoBack()')
+    assert page.locator('#world-dialog').is_hidden()
+    page.evaluate('document.activeElement.blur()')
 
     assert page.evaluate("homeWorldCleanup!==null && homeWorldOpen(8,9) && !homeWorldOpen(3,3)")
     assert page.evaluate("""()=>{let p={x:6.5,y:4};for(let i=0;i<100;i++)p=homeWorldMove(p,-1,0,.05);return homeWorldOpen(p.x,p.y)&&p.x>=6.23&&p.x<6.35}""")
@@ -883,6 +893,7 @@ with sync_playwright() as p:
     ui(living,'#world-hat').uncheck()
     ui(living,'#world-outfit').select_option('coral')
     assert living.evaluate("JSON.stringify(lifeFoundation.snapshot().world.avatar)===JSON.stringify({skin:'deep',hair:'tied',legs:'earth',hat:false})")
+    living.locator('#world-dialog-close').click()
     living.locator('.world-stage').screenshot(path=str(out/'living-avatar-yard.png'))
     ui(living,'#world-map').click()
     living.locator('[data-world-travel="barangay"]').click()

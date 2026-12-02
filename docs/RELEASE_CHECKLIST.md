@@ -20,3 +20,7 @@
 - Production Android signing requires original owner-controlled keystore and matching certificate. Credential availability unverified; no replacement key authorized. Debug APK is a test package only.
 - iOS production signing requires owner Apple team and provisioning.
 - Merge only after exact-head CI, accepted QA and release decisions. No stable tag or official production release until release gates are resolved.
+
+## Living Province implementation
+- Visual baseline eb134df: Android 46821648399 and iOS 46821648460 passed. Visual acceptance remains open.
+- New outdoor gathering and fishing stations, finite per-day catches, chilled fish inventory, sale ledger and optional carinderia closure. Additional work on expanded livestock, NPC stories, dynamic economy and business automation remains required. New revision needs exact-head CI and device review.

@@ -161,6 +161,9 @@ with sync_playwright() as p:
     for width,height in [(320,568),(390,844),(412,915)]:
         page.set_viewport_size({'width':width,'height':height})
         assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1&&['hint','sound','music','menu'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})"""), (width,height)
+        assert page.locator('#portrait-lesson').is_visible() and page.locator('#portrait-progress').is_visible()
+        assert page.locator('#scene').get_attribute('viewBox')=='0 0 800 360' # retain watering can AND rake
+        assert page.locator('#portrait-dots span').count()==3
         page.screenshot(path=str(ui_art/f'cooking-hud-{width}x{height}.png'))
     page.set_viewport_size(original_size)
     assert page.locator('.garden-life').count()==1
@@ -218,7 +221,17 @@ with sync_playwright() as p:
     assert page.locator('.kitchen-life').count()==1
     ingredient_art=ROOT/'gameplay-preview'/'ingredient-art';ingredient_art.mkdir(parents=True,exist_ok=True)
     def check_cut(name,shot):
+        portrait_check=shot=='garlic-cut'
+        if portrait_check:
+            old=page.viewport_size
+            page.set_viewport_size({'width':390,'height':844})
+            page.wait_for_function("scene.getAttribute('viewBox')==='78 70 644 275'")
         swipe((280,165),(280,275))
+        if portrait_check:
+            assert page.locator('#portrait-dots .done').count()==1
+            page.screenshot(path=str(ui_art/'portrait-cutting-action.png'))
+            page.set_viewport_size(old)
+            page.wait_for_function("scene.getAttribute('viewBox')==='0 0 800 360'")
         assert page.locator('[data-slice="0"][data-cut="split"] [data-ingredient="'+name+'"][data-ingredient-state="cut"]').count()==2
         assert page.locator('[data-slice="1"][data-cut="whole"]').count()==1
         page.wait_for_timeout(400)

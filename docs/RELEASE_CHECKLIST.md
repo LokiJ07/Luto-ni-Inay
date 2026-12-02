@@ -28,3 +28,9 @@
 ## Botanical artwork refinement
 - Living Province correction 4ff0145: Android 46832962200 and iOS 46832962189 passed.
 - Distinct procedural foliage silhouettes for 19 crop types; shared garden and gathering artwork, recognizable produce and botanical atlas regression. Stylized approximations, not a field identification guide. Reference: https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/ ; https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/eggplant/ ; https://plants.ces.ncsu.edu/plants/cucurbita-maxima/ ; https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/papaya/ ; https://ati2.da.gov.ph/ati-4b/content/sites/default/files/2022-12/calamansi_final.pdf ; https://hvcdp.da.gov.ph/wp-content/uploads/2022/05/Indigenous-Vegetables-Guide.pdf . Exact-head CI and visual review pending.
+
+## Shared progression bridge (schema 14)
+- Baseline 887a815: Android 46896579343 and iOS 46896579450 passed before the bridge.
+- Schema 14 preserves schema 13 raw backup and migrates the shared recipe journal without retroactive cash grants. Historical legacy score/quality keys seed one known completion, not an invented historical meal count.
+- Both modes contribute to recipe completion/mastery; the shared journal is included in life backups. A first newly completed teaching recipe grants up to 1,000 centavos to the persistent wallet once, with no reward for migrated completions, life-cooked recipes, or replay. Teaching supplies and legacy household savings remain separate. No wholesale currency or stock conversion.
+- Remaining dual-mode work: legacy family/occasion/story achievements and all settings in a single profile; unified legitimate household economy migration; replay/restore UX and full device upgrade QA. Exact-head CI required for this bridge.

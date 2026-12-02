@@ -839,7 +839,10 @@ with sync_playwright() as p:
     travel.goto(url)
     travel.locator('#title-life').click()
     assert travel.evaluate("""()=>Object.keys(WORLD_TRAVEL).every(k=>{const t=worldTravelTarget(k);return t&&homeWorldOpen(t.x,t.y,k)})&&worldTravelTarget('missing')===null&&worldTravelTarget('toString')===null""")
+    # Map travel must also work away from all interaction stations.
+    assert travel.evaluate("""()=>{for(let y=1;y<13;y+=.5)for(let x=1;x<13;x+=.5){if(homeWorldOpen(x,y,'yard')&&!homeWorldNearest({x,y},'yard'))return lifeFoundation.saveWorld({region:'yard',x,y,direction:2,outfit:'cream'})}return false}""")
     ui(travel,'#life-world-preview').click()
+    travel.locator('#world-preview-canvas[data-station=""]').wait_for(state='visible')
     ui(travel,'#world-outfit').select_option('violet')
     assert travel.evaluate("lifeFoundation.snapshot().world.outfit==='violet'")
     for destination in ['barangay','upland','inside','yard']:

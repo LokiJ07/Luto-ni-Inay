@@ -356,6 +356,14 @@ with sync_playwright() as p:
     assert 'Sampalok' in page.locator('.recipe-entry').nth(1).inner_text() or 'sampalok' in page.locator('.recipe-entry').nth(1).inner_text()
     page.locator('#bookback').click()
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
+    # Fullscreen recipe navigation must retain the global game controls.
+    prior_viewport=page.viewport_size
+    for w,h in [(360,800),(873,393),(1024,600)]:
+        page.set_viewport_size({'width':w,'height':h})
+        for control in ('hint','sound','music','menu'):
+            box=page.locator('#'+control).bounding_box()
+            assert box and box['x']>=0 and box['y']>=0 and box['x']+box['width']<=w+1 and box['y']+box['height']<=h+1,(control,w,h,box)
+    page.set_viewport_size(prior_viewport)
     page.locator('#hint').click();assert page.locator('#hint').get_attribute('aria-pressed')=='false'
     if not os.getenv('INJECT_HTML'):
         page.reload();enter_title()

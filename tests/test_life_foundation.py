@@ -1009,12 +1009,19 @@ with sync_playwright() as p:
     expanded.locator('#title-life').click()
     assert expanded.evaluate("lifeFoundation.specialStatus().price===450")
     ui(expanded,'#life-market').click()
+    for w,h in [(800,360),(873,393),(393,873)]:
+        expanded.set_viewport_size({'width':w,'height':h})
+        assert expanded.evaluate("""()=>{const b=document.querySelector('#market-special-buy'),r=b?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}""")
+    expanded.set_viewport_size({'width':873,'height':393})
     expanded.locator('#market-special-buy').click()
     assert expanded.locator('#market-special-buy').is_disabled()
     assert expanded.evaluate("lifeFoundation.snapshot().economy.cents===9550&&lifeFoundation.usable('tomato')===1")
     expanded.screenshot(path=str(out/'province-market-special.png'))
     expanded.locator('[data-life-market-tab="coop"]').click()
     assert expanded.locator('.livestock-art svg').is_visible()
+    for w,h in [(800,360),(393,873),(873,393)]:
+        expanded.set_viewport_size({'width':w,'height':h})
+        assert expanded.evaluate("""()=>['.livestock-art','#life-feed','#life-eggs'].every(sel=>{const r=document.querySelector(sel)?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})""")
     for i in range(3): expanded.locator('#life-feed').click()
     expanded.locator('#life-eggs').click()
     assert expanded.evaluate("lifeFoundation.usable('egg')===2")
@@ -1030,7 +1037,10 @@ with sync_playwright() as p:
     expanded.locator('#life-plot-1').click()
     expanded.locator('#garden-batch-water').click()
     assert expanded.evaluate("lifeFoundation.snapshot().plots.slice(0,2).every(p=>p.watered)&&!lifeFoundation.gardenBatch('water')")
+    assert expanded.locator('#garden-batch-water').is_disabled()
     expanded.close()
+    # Isolated profile checks cover earned business expansion and local NPC activity rewards.
+    assert page.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);let raw=JSON.parse(f.exportBackup());delete raw.checksum;raw.carinderia.served=3;raw.carinderia.revenue=27000;raw.carinderia.ratingSum=240;raw.daily.relations.sabel.points=5;raw.daily.relations.sabel.talkDay=0;raw.minute=480;const n=barangayAt(480).find(n=>n.id==='sabel');raw.world={region:'barangay',x:n.x,y:n.y,direction:2,outfit:'cream'};let h=2166136261,v=JSON.stringify(raw);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);m.set(LIFE_KEY,JSON.stringify({...raw,checksum:(h>>>0).toString(16).padStart(8,'0')}));f=createLifeFoundation(store);if(f.status().blocked||!f.workWithVillager('sabel')||f.workWithVillager('sabel')||f.usable('malunggay')!==1||!f.openCarinderia()||f.carinderiaStatus().orders.length!==5)return false;f=createLifeFoundation(store);return !f.status().blocked&&f.carinderiaStatus().orders.length===5&&f.snapshot().daily.relations.sabel.points===7}""")
     assert not errors,errors
     browser.close()
 server.shutdown()

@@ -156,6 +156,13 @@ with sync_playwright() as p:
     assert page.locator('.instruction').is_visible()
     assert page.locator('.bar').is_visible()
     page.screenshot(path=str(ui_art/'cooking-hud.png'))
+    # Portrait cooking HUD fits without page scroll, with full-size touch targets.
+    original_size=page.viewport_size
+    for width,height in [(320,568),(390,844),(412,915)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1&&['hint','sound','music','menu'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})"""), (width,height)
+        page.screenshot(path=str(ui_art/f'cooking-hud-{width}x{height}.png'))
+    page.set_viewport_size(original_size)
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
     assert page.evaluate("ambienceKey==='garden'")

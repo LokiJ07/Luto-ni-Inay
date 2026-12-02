@@ -301,6 +301,9 @@ with sync_playwright() as p:
     assert page.evaluate("COOK_TRANSITION_MS>=900 && ['stir','fry','fritter','grill','steam','flip','caramel','roast','baste'].every(t=>COOK_STAGES.has(t))")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
     assert page.evaluate("heatMix('#000000','#ffffff',.5)==='#808080'")
+    # Rapid consecutive stirring gestures must resume from the visible blend,
+    # not jump straight to the previous action's target.
+    assert page.evaluate("""()=>{const d=COOK_TRANSITION_MS, times=new Map([[0,100],[1,100+d/4],[2,100+d/2]]);const a=wholeCookSegment([0,1],4,times), b=wholeCookSegment([0,1,2],4,times), slow=wholeCookSegment([0,1],4,new Map([[0,100],[1,100+d*2]])), final=wholeCookSegment([0,1,2,3],4,new Map([[0,100],[1,100],[2,100],[3,100]])), empty=wholeCookSegment([],4,new Map());return a.from===.0625&&a.to===.5&&b.from===.171875&&b.to===.75&&slow.from===.25&&final.from===0&&final.to===1&&empty.to===0}""")
     assert styles=={'home','rain','fiesta','grill','dessert','summer','evening'},styles
     # A separate run deliberately tests incorrect and duplicate gestures,
     # without weakening the perfect-accuracy checks for the 19 normal playthroughs.

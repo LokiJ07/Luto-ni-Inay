@@ -163,6 +163,7 @@ with sync_playwright() as p:
         assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1&&['hint','sound','music','menu'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})"""), (width,height)
         assert page.locator('#portrait-lesson').is_visible() and page.locator('#portrait-progress').is_visible()
         assert page.locator('#scene').get_attribute('viewBox')=='0 0 800 360' # retain watering can AND rake
+        page.locator('#portrait-dots span').nth(2).wait_for(state='visible')
         assert page.locator('#portrait-dots span').count()==3
         page.screenshot(path=str(ui_art/f'cooking-hud-{width}x{height}.png'))
     page.set_viewport_size(original_size)

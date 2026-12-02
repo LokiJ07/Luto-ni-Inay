@@ -113,7 +113,8 @@ with sync_playwright() as p:
     assert page.locator('[data-shop-scene="market"] [data-shop-item="egg"][data-shop-state="whole"]').count()==1
     assert page.locator('[data-shop-scene="market"] [data-shop-item="tomato"][data-shop-state="whole"]').count()==1
     assert page.locator('[data-shop-scene="market"] [data-shop-item="eggplant"][data-shop-state="whole"]').count()==1
-    assert page.locator('[data-shop-scene="market"] [data-shop-item]').count()==12
+    market_items = page.locator('[data-shop-scene="market"] [data-shop-item]').evaluate_all("(nodes) => nodes.map(node => node.dataset.shopItem)")
+    assert sorted(market_items) == sorted(['tomato','eggplant','squash','malunggay','kangkong','calamansi','cabbage','saba','okra','chicken','pork','shrimp','egg']), market_items
     page.screenshot(path=str(art/'market.png'))
     page.screenshot(path=str(env_art/'market.png'))
     page.locator('[data-supply="0"]').click()

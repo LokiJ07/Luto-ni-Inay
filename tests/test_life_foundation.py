@@ -217,7 +217,10 @@ with sync_playwright() as p:
     assert page.evaluate("lifeFoundation.saveWorld({region:'yard',x:4,y:6.5,direction:2,outfit:'cream'})")
     page.locator('#title-life').click()
     ui(page,'#life-world-preview').click()
-    page.locator('#world-interact').filter(has_text='Enter house').click()
+    page.locator('#world-interact').filter(has_text='Enter house').wait_for(state='visible')
+    page.wait_for_function("!document.querySelector('#world-interact').disabled")
+    assert page.evaluate("""()=>{const c=document.querySelector('#world-preview-canvas'),b=document.querySelector('#world-interact');b.click();if(c.dataset.reducedMotion==='true')return lifeFoundation.snapshot().world.region==='inside';b.click();document.querySelector('#world-settings').click();return c.dataset.focusState==='approaching'&&lifeFoundation.snapshot().world.region==='yard'&&document.querySelector('#world-dialog').hidden}""")
+    page.locator('#world-heading').filter(has_text='Inside our home').wait_for(state='visible')
     assert page.locator('#world-heading').inner_text()=='Inside our home'
     assert page.evaluate("lifeFoundation.snapshot().world.region==='inside'")
     assert page.evaluate("!homeWorldOpen(4,3.5,'inside') && HOME_INTERIOR.places.every(p=>homeWorldOpen(p.x,p.y,'inside'))")
@@ -230,6 +233,7 @@ with sync_playwright() as p:
     assert page.locator('#world-outfit').input_value()=='green'
     if page.locator('#world-dialog').is_visible(): page.locator('#world-dialog-close').click()
     page.locator('#world-interact').filter(has_text='Go outside').click()
+    page.locator('#world-heading').filter(has_text='A day at home').wait_for(state='visible')
     assert page.locator('#world-heading').inner_text()=='A day at home'
     assert page.evaluate("lifeFoundation.snapshot().world.region==='yard'")
     ui(page,'#world-back').click()
@@ -258,6 +262,7 @@ with sync_playwright() as p:
     page.locator('#title-life').click()
     ui(page,'#life-world-preview').click()
     page.locator('#world-interact').filter(has_text='Road to barangay').click()
+    page.locator('#world-heading').filter(has_text='Our barangay').wait_for(state='visible')
     assert page.locator('#world-heading').inner_text()=='Our barangay'
     assert page.evaluate("lifeFoundation.snapshot().world.region==='barangay'")
     verify_fps(page)
@@ -286,6 +291,7 @@ with sync_playwright() as p:
     assert page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:1.1,y:10.5,direction:2,outfit:'green'})")
     ui(page,'#life-world-preview').click()
     page.locator('#world-interact').filter(has_text='Road home').click()
+    page.locator('#world-heading').filter(has_text='A day at home').wait_for(state='visible')
     assert page.locator('#world-heading').inner_text()=='A day at home'
     assert page.evaluate("lifeFoundation.snapshot().world.region==='yard'")
     ui(page,'#world-back').click()
@@ -689,6 +695,7 @@ with sync_playwright() as p:
     assert story_page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:23.1,y:10.5,direction:0,outfit:'cream'})")
     ui(story_page,'#life-world-preview').click()
     story_page.locator('#world-interact').filter(has_text='Road to upland sitio').click()
+    story_page.locator('#world-heading').filter(has_text='Upland sitio').wait_for(state='visible')
     assert story_page.locator('#world-heading').inner_text()=='Upland sitio'
     ui(story_page,'#world-back').click()
     assert story_page.evaluate("lifeFoundation.saveWorld({region:'upland',x:5,y:6.65,direction:2,outfit:'cream'})")
@@ -752,6 +759,7 @@ with sync_playwright() as p:
         assert qa.evaluate("lifeFoundation.saveWorld({region:'yard',x:4,y:6.5,direction:0,outfit:'cream'})")
         ui(qa,'#life-world-preview').click()
         qa.locator('#world-interact').filter(has_text='Enter house').click()
+        qa.locator('#world-heading').filter(has_text='Inside our home').wait_for(state='visible')
         assert qa.evaluate("lifeFoundation.snapshot().world.region==='inside' && lifeFoundation.snapshot().world.direction===2")
         qa.locator('#world-preview-canvas[data-camera="4.00,4.00"]').wait_for(state='visible')
         ui(qa,'#world-back').click()

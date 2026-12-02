@@ -497,7 +497,9 @@ function cropLeaf(x,y,type,z=1,rot=0){
  case 15:b=blade('M-19 0Q-35 -16 -15 -21Q-1 -21 29 0Q-1 22 -15 21Q-35 16 -19 0Z','#57995a','M-19 0L26 0M-19 0L-3 -15M-19 0L-3 15M-19 0L12 -9M-19 0L12 9');break;
  case 16:b=blade(oval,'#45864a',net)+path('M-15 -5Q0 -12 14 -5','none','#c2dba0',1.2);break;
  case 10:b=blade('M-28 -4Q1 -7 31 0Q1 5 -28 4Z','#639b6b','M-27 -1L28 0')+path('M-26 2L20 1','none','#b9d3a1',.8);break;
- case -1:case 5:case 17:b=blade(narrow,type===5?'#68a457':'#83b373','M-25 0L25 0');break;
+ case -1:b=blade('M-27 -3Q-14 -7 9 -3L30 0Q8 3 -14 7L-27 3Z','#83b373','M-25 0L28 0');break;
+ case 5:b=blade('M-25 0Q-6 -13 9 -8Q22 -4 30 0Q12 11 -8 9Z','#68a457',net);break;
+ case 17:b=blade('M-28 -2Q-6 -12 31 -10Q9 -4 -28 3Z','#91bd6a','M-26 0Q0 -9 28 -9');break;
  default:b=blade(oval,light,net);
  }
  return '<g data-leaf-profile="'+profile+'" transform="translate('+x+' '+y+') rotate('+rot+') scale('+z+')">'+b+'</g>'

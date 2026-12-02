@@ -948,6 +948,21 @@ with sync_playwright() as p:
     mobile.locator('#world-dialog-close').click()
     mobile.locator('#world-preview-canvas[data-control-side="left"][data-zoom="100"]').wait_for()
     mobile.close()
+    # Art pass: perimeter rendering stays decorative and raw pork stays raw on the cutting board.
+    art=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    art.on('pageerror',lambda e:errors.append(str(e)))
+    art.goto(url)
+    art.locator('#title-life').click()
+    assert art.evaluate("""()=>{const a=cutHalf(100,100,0,true,-1,0);return a.includes('data-ingredient-state="raw"')&&!a.includes('data-ingredient-state="cooked"')}""")
+    assert art.evaluate("lifeFoundation.advanceMinutes(150)")
+    for region,x,y in [('yard',8,9),('barangay',12,10.5),('inside',4,5.2),('upland',8,9),('barangay',2.2,10.5)]:
+        assert art.evaluate('p=>lifeFoundation.saveWorld(p)',{'region':region,'x':x,'y':y,'direction':2,'outfit':'coral'})
+        ui(art,'#life-world-preview').click()
+        art.locator('#world-preview-canvas[data-collision-clear="true"][data-world-labels="0"]').wait_for()
+        assert art.evaluate("!worldWalkable(-1,1,'barangay') && !worldWalkable(1,-1,'yard')")
+        art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
+        ui(art,'#world-back').click()
+    art.close()
     assert not errors,errors
     browser.close()
 server.shutdown()

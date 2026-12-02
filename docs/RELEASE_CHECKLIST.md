@@ -5,7 +5,7 @@
 - Candidate Android 5.0.0-rc1 / code 50; iOS 5.0.0 / build 50. Preserve package/bundle ID ph.lutonii.inay and save keys.
 
 ## Automated candidate gates
-- Fullscreen baseline 6a8d426: Android 46801117887 and iOS 46801117983 passed. The next mobile-immersion revision requires its own CI and real-device acceptance.
+- Fullscreen baseline 6a8d426: Android 46801117887 and iOS 46801117983 passed. Mobile immersion 5ab9e21: Android 46803285382 and iOS 46803285391 passed. Visual refinement includes extended decorative terrain, material shading, cached palm crowns, window details, raw pork correction and local browser render comparison. Exact-head CI and real-device acceptance remain required. Procedural art is not yet final.
 - Exact-head Android and iOS CI green; debug signature, package asset integrity and offline manifest.
 - All 19 cooking recipes / 25 transaction variants, legacy modes, life save migration, backup slots, malformed saves, farming, inventory conservation, business and story gates, collision, input and screenshots.
 - Native iOS simulator launch and persistence. Unsigned device archive is not a production IPA.

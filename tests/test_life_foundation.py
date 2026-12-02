@@ -963,6 +963,8 @@ with sync_playwright() as p:
         art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
         ui(art,'#world-back').click()
     art.close()
+    # The exact original silhouette is shared by both cut pieces, including garlic.
+    assert page.evaluate("""()=>{for(const [kind,pork] of [[-1,false],[0,false],[4,false],[7,false],[9,false],[10,false],[11,false],[13,false],[14,false],[0,true]]){const raw=wholeCutArt(kind,pork),l=cutHalf(0,0,kind,pork,-1,0),r=cutHalf(0,0,kind,pork,1,0);if(!l.includes(raw)||!r.includes(raw)||!l.includes('x="-55"')||!r.includes('x="0"')||!l.includes('data-cut-face'))return false}return true}""")
     assert not errors,errors
     browser.close()
 server.shutdown()

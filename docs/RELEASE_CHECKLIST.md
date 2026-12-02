@@ -24,3 +24,7 @@
 ## Living Province implementation
 - Visual baseline eb134df: Android 46821648399 and iOS 46821648460 passed. Visual acceptance remains open.
 - New outdoor gathering and fishing stations, finite per-day catches, chilled fish inventory, sale ledger and optional carinderia closure. Additional work on expanded livestock, NPC stories, dynamic economy and business automation remains required. New revision needs exact-head CI and device review.
+
+## Botanical artwork refinement
+- Living Province correction 4ff0145: Android 46832962200 and iOS 46832962189 passed.
+- Distinct procedural foliage silhouettes for 19 crop types; shared garden and gathering artwork, recognizable produce and botanical atlas regression. Stylized approximations, not a field identification guide. Reference: https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/ ; https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/eggplant/ ; https://plants.ces.ncsu.edu/plants/cucurbita-maxima/ ; https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/papaya/ ; https://ati2.da.gov.ph/ati-4b/content/sites/default/files/2022-12/calamansi_final.pdf ; https://hvcdp.da.gov.ph/wp-content/uploads/2022/05/Indigenous-Vegetables-Guide.pdf . Exact-head CI and visual review pending.

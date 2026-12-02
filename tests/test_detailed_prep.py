@@ -131,6 +131,8 @@ with sync_playwright() as p:
                     swipe((x,195),(x,270))
                     assert page.evaluate('prepState.produceCuts.length')==i+1
                 assert page.locator('[data-action-reveal="cut"]').count()==3
+                for i in range(3):
+                    assert page.locator(f'[data-prep-cut-group="{i}"] [data-prep-piece]').count() >= 2
                 shot(id+'-produce-cuts')
             elif t=='prepVegSort':
                 for x in (210,400,590):swipe((x,156),(x,274))
@@ -155,6 +157,9 @@ with sync_playwright() as p:
             elif t=='prepBananaCut':
                 for x in (210,400,590):swipe((x,195),(x,270))
                 assert page.evaluate('prepState.produceCuts.length')==3
+                assert page.locator('[data-prep-cut-group]').count()==3
+                for i in range(3):
+                    assert page.locator(f'[data-prep-cut-group="{i}"] [data-prep-piece]').count()==2
                 shot(id+'-lengthwise-saba')
             elif t=='prepSugar':
                 for x in (120,195,270):swipe((x,171),(540,222))

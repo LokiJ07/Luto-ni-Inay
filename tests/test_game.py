@@ -225,13 +225,13 @@ with sync_playwright() as p:
         if portrait_check:
             old=page.viewport_size
             page.set_viewport_size({'width':390,'height':844})
-            page.wait_for_function("scene.getAttribute('viewBox')==='78 70 644 275'")
+            page.locator('#scene[viewBox="78 70 644 275"]').wait_for(state='visible')
         swipe((280,165),(280,275))
         if portrait_check:
             assert page.locator('#portrait-dots .done').count()==1
             page.screenshot(path=str(ui_art/'portrait-cutting-action.png'))
             page.set_viewport_size(old)
-            page.wait_for_function("scene.getAttribute('viewBox')==='0 0 800 360'")
+            page.locator('#scene[viewBox="0 0 800 360"]').wait_for(state='visible')
         assert page.locator('[data-slice="0"][data-cut="split"] [data-ingredient="'+name+'"][data-ingredient-state="cut"]').count()==2
         assert page.locator('[data-slice="1"][data-cut="whole"]').count()==1
         page.wait_for_timeout(400)

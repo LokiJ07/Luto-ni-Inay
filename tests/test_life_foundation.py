@@ -854,6 +854,8 @@ with sync_playwright() as p:
     authentic.mouse.move(*start);authentic.mouse.down();authentic.mouse.move(*end,steps=12);authentic.mouse.up()
     assert authentic.locator('[data-authentic-added="peppercorn"]').count()==1
     authentic.screenshot(path=str(out/'authentic-adobo-pepper-added.png'))
+    # The actual timed vessel renderer changes continuously, with no heating of cold glass.
+    assert authentic.evaluate("""()=>{const saved=cookWait;try{const t={destination:'cook',vessel:'pan'};const art=[];for(const elapsed of [0,5,10]){cookWait={elapsed,target:10};art.push(authenticVesselArt(t,540,223,['chicken','oil','soy_sauce']))}const cold=authenticVesselArt({destination:'prep',vessel:'glass'},540,223,['ice','evaporated_milk']);return art.every((s,i)=>s.includes('data-authentic-heat-progress="'+i/2+'"'))&&art[0]!==art[1]&&art[1]!==art[2]&&!cold.includes('data-cooking-fx="steam"')}finally{cookWait=saved}}""")
     authentic.locator('#menu').click()
     assert authentic.evaluate("lifeFoundation.snapshot().cookJob===null&&lifeFoundation.usable('peppercorn')===1")
     # Isolated rendered cut fixture, with a real swipe for each crosswise sitaw cut.
@@ -947,6 +949,8 @@ with sync_playwright() as p:
     collision.locator('#title-life').click()
     assert collision.evaluate("""()=>{let count=0;for(const region of Object.keys(WORLD_REGIONS)){for(const b of worldPhysicalBlocks(region)){for(const f of [.2,.5,.8])for(const [x,y,dx,dy] of [[b.x-.8,b.y+b.h*f,1,0],[b.x+b.w+.8,b.y+b.h*f,-1,0],[b.x+b.w*f,b.y-.8,0,1],[b.x+b.w*f,b.y+b.h+.8,0,-1]]){if(!worldWalkable(x,y,region))continue;let q={x,y};for(let i=0;i<40;i++){q=homeWorldMove(q,dx,dy,.12,region);count++;if(!worldWalkable(q.x,q.y,region))return false}if(Math.hypot(q.x-x,q.y-y)>=.85)return false}}}return count>=11000}""")
     assert collision.evaluate("""()=>{let q={x:8,y:9},n={x:10,y:9};for(let i=0;i<120;i++)q=homeWorldMove(q,1,0,.12,'yard',[n]);return !worldFeetOverlap(q,n)&&q.x<n.x}""")
+    # A scheduled NPC must travel toward a new target, not teleport across the player.
+    assert collision.evaluate("""()=>{const p={x:8,y:9},old={id:'tatay',x:8.9,y:6.5},target={...old,x:10.2,y:6.5};const a=worldStableCast([target],p,'yard',[old],.05);if(a.length!==1||Math.hypot(a[0].x-old.x,a[0].y-old.y)>.161)return false;const paused=worldStableCast([target],p,'yard',a,0);return paused.length===1&&paused[0].x===a[0].x&&paused[0].y===a[0].y&&!worldFeetOverlap(paused[0],p)}""")
     # Visual overlap must not create invisible walls; escape an already-overlapping NPC.
     assert collision.evaluate("""()=>{const n={x:4,y:6};let q={x:4,y:6.2};for(let i=0;i<8;i++)q=homeWorldMove(q,1,0,.05,'inside',[n]);if(worldFeetOverlap(q,n)||q.x<4.7)return false;const a={x:4,y:6},b={x:5,y:7};return worldCastOverlap(a,b)&&!worldFeetOverlap(a,b)}""")
     assert collision.evaluate("""()=>{const n={id:'tatay',x:8.9,y:6.5},p={x:8,y:7.4},a=worldStableCast([n],p,'yard'),b=worldStableCast([n],{x:8.05,y:7.45},'yard',a);return a.length===1&&b.length===1&&a[0].x===n.x&&b[0].x===n.x}""")

@@ -318,6 +318,7 @@ with sync_playwright() as p:
     ui(page,'#life-stock-cook').click()
     assert page.locator('[data-life-cook-recipe="adobo"]').is_enabled()
     page.screenshot(path=str(out/'persistent-kitchen.png'))
+    page.locator('[data-life-recipe="adobo"] details').evaluate("(el)=>el.open=true")
     ui(page,'[data-life-cook-recipe="adobo"]').click()
     assert page.locator('main').get_attribute('data-screen')=='cook'
     assert page.evaluate("lifeActiveRun==='adobo' && detailedRun && steps.every(t=>t.loc==='KUSINA') && lifeFoundation.snapshot().stock.chicken===0")
@@ -364,6 +365,7 @@ with sync_playwright() as p:
     page.locator('#menu').click()
     assert page.locator('[data-life-cook-recipe="adobo"]').is_enabled()
     assert page.evaluate("lifeFoundation.snapshot().cookJob===null && lifeFoundation.usable('chicken')===1 && !started && pending===null")
+    page.locator('[data-life-recipe="adobo"] details').evaluate("(el)=>el.open=true")
     ui(page,'[data-life-cook-recipe="adobo"]').click()
     page.reload()
     page.locator('#title-life').click()
@@ -743,6 +745,7 @@ with sync_playwright() as p:
     ui(cafe_page,'#life-carinderia').click()
     assert cafe_page.locator('[data-carinderia-order="1"]').is_enabled()
     cafe_page.screenshot(path=str(out/'carinderia-orders.png'))
+    cafe_page.locator('[data-carinderia-order="1"]').evaluate("(el)=>el.closest('details').open=true")
     cafe_page.locator('[data-carinderia-order="1"]').click()
     assert cafe_page.evaluate("lifeFoundation.snapshot().cookJob.orderId===1")
     cafe_page.locator('#menu').click()
@@ -1020,11 +1023,16 @@ with sync_playwright() as p:
         collision.locator('.world-stage').screenshot(path=str(out/f'collision-{region}-{x}-{y}.png'))
         ui(collision,'#world-back').click()
     collision.close()
+    # Full modes use one authoritative plan. Legacy buttons must not be visible until deliberately expanded.
+    assert page.evaluate("""()=>order.length===19&&order.every(id=>{const plan=fullKitchenPlan(id);return plan.length>0&&plan.every(t=>t.loc==='KUSINA'&&!['chop','mince'].includes(t.type))&&JSON.stringify(recipeContract(id,'authentic').inputs)===JSON.stringify(AUTHENTIC_RECIPES[id])})""")
+    assert page.evaluate("""()=>{const a=fullKitchenPlan('adobo').find(t=>t.ingredient==='garlic'&&t.type==='prepExtraCut');return a?.count===4&&a.cut==='fine dice'}""")
     # Default Cooking Journey must really use measured ingredient shopping and the full cooking plan.
     journey=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     journey.on('pageerror',lambda e:errors.append(str(e)))
     journey.goto(url)
+    journey.evaluate("""()=>{localStorage.setItem('luto-pref-detailed-prep','0');localStorage.setItem('luto-pref-journey-authentic-v1','0');detailedEnabled=false;journeyAuthentic=false}""")
     journey.locator('#title-play').click()
+    assert journey.locator('#detailed-prep').get_attribute('aria-pressed')=='true'
     assert journey.locator('#journey-authentic').get_attribute('aria-pressed')=='true'
     journey.locator('#start').click()
     assert journey.evaluate("supplyList().length===Object.keys(AUTHENTIC_RECIPES.adobo).length&&supplyList().some(r=>r[3]==='peppercorn')&&supplyList().some(r=>r[3]==='soy_sauce')")
@@ -1032,6 +1040,7 @@ with sync_playwright() as p:
     journey.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}}""")
     journey.locator('#gather-start').click()
     assert journey.evaluate("steps.every(t=>t.loc==='KUSINA')&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
+    assert journey.evaluate("JSON.stringify(steps)===JSON.stringify(fullKitchenPlan('adobo'))")
     journey.evaluate("mode='relax'")
     assert journey.evaluate("""()=>{const p=authenticSteps('inasal',detailedSteps('inasal',true).filter(t=>t.loc==='KUSINA'),'authentic'),g=p.map((t,i)=>[t,i]).filter(([t])=>t.type==='grill');return g.length===2&&g[0][0].minutes===15&&g[1][0].minutes===15&&p.slice(g[0][1]+1,g[1][1]).some(t=>t.type==='baste')}""")
     journey.close()

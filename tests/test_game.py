@@ -489,13 +489,28 @@ with sync_playwright() as p:
                 for x in (210,400,590):swipe((x-44,220),(x+44,220))
             elif kind=='leafFill':
                 for y in (175,275):swipe((118,y),(540,215))
-            elif kind=='flip':swipe((400,240),(400,140))
+            elif kind=='prepTortaCool':
+                for x in (210,400,590):swipe((x,150),(x,245))
+            elif kind=='prepFlatten':
+                for x in (210,400,590):swipe((x,177),(x,249))
+            elif kind=='prepEgg':
+                for x in (105,145,185):swipe((x,210),(440,230))
+            elif kind=='prepWhisk':
+                for _ in range(4):swipe((335,219),(465,219))
+            elif kind=='prepAuthentic':
+                for i in range(s['count']):swipe((172,156+i*74),(540,223))
+            elif kind=='prepCoat':
+                for x in (108,160,212):swipe((x,210),(540,215))
+            elif kind=='prepTortaLoad':
+                for x in (210,400,590):swipe((x,135),(x,220))
+            elif kind=='flip':
+                for x in (210,400,590):swipe((x,240),(x,140))
             elif kind=='steam':swipe((400,90),(400,180))
             elif kind=='serve':swipe((230,215),(600,211))
             else:raise AssertionError(kind)
         wait_step('Masarap! ★★★')
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
-        assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
+        assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(page.evaluate('recipes[recipe].steps.reduce((n,t)=>n+t.count,0)') if id=='torta' else sum(s['count'] for s in data))
         if id=='binignit':
             for name in ('sweet-potato','ube','banana','jackfruit'):
                 assert page.locator('#scene [data-food="binignit"] [data-ingredient="'+name+'"]').count()>0

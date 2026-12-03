@@ -838,6 +838,8 @@ with sync_playwright() as p:
     # Validate all authentic cooking plans against independent supplies and chronological stage order.
     assert market.evaluate("""()=>{const previous=mode;mode='relax';try{for(const id of Object.keys(AUTHENTIC_RECIPES)){for(const variant of ['authentic','authentic-cuts']){const contract=recipeContract(id,variant);if(!contract)continue;let base=detailedSteps(id,true).filter(t=>t.loc==='KUSINA');if(variant==='authentic-cuts')base=base.filter(t=>!['prepChicken','prepCut','prepSort','prepPorkCut','prepPorkSort'].includes(t.type));const p=authenticSteps(id,base,variant),added=p.flatMap(t=>t.ingredients||[]);if(!p.length||p.at(-1).type!=='serve'||!p.every(t=>t.count>0&&Number.isFinite(t.minutes??0)))return false;for(const x of added)if(x.qty!==contract.inputs[x.id])return false;for(const [k] of AUTHENTIC_SUPPLIES)if(contract.inputs[k]&&!added.some(x=>x.id===k))throw Error('Missing measured stage: '+id+' '+k);const sum=p.reduce((n,t)=>n+(t.minutes||0),0),target=Object.values(LIFE_COOK_MINUTES[id]).reduce((n,v)=>n+v,0);if(sum!==target)throw Error('Timing mismatch '+id+' '+sum+' != '+target);for(const t of p.filter(t=>t.type==='prepExtraCut'))if(t.count!==extraCutPattern(t.cut).length||!contract.inputs[t.ingredient])return false}}return true}finally{mode=previous}}""")
     assert market.evaluate("""()=>{const plan=id=>authenticSteps(id,detailedSteps(id,true).filter(t=>t.loc==='KUSINA'),'authentic'),at=(p,k)=>p.findIndex(t=>t.ingredients?.some(x=>x.id===k)),s=plan('sinigang'),t=plan('tinola'),b=plan('binignit'),h=plan('halo'),k=plan('kare');return at(s,'pork')<at(s,'gabi')&&at(s,'gabi')<at(s,'kangkong')&&s.slice(at(s,'pork'),at(s,'gabi')).some(t=>t.minutes===60)&&at(t,'chicken')<at(t,'papaya')&&at(t,'papaya')<at(t,'malunggay')&&at(b,'gabi')<at(b,'saba')&&at(b,'saba')<at(b,'sago')&&at(h,'sweet_beans')<h.findIndex(t=>t.type==='shave')&&h.findIndex(t=>t.type==='shave')<at(h,'ice')&&at(h,'ice')<at(h,'evaporated_milk')&&at(h,'evaporated_milk')<at(h,'ice_cream')&&k.some(t=>t.vessel==='blanch'&&t.minutes===5)&&k.some(t=>t.vessel==='soup'&&t.ingredients?.some(x=>x.id==='pechay'))}""")
+    # Checkpoint and clock are saved together, and an older reservation without progress stays compatible.
+    assert market.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);const d=recipeContract('adobo','authentic');if(!Object.entries(d.inputs).every(([k,n])=>f.buy(k,n))||!f.beginCook('adobo','authentic'))return false;const p={version:1,plan:'12345678',step:2,done:[0],elapsed:0,score:3,mistakes:1,heat:40,prep:freshPrep()},minute=f.snapshot().minute;if(!f.saveCookProgress(p)||!f.tickCookProgress(2.5,{...p,elapsed:2.5})||!f.flush())return false;f=createLifeFoundation(store);const j=f.snapshot().cookJob;return j.progress.elapsed===2.5&&j.progress.step===2&&f.snapshot().minute===minute+2.5&&!f.saveCookProgress({...p,done:[0,0]})&&f.cancelCook()&&f.usable('peppercorn')===1}""")
     # Real drag into the authentic adobo vessel; use isolated profile and funded purchases.
     authentic=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
     authentic.on('pageerror',lambda e:errors.append(str(e)))
@@ -854,6 +856,14 @@ with sync_playwright() as p:
     authentic.mouse.move(*start);authentic.mouse.down();authentic.mouse.move(*end,steps=12);authentic.mouse.up()
     assert authentic.locator('[data-authentic-added="peppercorn"]').count()==1
     authentic.screenshot(path=str(out/'authentic-adobo-pepper-added.png'))
+    saved=authentic.evaluate("lifeFoundation.snapshot().cookJob.progress")
+    assert saved['done']==[i] and saved['elapsed']==0
+    authentic.reload()
+    authentic.locator('#title-life').click()
+    ui(authentic,'#life-stock-cook').click()
+    ui(authentic,'#life-resume-cook').click()
+    assert authentic.evaluate("step") == saved['step']
+    assert authentic.locator('[data-authentic-added="peppercorn"]').count()==1
     # The actual timed vessel renderer changes continuously, with no heating of cold glass.
     assert authentic.evaluate("""()=>{const saved=cookWait;try{const t={destination:'cook',vessel:'pan'};const art=[];for(const elapsed of [0,5,10]){cookWait={elapsed,target:10};art.push(authenticVesselArt(t,540,223,['chicken','oil','soy_sauce']))}const cold=authenticVesselArt({destination:'prep',vessel:'glass'},540,223,['ice','evaporated_milk']);return art.every((s,i)=>s.includes('data-authentic-heat-progress="'+i/2+'"'))&&art[0]!==art[1]&&art[1]!==art[2]&&!cold.includes('data-cooking-fx="steam"')}finally{cookWait=saved}}""")
     # Previously heated ingredients retain progress when new seasonings/vegetables are added.

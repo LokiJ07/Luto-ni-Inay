@@ -43,3 +43,7 @@
 ## Persistent kitchen heat and pause update
 - Baseline 8ec3508 passed Android 47031493624 and iOS 47031493635. New candidate implements four accessible heat presets for timed thermal stages, low heat at half game progress, off without progress, bounded quality loss for overheating, and explicit save & exit preserving reservations and checkpoints. Cold assembly, soaking, marinade and cooling are not penalized. Heat settings are simulated, not real temperatures.
 - Regression adds viewport bounds at 873×393, 393×873 and 800×360; actual control clicks, world-time/progress conservation, pause/resume and high/ideal heat screen captures. Exact candidate CI and physical-device acceptance remain required.
+
+## Living world and family overhaul
+- Baseline badbcb4 passed Android 47033916118 and iOS 47033916078. New candidate uses collision-checked, cached visibility routes, bounded catch-up movement and movement-facing for NPCs. Six family members follow exclusive indoor/outdoor rosters with time and weather, indoor depth sorting and activity animations. Nearby family conversation adds a once-per-day persistent family bond; optional field remains compatible with schema 17. Existing cooking requests and household economy are unchanged.
+- Tests cover all six residents across seven weather days, path around a blocked building, actual night interior conversation, daily reward cap, and reload. Region changes still use scheduled placement and existing focus transitions; no genuine seamless streaming claimed. Exact-head CI and phone review remain open.

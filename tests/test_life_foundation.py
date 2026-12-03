@@ -1043,6 +1043,43 @@ with sync_playwright() as p:
     assert journey.evaluate("JSON.stringify(steps)===JSON.stringify(fullKitchenPlan('adobo'))")
     journey.evaluate("mode='relax'")
     assert journey.evaluate("""()=>{const p=authenticSteps('inasal',detailedSteps('inasal',true).filter(t=>t.loc==='KUSINA'),'authentic'),g=p.map((t,i)=>[t,i]).filter(([t])=>t.type==='grill');return g.length===2&&g[0][0].minutes===15&&g[1][0].minutes===15&&p.slice(g[0][1]+1,g[1][1]).some(t=>t.type==='baste')}""")
+    # Enter both modes normally and actually peel/cut garlic with pointer gestures.
+    # No direct step assignment, mark(), or timer manipulation in this parity test.
+    parity=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    parity.on('pageerror',lambda e:errors.append(str(e)))
+    parity.goto(url)
+    parity.locator('#title-life').click()
+    assert parity.evaluate("""()=>Object.entries(recipeContract('adobo','authentic').inputs).every(([k,n])=>lifeFoundation.buy(k,n))""")
+    ui(parity,'#life-stock-cook').click()
+    ui(parity,'[data-life-authentic-recipe="adobo"]').click()
+    assert parity.evaluate("lifeFoundation.snapshot().cookJob.variant==='authentic'")
+    assert parity.evaluate("JSON.stringify(steps)")==journey.evaluate("JSON.stringify(steps)")
+    def cut_swipe(tab,a,b):
+        def point(p):
+            return tab.evaluate("""([x,y])=>{const q=scene.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(scene.getScreenCTM());return [r.x,r.y]}""",p)
+        tab.mouse.move(*point(a));tab.mouse.down();tab.mouse.move(*point(b),steps=8);tab.mouse.up()
+    for tab,label in [(journey,'journey'),(parity,'probinsya')]:
+        assert tab.evaluate("steps[step].type==='peel'")
+        for x in (245,400,555):
+            cut_swipe(tab,[x-45,245],[x+40,245])
+        tab.wait_for_function("steps[step].type==='prepExtraCut'")
+        assert tab.evaluate("steps[step].ingredient==='garlic'&&steps[step].count===4")
+        if tab.locator('#hint').get_attribute('aria-pressed')=='true':
+            tab.locator('#hint').click()
+        assert tab.locator('[data-required-cut-guide="0"]').count()==1
+        tab.screenshot(path=str(out/('parity-'+label+'-garlic-0.png')))
+        for n in range(4):
+            g=tab.evaluate("n=>extraCutEndpoint(steps[step],n)",n)
+            cut_swipe(tab,g['start'],g['end'])
+            assert tab.evaluate("done.size")==n+1
+            if n<3:
+                assert tab.locator('[data-partial-piece]').count()>=2
+                assert tab.locator('[data-required-cut-guide="'+str(n+1)+'"]').count()==1
+            else:
+                assert tab.locator('[data-extra-cut-piece="garlic"]').count()==9
+            tab.screenshot(path=str(out/('parity-'+label+'-garlic-'+str(n+1)+'.png')))
+        tab.wait_for_function("steps[step].type==='prepChicken'")
+    parity.close()
     journey.close()
     # Schema 17 migration: new supplies start at zero, changed old reservations returned intact.
     assert page.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),old=JSON.parse(f.exportBackup());delete old.checksum;old.schema=17;for(const k of AUDIT_NEW_ITEMS)delete old.stock[k];let hash=2166136261;for(const ch of JSON.stringify(old))hash=Math.imul(hash^ch.charCodeAt(0),16777619);const raw=JSON.stringify({...old,checksum:(hash>>>0).toString(16).padStart(8,'0')});m.set(LIFE_KEY,raw);f=createLifeFoundation(store);return !f.status().blocked&&f.snapshot().schema===19&&m.get('luto-life-schema17-backup')===raw&&AUDIT_NEW_ITEMS.every(k=>f.snapshot().stock[k]===0)}""")

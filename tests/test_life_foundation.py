@@ -1064,6 +1064,36 @@ with sync_playwright() as p:
     season.close()
     # Actual torta order must be shared by quick, detailed and persistent measured paths.
     assert page.evaluate("""()=>{const old=mode,pref=detailedEnabled;try{for(const m of ['relax','challenge','daily'])for(const enabled of [false,true]){mode=m;detailedEnabled=enabled;const p=detailedSteps('torta'),seq=p.filter(t=>t.loc==='KUSINA').map(t=>t.type);if(seq.join(',')!=='roast,prepTortaCool,peel,prepFlatten,prepEgg,prepWhisk,prepAuthentic,prepCoat,heat,prepAuthentic,prepTortaLoad,flip,serve'||p.find(t=>t.type==='flip').count!==3)return false}mode='relax';const p=authenticSteps('torta',detailedSteps('torta',true).filter(t=>t.loc==='KUSINA'),'authentic');return p.filter(t=>t.type==='prepAuthentic').flatMap(t=>t.ingredients.map(x=>x.id)).join(',')==='salt,ground_pepper,oil'&&p.reduce((n,t)=>n+(t.minutes||0),0)===23}finally{mode=old;detailedEnabled=pref}}""")
+    # Rendered motion regression: use actual pointer gestures on the real SVG cooking surface.
+    motion=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    motion.on('pageerror',lambda e:errors.append(str(e)))
+    motion.goto(url)
+    motion.evaluate("""()=>{recipe='torta';mode='relax';detailedRun=true;steps=authenticSteps('torta',detailedSteps('torta',true).filter(t=>t.loc==='KUSINA'),'authentic');step=steps.findIndex(t=>t.type==='peel');done=new Set();prepState=freshPrep();started=true;completed=false;document.querySelector('main').dataset.screen='cook';document.getElementById('overlay').classList.add('hidden');render()}""")
+    def motion_point(x,y):
+        return motion.evaluate("""([x,y])=>{const q=scene.createSVGPoint();q.x=x;q.y=y;const a=q.matrixTransform(scene.getScreenCTM());return [a.x,a.y]}""",[x,y])
+    motion.screenshot(path=str(out/'motion-torta-charred.png'))
+    motion.mouse.move(*motion_point(245,245));motion.mouse.down()
+    motion.mouse.move(*motion_point(277,245),steps=8)
+    motion.locator('[data-talong-peel]').wait_for()
+    assert 0<float(motion.locator('[data-talong-peel]').first.get_attribute('data-talong-peel'))<1
+    motion.screenshot(path=str(out/'motion-torta-peeling.png'))
+    motion.mouse.move(*motion_point(315,245),steps=8);motion.mouse.up()
+    assert motion.locator('[data-talong-peel="1.00"]').count()==1
+    motion.screenshot(path=str(out/'motion-torta-peeled.png'))
+    motion.evaluate("""()=>{step=steps.findIndex(t=>t.type==='flip');done=new Set();cutTimes.clear();heat=65;render()}""")
+    motion.screenshot(path=str(out/'motion-torta-pan.png'))
+    motion.mouse.move(*motion_point(210,220));motion.mouse.down()
+    motion.mouse.move(*motion_point(210,180),steps=8)
+    motion.locator('[data-food-turn]').wait_for()
+    assert 0<float(motion.locator('[data-food-turn]').first.get_attribute('data-food-turn'))<.49
+    motion.screenshot(path=str(out/'motion-torta-turning.png'))
+    motion.mouse.move(*motion_point(210,145),steps=8);motion.mouse.up()
+    assert motion.evaluate("done.has(0)")
+    motion.wait_for_timeout(500)
+    motion.screenshot(path=str(out/'motion-torta-turned.png'))
+    # Heat and cut motion must remain phase-locked across SVG replacement.
+    assert motion.evaluate("""()=>{const p=cookingFxPhase(2);return p<=0&&p>-2&&steamArt(400,220).includes('animation-delay:')&&thermalSurface(400,220,65).includes('animation-delay:')}""")
+    motion.close()
     # Final mobile QA: fixed navigation, no document scroll, staged crop artwork, NPC separation.
     release_qa=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     release_qa.on('pageerror',lambda e:errors.append(str(e)))

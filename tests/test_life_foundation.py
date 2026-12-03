@@ -322,6 +322,11 @@ with sync_playwright() as p:
     assert page.locator('main').get_attribute('data-screen')=='cook'
     assert page.evaluate("lifeActiveRun==='adobo' && detailedRun && steps.every(t=>t.loc==='KUSINA') && lifeFoundation.snapshot().stock.chicken===0")
     page.screenshot(path=str(out/'persistent-cooking.png'))
+    # Targeted thermal stage fixture; preserve real gameplay tests separately.
+    assert page.evaluate("""()=>{step=steps.findIndex(t=>t.type==='stir');done=new Set();heat=40;render();const before=lifeFoundation.snapshot().minute;mark(0);mark(1);const w=cookWait;if(!w||w.target!==45||step!==w.step)return false;clearInterval(w.timer);const first=w.last;cookingWaitTick(w,first+500,true);if(w.elapsed!==0||lifeFoundation.snapshot().minute!==before)return false;const speed=lifeFoundation.snapshot().speed;for(let i=0;i<Math.ceil(10*speed/12);i++)cookingWaitTick(w,w.last+500,false);return w.elapsed>=9.9&&w.elapsed<=10.1&&Math.abs(lifeFoundation.snapshot().minute-before-w.elapsed)<.001&&step===w.step&&document.querySelector('[data-timed-progress]')!==null}""")
+    page.screenshot(path=str(out/'timed-adobo-simmering.png'))
+    assert page.evaluate("""()=>{const w=cookWait,prev=step;while(cookWait===w&&w.elapsed<w.target)cookingWaitTick(w,w.last+500,false);return cookWait===null&&step===prev+1&&pending===null}""")
+    assert page.evaluate("""()=>Object.keys(recipes).every(id=>Object.values(LIFE_COOK_MINUTES[id]).every(n=>Number.isFinite(n)&&n>0))&&timedStageMinutes('halo','stir')===0&&timedStageMinutes('inasal','marinate')===60""")
     page.locator('#menu').click()
     assert page.locator('[data-life-cook-recipe="adobo"]').is_enabled()
     assert page.evaluate("lifeFoundation.snapshot().cookJob===null && lifeFoundation.usable('chicken')===1 && !started && pending===null")
@@ -884,7 +889,10 @@ with sync_playwright() as p:
     collision.goto(url)
     collision.locator('#title-life').click()
     assert collision.evaluate("""()=>{let count=0;for(const region of Object.keys(WORLD_REGIONS)){for(const b of worldPhysicalBlocks(region)){for(const f of [.2,.5,.8])for(const [x,y,dx,dy] of [[b.x-.8,b.y+b.h*f,1,0],[b.x+b.w+.8,b.y+b.h*f,-1,0],[b.x+b.w*f,b.y-.8,0,1],[b.x+b.w*f,b.y+b.h+.8,0,-1]]){if(!worldWalkable(x,y,region))continue;let q={x,y};for(let i=0;i<40;i++){q=homeWorldMove(q,dx,dy,.12,region);count++;if(!worldWalkable(q.x,q.y,region))return false}if(Math.hypot(q.x-x,q.y-y)>=.85)return false}}}return count>=11000}""")
-    assert collision.evaluate("""()=>{let q={x:8,y:9},n={x:10,y:9};for(let i=0;i<120;i++)q=homeWorldMove(q,1,0,.12,'yard',[n]);return !worldCastOverlap(q,n)&&q.x<n.x}""")
+    assert collision.evaluate("""()=>{let q={x:8,y:9},n={x:10,y:9};for(let i=0;i<120;i++)q=homeWorldMove(q,1,0,.12,'yard',[n]);return !worldFeetOverlap(q,n)&&q.x<n.x}""")
+    # Visual overlap must not create invisible walls; escape an already-overlapping NPC.
+    assert collision.evaluate("""()=>{const n={x:4,y:6};let q={x:4,y:6.2};for(let i=0;i<8;i++)q=homeWorldMove(q,1,0,.05,'inside',[n]);if(worldFeetOverlap(q,n)||q.x<4.7)return false;const a={x:4,y:6},b={x:5,y:7};return worldCastOverlap(a,b)&&!worldFeetOverlap(a,b)}""")
+    assert collision.evaluate("""()=>{const n={id:'tatay',x:8.9,y:6.5},p={x:8,y:7.4},a=worldStableCast([n],p,'yard'),b=worldStableCast([n],{x:8.05,y:7.45},'yard',a);return a.length===1&&b.length===1&&a[0].x===n.x&&b[0].x===n.x}""")
     assert collision.evaluate("""()=>{for(const [region,layout] of Object.entries(WORLD_REGIONS)){const q=[[Math.round(layout.spawn.x*10),Math.round(layout.spawn.y*10)]],seen=new Set();for(let i=0;i<q.length;i++){let [x,y]=q[i],k=x+','+y;if(seen.has(k)||!worldWalkable(x/10,y/10,region))continue;seen.add(k);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])q.push([x+dx,y+dy])}for(const t of layout.places)if(![...seen].some(k=>{let [x,y]=k.split(',').map(Number);return Math.hypot(x/10-t.x,y/10-t.y)<1.1}))return false}return true}""")
     assert collision.evaluate("lifeFoundation.advanceMinutes(120)")
     for region,x,y,cutaway in [('yard',4,6.5,False),('yard',6.4,4,False),('yard',4,1.6,True),('yard',1.6,4,True),('yard',10.2,10.5,False),('barangay',12,7.65,False),('inside',4,5.2,False),('upland',5,6.65,False)]:

@@ -84,7 +84,8 @@ with sync_playwright() as p:
             for x in (245,400,555):swipe((x-45,220),(x+20,220))
         elif t in ('marinate','baste'):
             for x in (210,400,590):swipe((x-44,223),(x+44,223))
-        elif t=='flip':swipe((400,245),(400,141))
+        elif t=='flip':
+            for x in (210,400,590):swipe((x,245),(x,141))
         elif t=='steam':swipe((400,90),(400,180))
         elif t=='serve':swipe((230,215),(600,211))
         else:raise AssertionError(t)
@@ -119,6 +120,15 @@ with sync_playwright() as p:
                 for _ in range(4):swipe((335,219),(465,219))
                 assert page.evaluate('prepState.whisk')==4
                 shot(id+'-whisked')
+            elif t=='prepTortaCool':
+                for x in (210,400,590):swipe((x,150),(x,245))
+                shot(id+'-charred-cooling')
+            elif t=='prepAuthentic':
+                for i in range(page.evaluate('steps[step].count')):swipe((172,156+i*74),(540,223))
+                shot(id+'-measured-'+str(old))
+            elif t=='prepTortaLoad':
+                for x in (210,400,590):swipe((x,135),(x,220))
+                shot(id+'-first-side')
             elif t=='prepCoat':
                 for x in (108,160,212):swipe((x,210),(540,215))
                 assert page.evaluate('prepState.coated')==3

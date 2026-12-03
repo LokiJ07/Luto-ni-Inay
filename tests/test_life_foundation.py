@@ -1018,6 +1018,8 @@ with sync_playwright() as p:
         collision.locator('.world-stage').screenshot(path=str(out/f'collision-{region}-{x}-{y}.png'))
         ui(collision,'#world-back').click()
     collision.close()
+    # Actual torta order must be shared by quick, detailed and persistent measured paths.
+    assert page.evaluate("""()=>{const old=mode,pref=detailedEnabled;try{for(const m of ['relax','challenge','daily'])for(const enabled of [false,true]){mode=m;detailedEnabled=enabled;const p=detailedSteps('torta'),seq=p.filter(t=>t.loc==='KUSINA').map(t=>t.type);if(seq.join(',')!=='roast,prepTortaCool,peel,prepFlatten,prepEgg,prepWhisk,prepAuthentic,prepCoat,heat,prepAuthentic,prepTortaLoad,flip,serve'||p.find(t=>t.type==='flip').count!==3)return false}mode='relax';const p=authenticSteps('torta',detailedSteps('torta',true).filter(t=>t.loc==='KUSINA'),'authentic');return p.filter(t=>t.type==='prepAuthentic').flatMap(t=>t.ingredients.map(x=>x.id)).join(',')==='salt,ground_pepper,oil'&&p.reduce((n,t)=>n+(t.minutes||0),0)===23}finally{mode=old;detailedEnabled=pref}}""")
     # Final mobile QA: fixed navigation, no document scroll, staged crop artwork, NPC separation.
     release_qa=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     release_qa.on('pageerror',lambda e:errors.append(str(e)))

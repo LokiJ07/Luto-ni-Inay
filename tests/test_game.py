@@ -325,21 +325,38 @@ with sync_playwright() as p:
             for x in (245,400,555):swipe((x-35,245),(x+45,245))
         wait_step(fourth)
         if torta:
+            # Whole eggplants cool before peeling; each later phase is verified below.
+            for x in (210,400,590):swipe((x,150),(x,245))
+            wait_step('Balatan ang inihaw na talong')
             for x in (245,400,555):swipe((x-35,245),(x+45,245))
+            wait_step('Laparin ang inihaw na talong')
+            for x in (210,400,590):swipe((x,177),(x,249))
+            wait_step('Basagin ang itlog sa mangkok')
+            for x in (105,145,185):swipe((x,210),(440,230))
         else:
             check_cut({'tinola':'papaya','pinakbet':'squash'}[recipe],recipe+'-cut')
         wait_step(fifth)
         if torta:
-            gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+            for _ in range(4):swipe((335,219),(465,219))
+            wait_step('Timplahan ang binating itlog')
+            for y in (156,230):swipe((172,y),(540,223))
+            wait_step('Isawsaw ang talong')
+            for x in (108,160,212):swipe((x,210),(540,215))
         else:
             swipe((118,175),(540,215));swipe((118,275),(540,215))
         wait_step(sixth)
         if torta:
-            swipe((118,175),(540,215));swipe((118,275),(540,215))
+            adjust_heat()
+            wait_step('Painitin ang mantika')
+            swipe((172,156),(540,223))
+            wait_step('Iprito ang unang bahagi')
+            for x in (210,400,590):swipe((x,135),(x,220))
         else:
             for y in (155,229,303):swipe((125,y),(540,215))
-        adjust_heat();wait_step(seventh)
-        if torta: swipe((400,240),(400,140))
+            adjust_heat()
+        wait_step(seventh)
+        if torta:
+            for x in (210,400,590):swipe((x,240),(x,140))
         else: gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
         wait_step(last)
         swipe((230,215),(600,211));wait_step('Masarap! ★★★')
@@ -349,7 +366,7 @@ with sync_playwright() as p:
         if recipe=='tinola':assert page.locator('#scene [data-food="tinola"] [data-ingredient="papaya"]').count()>0
         if recipe=='pinakbet':assert page.locator('#scene [data-food="pinakbet"] [data-ingredient="squash"]').count()>0
         capture_dish(recipe)
-    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
+    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang buong talong','Palamigin ang inihaw na talong','Batihin ang itlog','Ayusin ang apoy','Baliktarin ang bawat torta','Ihain ang torta',19,True)
     run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
     run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',22)
     page.locator('#menu').click();page.locator('#start').click();gather()

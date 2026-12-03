@@ -337,6 +337,28 @@ with sync_playwright() as p:
     assert resumed['elapsed']>=saved_timing['job']['progress']['elapsed']
     assert abs((resumed['minute']-saved_timing['minute'])-(resumed['elapsed']-saved_timing['job']['progress']['elapsed']))<.001
     assert resumed['reservation']==saved_timing['job']['reservation']
+    # Real touch-size heat controls and explicit save/exit, with deterministic time advancement.
+    for w,h in [(873,393),(393,873),(800,360)]:
+        page.set_viewport_size({'width':w,'height':h})
+        assert page.evaluate("""()=>['#life-cook-pause','#life-heat-controls',...Array.from(document.querySelectorAll('[data-life-heat]')).map(e=>'[data-life-heat="'+e.dataset.lifeHeat+'"]')].every(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})""")
+    page.set_viewport_size({'width':873,'height':393})
+    page.locator('[data-life-heat="off"]').click()
+    assert page.evaluate("""()=>{const w=cookWait,a=w.elapsed,m=lifeFoundation.snapshot().minute;cookingWaitTick(w,w.last+500,false);return w.elapsed===a&&lifeFoundation.snapshot().minute>m&&heatEstimate(w,steps[step])===null}""")
+    page.locator('[data-life-heat="low"]').click()
+    assert page.evaluate("""()=>{const w=cookWait,a=w.elapsed,m=lifeFoundation.snapshot().minute;cookingWaitTick(w,w.last+500,false);return Math.abs((w.elapsed-a)*2-(lifeFoundation.snapshot().minute-m))<.001}""")
+    page.locator('[data-life-heat="high"]').click()
+    assert page.evaluate("""()=>{const w=cookWait,p=cookHeatStress;cookingWaitTick(w,w.last+500,false);return cookHeatStress>p&&heatBehavior(steps[step],heat).state==='high'}""")
+    page.screenshot(path=str(out/'timed-adobo-high-heat.png'))
+    page.locator('[data-life-heat="ideal"]').click()
+    page.screenshot(path=str(out/'timed-adobo-ideal-heat.png'))
+    page.locator('#life-cook-pause').click()
+    paused=page.evaluate("lifeFoundation.snapshot()")
+    assert paused['cookJob']['progress']['heatStress']>0 and paused['cookJob']['reservation']==resumed['reservation']
+    page.wait_for_timeout(600)
+    assert page.evaluate("lifeFoundation.snapshot().minute")==paused['minute']
+    ui(page,'#life-resume-cook').click()
+    assert page.evaluate("""()=>{if(!cookWait)return false;clearInterval(cookWait.timer);return cookHeatStress>0&&heatBehavior(steps[step],heat).state==='ideal'&&cookWait.elapsed>=10}""")
+    assert page.evaluate("""()=>heatBehavior({type:'marinate'},100).rate===1&&heatBehavior({type:'prepFlanCool'},100).stress===0&&heatBehavior({type:'prepAuthentic',destination:'prep',vessel:'glass'},100).state==='passive'""")
     assert page.evaluate("""()=>{const w=cookWait,prev=step;while(cookWait===w&&w.elapsed<w.target)cookingWaitTick(w,w.last+500,false);return cookWait===null&&step===prev+1&&pending===null}""")
     assert page.evaluate("""()=>Object.keys(recipes).every(id=>Object.values(LIFE_COOK_MINUTES[id]).every(n=>Number.isFinite(n)&&n>0))&&timedStageMinutes('halo','stir')===0&&timedStageMinutes('inasal','marinate')===60""")
     page.locator('#menu').click()

@@ -39,3 +39,7 @@
 - Schema 14 baseline 9ece75c: Android 46902009965 and iOS 46902009708 passed.
 - Schema 15 adds validated family meal memories, legacy celebration dish records and completed legacy chapter count to profile backups. Existing local legacy keys are retained and mirrored. Restoring an older life slot retains already earned legacy achievements; dated life calendar events remain separate. No money or stock granted for importing achievements.
 - Regression covers migration backup, invalid keys, idempotence, reload and slot restore. Exact-head CI and actual device upgrade acceptance pending. Full legacy household economy and settings reconciliation remain open.
+
+## Persistent kitchen heat and pause update
+- Baseline 8ec3508 passed Android 47031493624 and iOS 47031493635. New candidate implements four accessible heat presets for timed thermal stages, low heat at half game progress, off without progress, bounded quality loss for overheating, and explicit save & exit preserving reservations and checkpoints. Cold assembly, soaking, marinade and cooling are not penalized. Heat settings are simulated, not real temperatures.
+- Regression adds viewport bounds at 873×393, 393×873 and 800×360; actual control clicks, world-time/progress conservation, pause/resume and high/ideal heat screen captures. Exact candidate CI and physical-device acceptance remain required.

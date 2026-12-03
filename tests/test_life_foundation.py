@@ -1062,7 +1062,7 @@ with sync_playwright() as p:
         assert tab.evaluate("steps[step].type==='peel'")
         for x in (245,400,555):
             cut_swipe(tab,[x-45,245],[x+40,245])
-        tab.wait_for_function("steps[step].type==='prepExtraCut'")
+        tab.locator('[data-required-cut-guide="0"]').wait_for(state='visible',timeout=7000)
         assert tab.evaluate("steps[step].ingredient==='garlic'&&steps[step].count===4")
         if tab.locator('#hint').get_attribute('aria-pressed')=='true':
             tab.locator('#hint').click()
@@ -1078,7 +1078,8 @@ with sync_playwright() as p:
             else:
                 assert tab.locator('[data-extra-cut-piece="garlic"]').count()==9
             tab.screenshot(path=str(out/('parity-'+label+'-garlic-'+str(n+1)+'.png')))
-        tab.wait_for_function("steps[step].type==='prepChicken'")
+        tab.locator('[data-prep-stage="prepChicken"]').wait_for(state='visible',timeout=7000)
+        assert tab.evaluate("steps[step].type==='prepChicken'")
     parity.close()
     journey.close()
     # Schema 17 migration: new supplies start at zero, changed old reservations returned intact.

@@ -128,7 +128,15 @@ with sync_playwright() as p:
                 shot(id+'-strained')
             elif t=='prepProduce':
                 for i,x in enumerate((210,400,590)):
-                    swipe((x,195),(x,270))
+                    pattern=page.evaluate("(i)=>produceCutPattern(producePlan[recipe][i])",i)
+                    for n in range(len(pattern)):
+                        g=page.evaluate("([i,n])=>produceStrokeEndpoints(i,n)",[i,n])
+                        swipe(tuple(g['start']),tuple(g['end']))
+                        assert page.evaluate("(i)=>prepState.produceStrokes[i]",i)==n+1
+                        if n+1<len(pattern):
+                            assert page.evaluate('prepState.produceCuts.length')==i
+                            assert page.locator('[data-partial-piece]').count()>=2
+                            if i==0 and n==0:shot(id+'-first-cut')
                     assert page.evaluate('prepState.produceCuts.length')==i+1
                 assert page.locator('[data-action-reveal="cut"]').count()==3
                 for i in range(3):

@@ -325,6 +325,18 @@ with sync_playwright() as p:
     # Targeted thermal stage fixture; preserve real gameplay tests separately.
     assert page.evaluate("""()=>{step=steps.findIndex(t=>t.type==='stir');done=new Set();heat=40;render();const before=lifeFoundation.snapshot().minute;mark(0);mark(1);const w=cookWait;if(!w||w.target!==45||step!==w.step)return false;clearInterval(w.timer);const first=w.last;cookingWaitTick(w,first+500,true);if(w.elapsed!==0||lifeFoundation.snapshot().minute!==before)return false;const speed=lifeFoundation.snapshot().speed;for(let i=0;i<Math.ceil(10*speed/12);i++)cookingWaitTick(w,w.last+500,false);return w.elapsed>=9.9&&w.elapsed<=10.1&&Math.abs(lifeFoundation.snapshot().minute-before-w.elapsed)<.001&&step===w.step&&document.querySelector('[data-timed-progress]')!==null}""")
     page.screenshot(path=str(out/'timed-adobo-simmering.png'))
+    # Reload a real active timed screen; clock and reservation must remain exactly in sync.
+    saved_timing=page.evaluate("""()=>{if(!lifeFoundation.flush())throw Error('checkpoint flush');const s=lifeFoundation.snapshot();return {minute:s.minute,job:s.cookJob}}""")
+    page.reload()
+    page.locator('#title-life').click()
+    ui(page,'#life-stock-cook').click()
+    ui(page,'#life-resume-cook').click()
+    resumed=page.evaluate("""()=>{const w=cookWait;if(!w)throw Error('missing resumed timer');clearInterval(w.timer);const s=lifeFoundation.snapshot();return {step,elapsed:w.elapsed,minute:s.minute,reservation:s.cookJob.reservation}}""")
+    assert resumed['step']==saved_timing['job']['progress']['step']
+    # The first timer callback may have run after click; elapsed and calendar deltas must agree.
+    assert resumed['elapsed']>=saved_timing['job']['progress']['elapsed']
+    assert abs((resumed['minute']-saved_timing['minute'])-(resumed['elapsed']-saved_timing['job']['progress']['elapsed']))<.001
+    assert resumed['reservation']==saved_timing['job']['reservation']
     assert page.evaluate("""()=>{const w=cookWait,prev=step;while(cookWait===w&&w.elapsed<w.target)cookingWaitTick(w,w.last+500,false);return cookWait===null&&step===prev+1&&pending===null}""")
     assert page.evaluate("""()=>Object.keys(recipes).every(id=>Object.values(LIFE_COOK_MINUTES[id]).every(n=>Number.isFinite(n)&&n>0))&&timedStageMinutes('halo','stir')===0&&timedStageMinutes('inasal','marinate')===60""")
     page.locator('#menu').click()

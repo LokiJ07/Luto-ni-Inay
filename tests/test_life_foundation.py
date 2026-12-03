@@ -856,6 +856,14 @@ with sync_playwright() as p:
     authentic.screenshot(path=str(out/'authentic-adobo-pepper-added.png'))
     # The actual timed vessel renderer changes continuously, with no heating of cold glass.
     assert authentic.evaluate("""()=>{const saved=cookWait;try{const t={destination:'cook',vessel:'pan'};const art=[];for(const elapsed of [0,5,10]){cookWait={elapsed,target:10};art.push(authenticVesselArt(t,540,223,['chicken','oil','soy_sauce']))}const cold=authenticVesselArt({destination:'prep',vessel:'glass'},540,223,['ice','evaporated_milk']);return art.every((s,i)=>s.includes('data-authentic-heat-progress="'+i/2+'"'))&&art[0]!==art[1]&&art[1]!==art[2]&&!cold.includes('data-cooking-fx="steam"')}finally{cookWait=saved}}""")
+    # Previously heated ingredients retain progress when new seasonings/vegetables are added.
+    assert authentic.evaluate("""()=>{const prior=[{vessel:'soup',destination:'cook',minutes:60,ingredients:[{id:'pork'},{id:'water'}]},{vessel:'soup',destination:'cook',minutes:15,ingredients:[{id:'gabi'}]},{vessel:'prep',destination:'prep',minutes:30,ingredients:[{id:'kangkong'}]}],h=authenticHeatHistory('soup',prior);if(h.total!==75||h.amounts.pork!==75||h.amounts.gabi!==15||h.amounts.kangkong!==undefined)return false;const art=authenticVesselArt({destination:'cook',vessel:'soup'},540,223,['pork','water','gabi','kangkong'],h);return art.includes('data-authentic-portion="pork" data-portion-progress="1"')&&!art.includes('data-authentic-portion="kangkong"')&&authenticPortionProgress('kangkong',0,1.5,3)===.5}""")
+    # Capture real renderer at three controlled elapsed times (not a device recording).
+    authentic.evaluate("""()=>{step=steps.findIndex(t=>t.type==='prepAuthentic'&&t.minutes>0);done=new Set(Array.from({length:steps[step].count},(_,i)=>i));const target=steps[step].minutes;cookWait={elapsed:0,target};render()}""")
+    for phase,fraction in [('raw',0),('mid',.5),('complete',1)]:
+        authentic.evaluate("(f)=>{cookWait.elapsed=cookWait.target*f;render()}",fraction)
+        authentic.screenshot(path=str(out/('authentic-adobo-thermal-'+phase+'.png')))
+    authentic.evaluate("()=>{cookWait=null;done=new Set()}")
     authentic.locator('#menu').click()
     assert authentic.evaluate("lifeFoundation.snapshot().cookJob===null&&lifeFoundation.usable('peppercorn')===1")
     # Isolated rendered cut fixture, with a real swipe for each crosswise sitaw cut.

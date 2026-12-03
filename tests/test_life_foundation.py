@@ -835,6 +835,9 @@ with sync_playwright() as p:
     assert market.evaluate("""()=>[['pancit',0],['pancit',1],['binignit',0],['binignit',1]].every(([id,i])=>vegCutArt(0,0,producePlan[id][i],1,false)!==vegCutArt(0,0,producePlan[id][i],1,true))""")
     assert market.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--teal').trim()==='#279c98'")
     assert market.evaluate("""()=>rollArt(0,0,1,false).includes('data-roll-state="wrapped"')&&rollArt(0,0,1,true).includes('data-roll-state="fried"')&&rollArt(0,0,1,false)!==rollArt(0,0,1,true)""")
+    # Validate all authentic cooking plans against independent supplies and chronological stage order.
+    assert market.evaluate("""()=>{const previous=mode;mode='relax';try{for(const id of Object.keys(AUTHENTIC_RECIPES)){for(const variant of ['authentic','authentic-cuts']){const contract=recipeContract(id,variant);if(!contract)continue;let base=detailedSteps(id,true).filter(t=>t.loc==='KUSINA');if(variant==='authentic-cuts')base=base.filter(t=>!['prepChicken','prepCut','prepSort','prepPorkCut','prepPorkSort'].includes(t.type));const p=authenticSteps(id,base,variant),added=p.flatMap(t=>t.ingredients||[]);if(!p.length||p.at(-1).type!=='serve'||!p.every(t=>t.count>0&&Number.isFinite(t.minutes??0)))return false;for(const x of added)if(x.qty!==contract.inputs[x.id])return false;for(const [k] of AUTHENTIC_SUPPLIES)if(contract.inputs[k]&&!added.some(x=>x.id===k))throw Error('Missing measured stage: '+id+' '+k);const sum=p.reduce((n,t)=>n+(t.minutes||0),0),target=Object.values(LIFE_COOK_MINUTES[id]).reduce((n,v)=>n+v,0);if(sum!==target)throw Error('Timing mismatch '+id+' '+sum+' != '+target);for(const t of p.filter(t=>t.type==='prepExtraCut'))if(t.count!==extraCutPattern(t.cut).length||!contract.inputs[t.ingredient])return false}}return true}finally{mode=previous}}""")
+    assert market.evaluate("""()=>{const plan=id=>authenticSteps(id,detailedSteps(id,true).filter(t=>t.loc==='KUSINA'),'authentic'),at=(p,k)=>p.findIndex(t=>t.ingredients?.some(x=>x.id===k)),s=plan('sinigang'),t=plan('tinola'),b=plan('binignit'),h=plan('halo'),k=plan('kare');return at(s,'pork')<at(s,'gabi')&&at(s,'gabi')<at(s,'kangkong')&&s.slice(at(s,'pork'),at(s,'gabi')).some(t=>t.minutes===60)&&at(t,'chicken')<at(t,'papaya')&&at(t,'papaya')<at(t,'malunggay')&&at(b,'gabi')<at(b,'saba')&&at(b,'saba')<at(b,'sago')&&at(h,'sweet_beans')<h.findIndex(t=>t.type==='shave')&&h.findIndex(t=>t.type==='shave')<at(h,'ice')&&at(h,'ice')<at(h,'evaporated_milk')&&at(h,'evaporated_milk')<at(h,'ice_cream')&&k.some(t=>t.vessel==='blanch'&&t.minutes===5)&&k.some(t=>t.vessel==='soup'&&t.ingredients?.some(x=>x.id==='pechay'))}""")
     # Real drag into the authentic adobo vessel; use isolated profile and funded purchases.
     authentic=browser.new_page(viewport={'width':900,'height':500},has_touch=True)
     authentic.on('pageerror',lambda e:errors.append(str(e)))
@@ -853,6 +856,17 @@ with sync_playwright() as p:
     authentic.screenshot(path=str(out/'authentic-adobo-pepper-added.png'))
     authentic.locator('#menu').click()
     assert authentic.evaluate("lifeFoundation.snapshot().cookJob===null&&lifeFoundation.usable('peppercorn')===1")
+    # Isolated rendered cut fixture, with a real swipe for each crosswise sitaw cut.
+    authentic.evaluate("""()=>{recipe='sinigang';steps=[{...prepStep('Hiwain ang Sitaw','Follow the cut guide','prepExtraCut',3),ingredient:'string_beans',cut:'lengths',minutes:0},prepStep('Done','Test fixture','prepAuthenticWait',1)];step=0;done=new Set();prepState=freshPrep();started=true;completed=false;document.querySelector('main').dataset.screen='cook';document.getElementById('overlay').classList.add('hidden');render()}""")
+    for n in range(3):
+        g=authentic.evaluate("(n)=>extraCutEndpoint(steps[step],n)",n)
+        start,end=authentic.evaluate("""(g)=>{const p=([x,y])=>{let q=scene.createSVGPoint();q.x=x;q.y=y;const a=q.matrixTransform(scene.getScreenCTM());return [a.x,a.y]};return [p(g.start),p(g.end)]}""",g)
+        authentic.mouse.move(*start);authentic.mouse.down();authentic.mouse.move(*end,steps=12);authentic.mouse.up()
+        if n==0:
+            assert authentic.locator('[data-partial-piece]').count()>=2
+            authentic.screenshot(path=str(out/'authentic-sitaw-first-cut.png'))
+    assert authentic.locator('[data-extra-cut-piece="string_beans"]').count()==8
+    authentic.screenshot(path=str(out/'authentic-sitaw-cut.png'))
     authentic.close()
     # Capture all eight facing directions using valid saved positions and the actual renderer.
     cast=browser.new_page(viewport={'width':900,'height':500},has_touch=True)

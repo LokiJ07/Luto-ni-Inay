@@ -899,6 +899,7 @@ with sync_playwright() as p:
     assert authentic.evaluate("step") == saved['step']
     assert authentic.locator('[data-authentic-added="peppercorn"]').count()==1
     # The actual timed vessel renderer changes continuously, with no heating of cold glass.
+    assert authentic.evaluate("""()=>{const profiles=['soup','pan','caramel','custard','egg','batter','filling','marinade','prep'].map(v=>authenticCookware(v,540,223));const kinds=profiles.map(s=>s.match(/data-cookware-profile=\"([^\"]+)\"/)[1]);return new Set(kinds).size===9&&profiles.every(s=>s.includes('transform=\"translate(540 223)\"'))&&authenticVesselArt({destination:'prep',vessel:'glass'},540,223,['ice','ube_halaya','flan_topping']).includes('data-glass-topping=\"flan_topping\"')}""")
     assert authentic.evaluate("""()=>{const saved=cookWait;try{const t={destination:'cook',vessel:'pan'};const art=[];for(const elapsed of [0,5,10]){cookWait={elapsed,target:10};art.push(authenticVesselArt(t,540,223,['chicken','oil','soy_sauce']))}const cold=authenticVesselArt({destination:'prep',vessel:'glass'},540,223,['ice','evaporated_milk']);return art.every((s,i)=>s.includes('data-authentic-heat-progress="'+i/2+'"'))&&art[0]!==art[1]&&art[1]!==art[2]&&!cold.includes('data-cooking-fx="steam"')}finally{cookWait=saved}}""")
     # Previously heated ingredients retain progress when new seasonings/vegetables are added.
     assert authentic.evaluate("""()=>{const prior=[{vessel:'soup',destination:'cook',minutes:60,ingredients:[{id:'pork'},{id:'water'}]},{vessel:'soup',destination:'cook',minutes:15,ingredients:[{id:'gabi'}]},{vessel:'prep',destination:'prep',minutes:30,ingredients:[{id:'kangkong'}]}],h=authenticHeatHistory('soup',prior);if(h.total!==75||h.amounts.pork!==75||h.amounts.gabi!==15||h.amounts.kangkong!==undefined)return false;const art=authenticVesselArt({destination:'cook',vessel:'soup'},540,223,['pork','water','gabi','kangkong'],h);return art.includes('data-authentic-portion="pork" data-portion-progress="1"')&&!art.includes('data-authentic-portion="kangkong"')&&authenticPortionProgress('kangkong',0,1.5,3)===.5}""")
@@ -1027,6 +1028,7 @@ with sync_playwright() as p:
     ui(household_page,'#life-world-preview').click()
     household_page.locator('#world-preview-canvas[data-region="inside"][data-collision-clear="true"]').wait_for(state='visible')
     assert household_page.evaluate("""()=>JSON.parse(document.querySelector('#world-preview-canvas').dataset.visibleCast).length===6""")
+    assert household_page.locator('#world-preview-canvas').get_attribute('data-visual-pass')=='material-and-cast-v2'
     household_page.locator('.world-stage').screenshot(path=str(out/'living-family-interior-night.png'))
     household_page.locator('#world-interact').filter(has_text='Talk to Bunso').click()
     household_page.locator('#family-world-greet').click()

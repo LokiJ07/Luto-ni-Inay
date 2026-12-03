@@ -1018,6 +1018,20 @@ with sync_playwright() as p:
         collision.locator('.world-stage').screenshot(path=str(out/f'collision-{region}-{x}-{y}.png'))
         ui(collision,'#world-back').click()
     collision.close()
+    # Final mobile QA: fixed navigation, no document scroll, staged crop artwork, NPC separation.
+    release_qa=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    release_qa.on('pageerror',lambda e:errors.append(str(e)))
+    release_qa.goto(url)
+    release_qa.locator('#title-life').click()
+    assert release_qa.evaluate("""()=>{for(const id of Object.keys(EXTENDED_CROPS)){const art=[{crop:null,growth:0,watered:false},{crop:id,growth:0,watered:false},{crop:id,growth:1,watered:false},{crop:id,growth:EXTENDED_CROPS[id].days,watered:false}].map(expandedPlotArt);if(new Set(art).size!==4||!art[3].includes('data-expanded-crop-stage="ready"'))return false}const p={x:2,y:6},a={id:'a',x:4,y:6},b={id:'b',x:4.8,y:6};let old=[a,b];for(let i=0;i<50;i++){old=worldStableCast([{...a,x:5,y:6},{...b,x:5.4,y:6}],p,'inside',old,.05);if(old.length!==2||worldFeetOverlap(old[0],old[1]))return false}return true}""")
+    for width,height in [(873,393),(393,873),(800,360),(360,640)]:
+        release_qa.set_viewport_size({'width':width,'height':height})
+        for screen,back in [('lifeExtendedFarm','#extended-home'),('lifeAnimalCare','#animal-back'),('lifeBusinessSettings','#business-back'),('lifeMilestones','#milestone-back')]:
+            release_qa.evaluate('name=>window[name]()',screen)
+            release_qa.locator(back).wait_for(state='visible')
+            assert release_qa.evaluate("""sel=>{const p=document.querySelector('#panel'),b=document.querySelector(sel).getBoundingClientRect(),c=document.querySelector('.management-content').getBoundingClientRect();return p.classList.contains('management-screen')&&b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1&&c.height>0&&document.documentElement.scrollHeight<=innerHeight+1&&p.scrollHeight<=p.clientHeight+1}""",back),(screen,width,height)
+            if width==873: release_qa.screenshot(path=str(out/f'final-mobile-{screen}.png'))
+    release_qa.close()
     # Consolidated gameplay: custom menu/hours, persisted optional celebration tasks and goals.
     business=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     business.on('pageerror',lambda e:errors.append(str(e)))

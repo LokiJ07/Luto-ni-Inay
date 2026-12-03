@@ -1018,6 +1018,21 @@ with sync_playwright() as p:
         collision.locator('.world-stage').screenshot(path=str(out/f'collision-{region}-{x}-{y}.png'))
         ui(collision,'#world-back').click()
     collision.close()
+    # Default Cooking Journey must really use measured ingredient shopping and the full cooking plan.
+    journey=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    journey.on('pageerror',lambda e:errors.append(str(e)))
+    journey.goto(url)
+    journey.locator('#title-play').click()
+    assert journey.locator('#journey-authentic').get_attribute('aria-pressed')=='true'
+    journey.locator('#start').click()
+    assert journey.evaluate("supplyList().length===Object.keys(AUTHENTIC_RECIPES.adobo).length&&supplyList().some(r=>r[3]==='peppercorn')&&supplyList().some(r=>r[3]==='soy_sauce')")
+    journey.screenshot(path=str(out/'full-journey-adobo-ingredients.png'))
+    journey.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}}""")
+    journey.locator('#gather-start').click()
+    assert journey.evaluate("steps.every(t=>t.loc==='KUSINA')&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
+    journey.evaluate("mode='relax'")
+    assert journey.evaluate("""()=>{const p=authenticSteps('inasal',detailedSteps('inasal',true).filter(t=>t.loc==='KUSINA'),'authentic'),g=p.map((t,i)=>[t,i]).filter(([t])=>t.type==='grill');return g.length===2&&g[0][0].minutes===15&&g[1][0].minutes===15&&p.slice(g[0][1]+1,g[1][1]).some(t=>t.type==='baste')}""")
+    journey.close()
     # Actual torta order must be shared by quick, detailed and persistent measured paths.
     assert page.evaluate("""()=>{const old=mode,pref=detailedEnabled;try{for(const m of ['relax','challenge','daily'])for(const enabled of [false,true]){mode=m;detailedEnabled=enabled;const p=detailedSteps('torta'),seq=p.filter(t=>t.loc==='KUSINA').map(t=>t.type);if(seq.join(',')!=='roast,prepTortaCool,peel,prepFlatten,prepEgg,prepWhisk,prepAuthentic,prepCoat,heat,prepAuthentic,prepTortaLoad,flip,serve'||p.find(t=>t.type==='flip').count!==3)return false}mode='relax';const p=authenticSteps('torta',detailedSteps('torta',true).filter(t=>t.loc==='KUSINA'),'authentic');return p.filter(t=>t.type==='prepAuthentic').flatMap(t=>t.ingredients.map(x=>x.id)).join(',')==='salt,ground_pepper,oil'&&p.reduce((n,t)=>n+(t.minutes||0),0)===23}finally{mode=old;detailedEnabled=pref}}""")
     # Final mobile QA: fixed navigation, no document scroll, staged crop artwork, NPC separation.

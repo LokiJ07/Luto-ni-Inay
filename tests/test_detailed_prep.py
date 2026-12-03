@@ -18,6 +18,9 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.locator('#title-play').click()
     assert page.locator('#detailed-prep').get_attribute('aria-pressed')=='true'
+    assert page.locator('#journey-authentic').get_attribute('aria-pressed')=='true'
+    # Continue the established legacy gesture regression; complete measured path is tested separately.
+    page.locator('#journey-authentic').click()
     def coord(x,y):
         return page.locator('#scene').evaluate('(s,p)=>{let q=s.createSVGPoint();q.x=p[0];q.y=p[1];let r=q.matrixTransform(s.getScreenCTM());return [r.x,r.y]}',[x,y])
     def gesture(points):

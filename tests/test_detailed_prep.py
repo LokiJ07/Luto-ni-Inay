@@ -88,7 +88,7 @@ with sync_playwright() as p:
             for y in ([175] if page.evaluate('steps[step].count')==1 else [175,275]):swipe((118,y),(540,215))
         elif t=='season':
             for y in (155,229,303):swipe((125,y),(540,215))
-        elif t=='heat':swipe((200,298),(200+4*page.evaluate('targetHeat()'),298))
+        elif t=='heat':swipe((200+4*page.evaluate('heat'),298),(200+4*page.evaluate('targetHeat()'),298))
         elif t in ('stir','mix','caramel'):
             gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
         elif t=='squeeze':

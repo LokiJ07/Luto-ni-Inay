@@ -914,7 +914,7 @@ function restoreCookCheckpoint(p){
  return true
 }
 function timedStageMinutes(id,type){return LIFE_COOK_MINUTES[id]?.[type]||0}
-function fullJourneyTimedRun(){return !lifeActiveRun&&detailedRun&&runMode==='relax'&&journeyAuthentic&&steps.some(t=>t.type==='prepAuthentic')}
+function fullJourneyTimedRun(){return !lifeActiveRun&&detailedRun&&runMode==='relax'&&fullJourneyRecipe()}
 function activeCookMinutes(){return (lifeActiveRun||fullJourneyTimedRun())&&started&&!completed?(steps[step]?.minutes??timedStageMinutes(recipe,steps[step]?.type)):0}
 function timedCookProgress(){return activeCookMinutes()?Math.max(0,Math.min(1,(cookWait?.elapsed||0)/activeCookMinutes())):null}
 function stopCookingWait(){if(cookWait){clearInterval(cookWait.timer);if(pending===cookWait.timer)pending=null;cookWait=null}}

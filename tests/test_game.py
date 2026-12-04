@@ -175,6 +175,7 @@ with sync_playwright() as p:
     assert page.evaluate("thermalSurface(400,219,85).split('surface-bubble').length>thermalSurface(400,219,25).split('surface-bubble').length")
     def adjust_heat(wrong_first=False):
         wait_step('Ayusin ang apoy')
+        assert page.evaluate('!fullJourneyTimedRun()') # quick practice must never inherit full recipe timers
         assert page.evaluate('heat')==0
         if wrong_first:
             swipe((200,298),(600,298))

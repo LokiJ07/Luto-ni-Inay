@@ -1059,6 +1059,25 @@ with sync_playwright() as p:
         def point(p):
             return tab.evaluate("""([x,y])=>{const q=scene.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(scene.getScreenCTM());return [r.x,r.y]}""",p)
         tab.mouse.move(*point(a));tab.mouse.down();tab.mouse.move(*point(b),steps=8);tab.mouse.up()
+    def touch_cut(tab,session,a,b):
+        def point(p):
+            return tab.evaluate("""([x,y])=>{const q=scene.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(scene.getScreenCTM());return [r.x,r.y]}""",p)
+        x,y=point(a)
+        ex,ey=point(b)
+        session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+        for k in range(1,9):
+            session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(ex-x)*k/8,'y':y+(ey-y)*k/8,'id':1}]})
+        session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    def natural_cut(g,n):
+        from math import hypot
+        a,z=g['start'],g['end']
+        dx,dy=z[0]-a[0],z[1]-a[1]
+        length=hypot(dx,dy)
+        ux,uy=dx/length,dy/length
+        vx,vy=uy,-ux
+        start=[a[0]-ux*12+vx*24,a[1]-uy*12+vy*24]
+        end=[z[0]+ux*10-vx*8,z[1]+uy*10-vy*8]
+        return (end,start) if n%2 else (start,end)
     def wait_game(tab,condition):
         from time import monotonic
         deadline=monotonic()+10
@@ -1085,9 +1104,19 @@ with sync_playwright() as p:
             tab.locator('#hint').click()
         assert tab.locator('[data-required-cut-guide="0"]').count()==1
         tab.screenshot(path=str(out/('parity-'+label+'-garlic-0.png')))
+        session=tab.context.new_cdp_session(tab)
+        g=tab.evaluate('extraCutEndpoint(steps[step],0)')
+        a=g['start']
+        touch_cut(tab,session,a,a)
+        assert tab.evaluate('done.size')==0
+        touch_cut(tab,session,a,[a[0],a[1]+12])
+        assert tab.evaluate('done.size')==0
+        touch_cut(tab,session,[a[0]+90,a[1]],[a[0]+90,g['end'][1]])
+        assert tab.evaluate('done.size')==0
         for n in range(4):
             g=tab.evaluate("n=>extraCutEndpoint(steps[step],n)",n)
-            cut_swipe(tab,g['start'],g['end'])
+            start,end=natural_cut(g,n)
+            touch_cut(tab,session,start,end)
             assert tab.evaluate("done.size")==n+1
             if n<3:
                 assert tab.locator('[data-partial-piece]').count()>=2
@@ -1097,6 +1126,21 @@ with sync_playwright() as p:
             tab.screenshot(path=str(out/('parity-'+label+'-garlic-'+str(n+1)+'.png')))
         tab.locator('[data-prep-stage="prepChicken"]').wait_for(state='visible',timeout=7000)
         assert tab.evaluate("steps[step].type==='prepChicken'")
+        if label=='probinsya':
+            cut_swipe(tab,[180,212],[545,212])
+            wait_game(tab,"steps[step].type==='prepCut'")
+            positions=tab.evaluate('chickenPositions')
+            x,y=positions[0]
+            touch_cut(tab,session,[x,y],[x,y+49])
+            assert tab.evaluate('done.size')==1
+            touch_cut(tab,session,[x,y],[x,y+49])
+            assert tab.evaluate('done.size')==1
+            for i,(x,y) in enumerate(positions[1:],1):
+                touch_cut(tab,session,[x+13,y+30],[x-8,y-34])
+                assert tab.evaluate('done.size')==i+1
+            tab.screenshot(path=str(out/'parity-probinsya-touch-chicken.png'))
+            wait_game(tab,"steps[step].type==='prepSort'")
+        session.detach()
     # Check the known old Adobo checkpoint without discarding its reserved inventory.
     assert parity.evaluate("""()=>{const p=cookCheckpoint(),at=steps.findIndex(t=>t.type==='prepExtraCut'&&t.ingredient==='garlic'),old=steps.map((t,i)=>i===at?{type:'chop',count:4,minutes:0}:t),m=migrateKnownCookCheckpoint({...p,plan:cookPlanKey(old),step:at,done:[0,1],score:5});return m.plan===cookPlanKey(steps)&&m.step===at&&m.done.length===0&&m.score===3&&migrateKnownCookCheckpoint({...p,plan:'deadbeef'}).plan==='deadbeef'}""")
     # Reach the first timed cooking stage through actual gestures, not a stage fixture.

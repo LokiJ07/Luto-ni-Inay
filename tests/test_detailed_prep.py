@@ -39,6 +39,18 @@ with sync_playwright() as p:
         assert page.locator('[data-transfer-source="empty"]').count()==1
         assert page.locator('[data-transfer-target="filled"]').count()==1
     full=False
+    def natural_cut(g,n):
+        a,z=g['start'],g['end']
+        dx,dy=z[0]-a[0],z[1]-a[1]
+        length=math.hypot(dx,dy)
+        ux,uy=dx/length,dy/length
+        vx,vy=uy,-ux
+        start=(a[0]-ux*12+vx*24,a[1]-uy*12+vy*24)
+        end=(z[0]+ux*10-vx*8,z[1]+uy*10-vy*8)
+        return (end,start) if n%2 else (start,end)
+    def guided_swipe(g,n):
+        a,z=natural_cut(g,n) if full else (tuple(g['start']),tuple(g['end']))
+        swipe(a,z)
     def shot(name):page.screenshot(path=str(out/(('full-' if full else '')+name+'.png')))
     def wait_next(old):
         try:
@@ -148,7 +160,7 @@ with sync_playwright() as p:
                     count=page.evaluate('steps[step].count')
                     for i in range(count):
                         cut=page.evaluate('i=>extraCutEndpoint(steps[step],i)',i)
-                        swipe(tuple(cut['start']),tuple(cut['end']))
+                        guided_swipe(cut,i)
                         assert page.evaluate('done.size')==i+1
                     shot(id+'-extra-cut-'+str(old))
                 elif t=='prepAuthenticWait':swipe((400,132),(400,200))
@@ -167,7 +179,7 @@ with sync_playwright() as p:
                         pattern=page.evaluate("(i)=>produceCutPattern(producePlan[recipe][i])",i)
                         for n in range(len(pattern)):
                             g=page.evaluate("([i,n])=>produceStrokeEndpoints(i,n)",[i,n])
-                            swipe(tuple(g['start']),tuple(g['end']))
+                            guided_swipe(g,n)
                             assert page.evaluate("(i)=>prepState.produceStrokes[i]",i)==n+1
                             if n+1<len(pattern):
                                 assert page.evaluate('prepState.produceCuts.length')==i
@@ -185,7 +197,8 @@ with sync_playwright() as p:
                 elif t=='prepPorkCut':
                     shot(id+'-whole-pork')
                     for i,x in enumerate((190,330,470,610)):
-                        swipe((x,190),(x,263))
+                        if full:guided_swipe(page.evaluate("i=>cuttingGuide('prepPorkCut',i)",i),i)
+                        else:swipe((x,190),(x,263))
                         assert page.evaluate('prepState.porkCuts.length')==i+1
                         assert page.locator('[data-separated-pork]').count()==i+1
                         assert page.locator('[data-attached-pork]').count()==3-i
@@ -199,7 +212,9 @@ with sync_playwright() as p:
                     assert page.evaluate('prepState.tamarind')
                     shot(id+'-strained-tamarind')
                 elif t=='prepBananaCut':
-                    for x in (210,400,590):swipe((x,195),(x,270))
+                    for i,x in enumerate((210,400,590)):
+                        if full:guided_swipe(page.evaluate("i=>cuttingGuide('prepBananaCut',i)",i),i)
+                        else:swipe((x,195),(x,270))
                     assert page.evaluate('prepState.produceCuts.length')==3
                     assert page.locator('[data-prep-cut-group]').count()==3
                     for i in range(3):

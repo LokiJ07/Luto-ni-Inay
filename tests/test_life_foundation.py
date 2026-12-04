@@ -928,7 +928,8 @@ with sync_playwright() as p:
         if n==0:
             assert authentic.locator('[data-partial-piece]').count()>=2
             authentic.screenshot(path=str(out/'authentic-sitaw-first-cut.png'))
-    assert authentic.locator('[data-extra-cut-piece="string_beans"]').count()==8
+    # The hidden recipe library now contains illustrations of cut sitaw as well.
+    assert authentic.locator('#scene [data-final-cut-settle] [data-extra-cut-piece="string_beans"]').count()==8
     authentic.screenshot(path=str(out/'authentic-sitaw-cut.png'))
     authentic.close()
     # Capture all eight facing directions using valid saved positions and the actual renderer.
@@ -1029,6 +1030,10 @@ with sync_playwright() as p:
     # Full modes use one authoritative plan. Legacy buttons must not be visible until deliberately expanded.
     assert page.evaluate("""()=>order.length===19&&order.every(id=>{const plan=fullKitchenPlan(id);return plan.length>0&&plan.every(t=>t.loc==='KUSINA'&&!['chop','mince'].includes(t.type))&&JSON.stringify(recipeContract(id,'authentic').inputs)===JSON.stringify(AUTHENTIC_RECIPES[id])})""")
     assert page.evaluate("""()=>{const a=fullKitchenPlan('adobo').find(t=>t.ingredient==='garlic'&&t.type==='prepExtraCut');return a?.count===4&&a.cut==='fine dice'}""")
+    # Audit every complete recipe, not merely Adobo: no duplicated produce cuts, uncontracted produce, or excess non-transfer quantities.
+    assert page.evaluate("""()=>order.every(id=>{const plan=fullKitchenPlan(id),grouped=plan.some(t=>t.type==='prepProduce')?(producePlan[id]||[]).map(v=>v.id.replace(/2$/,'').replace('-','_')):[],counts={};for(const t of plan)if(!t.transferFrom)for(const v of t.ingredients||[])counts[v.id]=(counts[v.id]||0)+v.qty;return grouped.every(k=>AUTHENTIC_RECIPES[id][k])&&plan.filter(t=>t.type==='prepExtraCut').every(t=>!grouped.includes(t.ingredient))&&Object.entries(counts).every(([k,n])=>n<=AUTHENTIC_RECIPES[id][k])&&JSON.stringify(fullJourneyPlan(id))===JSON.stringify(plan)})""")
+    assert page.evaluate("""()=>{const m=fullKitchenPlan('monggo'),k=fullKitchenPlan('kare');return m.some(t=>t.transferFrom==='bean-pot'&&t.ingredients.some(v=>v.id==='water'))&&k.filter(t=>t.transferFrom==='blanch').flatMap(t=>t.ingredients.map(v=>v.id)).sort().join(',')==='banana_blossom,eggplant,pechay,string_beans'}""")
+    assert page.evaluate("""()=>{const old=recipe,saved=cookWait;try{recipe='adobo';cookWait=null;const t={vessel:'pan',destination:'cook'},renderAt=n=>authenticVesselContents(t,540,223,['laurel'],{amounts:{laurel:n},total:n},0);return renderAt(0).includes('data-laurel-state="dry"')&&renderAt(9).includes('data-laurel-state="softening"')&&renderAt(38).includes('data-laurel-state="simmered"')&&dishFood('adobo',400,220,1,true).includes('data-laurel-state="simmered"')}finally{recipe=old;cookWait=saved}}""")
     # Default Cooking Journey must really use measured ingredient shopping and the full cooking plan.
     journey=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     journey.on('pageerror',lambda e:errors.append(str(e)))
@@ -1040,9 +1045,15 @@ with sync_playwright() as p:
     journey.locator('#start').click()
     assert journey.evaluate("supplyList().length===Object.keys(AUTHENTIC_RECIPES.adobo).length&&supplyList().some(r=>r[3]==='peppercorn')&&supplyList().some(r=>r[3]==='soy_sauce')")
     journey.screenshot(path=str(out/'full-journey-adobo-ingredients.png'))
+    garlic=journey.evaluate("supplyList().findIndex(r=>r[3]==='garlic')")
+    journey.locator('[data-source="market"]').click()
+    journey.locator(f'[data-supply="{garlic}"]').click()
+    journey.locator('[data-source="garden"]').click()
+    assert journey.locator(f'[data-supply="{garlic}"]').is_disabled()
+    assert journey.evaluate("i=>collectSupply(i,'garden')===false",garlic)
     journey.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}}""")
     journey.locator('#gather-start').click()
-    assert journey.evaluate("steps[0].type==='water'&&steps[1].type==='harvest'&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
+    assert journey.evaluate("steps.every(t=>t.loc==='KUSINA')&&steps[0].type==='peel'&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
     assert journey.evaluate("JSON.stringify(steps.filter(t=>t.loc==='KUSINA'))===JSON.stringify(fullKitchenPlan('adobo'))")
     assert journey.evaluate("""()=>order.every(id=>JSON.stringify(fullJourneyPlan(id).filter(t=>t.loc==='KUSINA'))===JSON.stringify(fullKitchenPlan(id)))""")
     journey.evaluate("mode='relax'")
@@ -1089,14 +1100,27 @@ with sync_playwright() as p:
                 return
             tab.wait_for_timeout(60)
         raise AssertionError(f"Gameplay transition failed: {condition}; {tab.evaluate('({recipe,step,type:steps[step]?.type,done:[...done],feedback})')}")
-    # Preserve the garden tutorial, then compare actual kitchen swipes in both modes.
+    # Separately choose garden garlic, harvest only those three units, then enter the identical kitchen plan.
+    garden=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
+    garden.on('pageerror',lambda e:errors.append(str(e)))
+    garden.goto(url)
+    garden.locator('#title-play').click()
+    garden.locator('#start').click()
+    garden.evaluate("""()=>{for(const [i,row] of supplyList().entries()){const z=row[3]==='garlic'?'garden':row[1].split('/')[0];document.querySelector('[data-source="'+z+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}}""")
+    assert garden.evaluate("journeyGardenPlots('adobo',basket).join(',')==='garlic,garlic,garlic'")
+    garden.locator('#gather-start').click()
+    assert garden.evaluate("steps[0].type==='water'&&steps[0].count===3&&steps[1].type==='harvest'")
+    assert garden.locator('#scene [data-plant]').count()==3
     for x in (210,400,590):
-        cut_swipe(journey,[132,110],[x,110])
-    wait_game(journey,"steps[step].type==='harvest'")
-    journey.screenshot(path=str(out/'parity-journey-harvest.png'))
+        cut_swipe(garden,[132,110],[x,110])
+    wait_game(garden,"steps[step].type==='harvest'")
+    garden.screenshot(path=str(out/'parity-journey-harvest.png'))
     for x in (210,400,590):
-        cut_swipe(journey,[x,236],[x,145])
-    wait_game(journey,"steps[step].type==='peel'")
+        cut_swipe(garden,[x,236],[x,145])
+    wait_game(garden,"steps[step].type==='peel'")
+    assert garden.evaluate("JSON.stringify(steps.filter(t=>t.loc==='KUSINA'))===JSON.stringify(fullKitchenPlan('adobo'))")
+    garden.close()
+    # Purchased garlic bypasses farming, but its actual preparation is the same in both modes.
     for tab,label in [(journey,'journey'),(parity,'probinsya')]:
         assert tab.evaluate("steps[step].type==='peel'")
         for x in (245,400,555):
@@ -1132,6 +1156,8 @@ with sync_playwright() as p:
         if label=='probinsya':
             cut_swipe(tab,[180,212],[545,212])
             wait_game(tab,"steps[step].type==='prepCut'")
+            assert tab.locator('#scene [data-chicken-body="whole"]').count()==1
+            assert tab.locator('#scene [data-cut-part]').count()==0
             positions=tab.evaluate('chickenPositions')
             x,y=positions[0]
             touch_cut(tab,session,[x,y],[x,y+49])

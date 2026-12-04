@@ -129,9 +129,13 @@ with sync_playwright() as p:
                     assert page.locator('[data-ingredient="whole-chicken"]').count()>=1
                     shot(id+'-whole')
                 elif t=='prepCut':
+                    assert page.locator('#scene [data-chicken-body="whole"]').count()==1
+                    assert page.locator('#scene [data-cut-part]').count()==0
                     for i,(x,y) in enumerate(page.evaluate('chickenPositions')):
                         swipe((x,y),(x,y+49))
                         assert page.evaluate('prepState.cut.length')==i+1
+                        assert page.locator('#scene [data-cut-part]').count()==i+1
+                        assert page.locator('#scene [data-attached-chicken]').count()==4-i
                         if i==0:shot(id+'-cut')
                 elif t=='prepSort':
                     for i,part in enumerate(page.evaluate('chickenParts')):
@@ -195,6 +199,8 @@ with sync_playwright() as p:
                     assert page.evaluate('prepState.produceTrays.length')==3
                     shot(id+'-vegetable-trays')
                 elif t=='prepPorkCut':
+                    assert page.locator('#scene [data-pork-body="whole"]').count()==1
+                    assert page.locator('#scene [data-separated-pork]').count()==0
                     shot(id+'-whole-pork')
                     for i,x in enumerate((190,330,470,610)):
                         if full:guided_swipe(page.evaluate("i=>cuttingGuide('prepPorkCut',i)",i),i)
@@ -273,6 +279,7 @@ with sync_playwright() as p:
                     assert page.evaluate('prepState.unmolded.length')==3
                     shot(id+'-cooling-rack')
                 elif t in ('prepSisigMince','prepBeefCut'):
+                    assert page.locator('#scene [data-ingredient-state="whole-cooked"]').count()==3
                     for x in (210,400,590):swipe((x,195),(x,270))
                     assert page.evaluate('prepState.mincedPork.length' if t=='prepSisigMince' else 'prepState.beefCuts.length')==3
                     shot(id+'-'+t)

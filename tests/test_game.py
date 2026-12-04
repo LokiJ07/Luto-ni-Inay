@@ -594,7 +594,10 @@ with sync_playwright() as p:
     assert page.evaluate('growthFrame')==0
     # Cancelling another pointer must not cancel the active watering gesture.
     page.locator('#relax').click()
+    # Difficulty selection must not overwrite the explicitly chosen preparation mode.
+    assert page.locator('#detailed-prep').get_attribute('aria-pressed')=='false'
     page.locator('#start').click();gather()
+    assert page.evaluate("steps[step].type==='water'")
     page.mouse.move(*coord(132,110));page.mouse.down()
     assert page.evaluate('active!==null')
     page.evaluate("scene.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,bubbles:true}))")

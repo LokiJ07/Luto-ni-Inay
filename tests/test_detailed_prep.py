@@ -42,7 +42,14 @@ with sync_playwright() as p:
     def shot(name):page.screenshot(path=str(out/(('full-' if full else '')+name+'.png')))
     def wait_next(old):
         try:
-            page.wait_for_function("previous => completed || step === previous + 1",arg=old,timeout=7000)
+            from time import monotonic
+            deadline=monotonic()+10
+            while monotonic()<deadline:
+                if page.evaluate("previous => completed || step === previous + 1",old):
+                    break
+                page.wait_for_timeout(60)
+            else:
+                raise AssertionError("Cooking stage did not finish")
         except Exception as exc:
             shot('failure-'+page.evaluate('recipe')+'-'+str(old))
             state=page.evaluate("({recipe,step,type:steps[step]?.type,done:[...done],pending:!!pending,score,mistakes,completed})")

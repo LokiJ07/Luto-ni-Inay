@@ -1039,8 +1039,9 @@ with sync_playwright() as p:
     journey.screenshot(path=str(out/'full-journey-adobo-ingredients.png'))
     journey.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}}""")
     journey.locator('#gather-start').click()
-    assert journey.evaluate("steps.every(t=>t.loc==='KUSINA')&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
-    assert journey.evaluate("JSON.stringify(steps)===JSON.stringify(fullKitchenPlan('adobo'))")
+    assert journey.evaluate("steps[0].type==='water'&&steps[1].type==='harvest'&&steps.some(t=>t.ingredients?.some(v=>v.id==='peppercorn'))&&steps.some(t=>t.type==='prepChicken')")
+    assert journey.evaluate("JSON.stringify(steps.filter(t=>t.loc==='KUSINA'))===JSON.stringify(fullKitchenPlan('adobo'))")
+    assert journey.evaluate("""()=>order.every(id=>JSON.stringify(fullJourneyPlan(id).filter(t=>t.loc==='KUSINA'))===JSON.stringify(fullKitchenPlan(id)))""")
     journey.evaluate("mode='relax'")
     assert journey.evaluate("""()=>{const p=authenticSteps('inasal',detailedSteps('inasal',true).filter(t=>t.loc==='KUSINA'),'authentic'),g=p.map((t,i)=>[t,i]).filter(([t])=>t.type==='grill');return g.length===2&&g[0][0].minutes===15&&g[1][0].minutes===15&&p.slice(g[0][1]+1,g[1][1]).some(t=>t.type==='baste')}""")
     # Enter both modes normally and actually peel/cut garlic with pointer gestures.
@@ -1053,11 +1054,27 @@ with sync_playwright() as p:
     ui(parity,'#life-stock-cook').click()
     ui(parity,'[data-life-authentic-recipe="adobo"]').click()
     assert parity.evaluate("lifeFoundation.snapshot().cookJob.variant==='authentic'")
-    assert parity.evaluate("JSON.stringify(steps)")==journey.evaluate("JSON.stringify(steps)")
+    assert parity.evaluate("JSON.stringify(steps)")==journey.evaluate("JSON.stringify(steps.filter(t=>t.loc==='KUSINA'))")
     def cut_swipe(tab,a,b):
         def point(p):
             return tab.evaluate("""([x,y])=>{const q=scene.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(scene.getScreenCTM());return [r.x,r.y]}""",p)
         tab.mouse.move(*point(a));tab.mouse.down();tab.mouse.move(*point(b),steps=8);tab.mouse.up()
+    def wait_game(tab,condition):
+        from time import monotonic
+        deadline=monotonic()+10
+        while monotonic()<deadline:
+            if tab.evaluate(condition):
+                return
+            tab.wait_for_timeout(60)
+        raise AssertionError(f"Gameplay transition failed: {condition}; {tab.evaluate('({recipe,step,type:steps[step]?.type,done:[...done],feedback})')}")
+    # Preserve the garden tutorial, then compare actual kitchen swipes in both modes.
+    for x in (210,400,590):
+        cut_swipe(journey,[132,110],[x,110])
+    wait_game(journey,"steps[step].type==='harvest'")
+    journey.screenshot(path=str(out/'parity-journey-harvest.png'))
+    for x in (210,400,590):
+        cut_swipe(journey,[x,236],[x,145])
+    wait_game(journey,"steps[step].type==='peel'")
     for tab,label in [(journey,'journey'),(parity,'probinsya')]:
         assert tab.evaluate("steps[step].type==='peel'")
         for x in (245,400,555):
@@ -1080,6 +1097,38 @@ with sync_playwright() as p:
             tab.screenshot(path=str(out/('parity-'+label+'-garlic-'+str(n+1)+'.png')))
         tab.locator('[data-prep-stage="prepChicken"]').wait_for(state='visible',timeout=7000)
         assert tab.evaluate("steps[step].type==='prepChicken'")
+    # Check the known old Adobo checkpoint without discarding its reserved inventory.
+    assert parity.evaluate("""()=>{const p=cookCheckpoint(),at=steps.findIndex(t=>t.type==='prepExtraCut'&&t.ingredient==='garlic'),old=steps.map((t,i)=>i===at?{type:'chop',count:4,minutes:0}:t),m=migrateKnownCookCheckpoint({...p,plan:cookPlanKey(old),step:at,done:[0,1],score:5});return m.plan===cookPlanKey(steps)&&m.step===at&&m.done.length===0&&m.score===3&&migrateKnownCookCheckpoint({...p,plan:'deadbeef'}).plan==='deadbeef'}""")
+    # Reach the first timed cooking stage through actual gestures, not a stage fixture.
+    cut_swipe(journey,[180,212],[545,212])
+    wait_game(journey,"steps[step].type==='prepCut'")
+    for x,y in journey.evaluate('chickenPositions'):
+        cut_swipe(journey,[x,y],[x,y+49])
+    wait_game(journey,"steps[step].type==='prepSort'")
+    for i,part in enumerate(journey.evaluate('chickenParts')):
+        use=journey.evaluate('p=>usePart(recipe,p)',part)
+        cut_swipe(journey,[150+i*125,143],[235 if use else 565,267])
+    wait_game(journey,"steps[step].type==='prepAuthentic'")
+    while not journey.evaluate('steps[step].minutes>0'):
+        previous=journey.evaluate('step')
+        for i in range(journey.evaluate('steps[step].count')):
+            cut_swipe(journey,[172,156+i*74],[540,223])
+        wait_game(journey,f'step==={previous+1}')
+    assert journey.evaluate('steps[step].minutes')==5
+    before=journey.evaluate('lifeFoundation.snapshot().minute')
+    for i in range(journey.evaluate('steps[step].count')):
+        cut_swipe(journey,[172,156+i*74],[540,223])
+    wait_game(journey,'!!cookWait')
+    journey.locator('[data-life-heat="off"]').click()
+    elapsed=journey.evaluate('cookWait.elapsed')
+    journey.wait_for_timeout(350)
+    assert journey.evaluate('cookWait.elapsed')==elapsed
+    journey.screenshot(path=str(out/'parity-journey-heat-paused.png'))
+    journey.locator('[data-life-heat="ideal"]').click()
+    wait_game(journey,'!!cookWait&&cookWait.elapsed>0')
+    journey.screenshot(path=str(out/'parity-journey-browning.png'))
+    wait_game(journey,'!cookWait')
+    assert journey.evaluate('lifeFoundation.snapshot().minute')==before
     parity.close()
     journey.close()
     # Schema 17 migration: new supplies start at zero, changed old reservations returned intact.

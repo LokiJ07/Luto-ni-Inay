@@ -1,18 +1,18 @@
-# Luto ni Inay — v3.0.0
+# Luto ni Inay — v5.0.0-rc1 (release candidate)
 
-An original offline Filipino cooking and family-life game, developed by LokiJ07. Grow ingredients, gather supplies from the farm and palengke, cook 19 Filipino dishes, unlock recipe cards, and share meals with six family characters. Includes six story chapters, celebrations, a persistent home garden, household savings, a day/night home cycle, optional daily challenges, and original local SVG art and instrumental audio.
+Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
-## Play and build
+## Play and test
 
-- Browser: open `app/src/main/assets/index.html` in a modern browser.
-- Android: download the debug APK artifact from a successful Android CI run for testing. Android 6.0+; package `ph.lutonii.inay`.
-- iPhone/iPad: iOS 16+ native WKWebView shell; CI provides an unsigned development build and simulator app, not an installable signed IPA.
-- The game is fully offline; local saves remain on the device. No cloud sync or real-money purchases.
-- Recipes and growth times are simplified for gameplay, not real-world cooking or farming instructions.
+- Browser: open `app/src/main/assets/index.html` locally.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 50. Debug and production signing certificates are not interchangeable.
+- iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
+- Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
+- Game quantities and recipes are simplified, not real-world instructions.
 
-## Release status
+## Candidate status
 
-The RC8 feature baseline passed Android and iOS CI and was merged. Version 3.0.0 is a feature-frozen release candidate; final version CI, physical-device QA, production signing and distribution are separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md). Do not present debug or unsigned packages as a production release.
+This is a test candidate, not a certified v5.0 release. The v4.9 head passed both platform CI workflows. Exact candidate CI, production signing, upgrade tests, physical-device performance and visual acceptance remain separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md) and [v5 plan](docs/V5_MASTER_DEVELOPMENT_PLAN.md). Procedural artwork, legacy/life save reconciliation, cinematic scenes and further planned gameplay remain incomplete.
 
 The changelog below preserves earlier development history.
 

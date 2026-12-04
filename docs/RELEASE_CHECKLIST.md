@@ -1,25 +1,78 @@
-# Luto ni Inay 3.0 release gate
+# v5.0.0-rc1 release gate
 
-## Automated checks
-- Android: all 19 recipes, story finale/replay, farm/pantry economy, growth, home clock, gestures, responsive layouts and old save keys. Verify debug APK, package assets and no INTERNET permission.
-- iOS: device compile, asset integrity, native simulator launch and local save persistence. Verify unsigned app and icon; do not describe simulator smoke as full physical-device QA.
-- Browser: capture actual cooking and environment screenshots; ensure no unexpected external resource requests.
-- Merge only when the exact candidate commit passes both platform CI workflows.
+## Verified baseline
+- v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.
+- Candidate Android 5.0.0-rc1 / code 50; iOS 5.0.0 / build 50. Preserve package/bundle ID ph.lutonii.inay and save keys.
 
-## Real device checks (not yet certified)
-- Android small and large phones: installation, gesture accuracy, back navigation, sound, airplane mode, app resume, memory/heat, saved progress after upgrade.
-- iPhone and iPad on supported iOS: safe area, both landscape orientations, touch, audio after interruptions, local save persistence after signed update, offline launch.
-- Review all 19 dishes and art, soundtrack volume and legibility. No measured FPS claim without device data.
+## Automated candidate gates
+- Fullscreen baseline 6a8d426: Android 46801117887 and iOS 46801117983 passed. Mobile immersion 5ab9e21: Android 46803285382 and iOS 46803285391 passed. Visual refinement includes extended decorative terrain, material shading, cached palm crowns, window details, raw pork correction and local browser render comparison. Exact-head CI and real-device acceptance remain required. Procedural art is not yet final.
+- Exact-head Android and iOS CI green; debug signature, package asset integrity and offline manifest.
+- All 19 cooking recipes / 25 transaction variants, legacy modes, life save migration, backup slots, malformed saves, farming, inventory conservation, business and story gates, collision, input and screenshots.
+- Native iOS simulator launch and persistence. Unsigned device archive is not a production IPA.
 
-## Production signing
-- Android: run **Sign Android release** with the existing repository-owned keystore secrets; retain the same package ID and key for upgrades. Do not publish unsigned or debug builds as production.
-- iOS: generate the project (see README), choose the owner's Apple development team, configure provisioning, archive, validate and distribute using TestFlight or App Store Connect. Simulator and unsigned device archives are not installable iPhone IPAs.
-- Complete store privacy/disclosure, screenshots, metadata and review requirements before public store submission. No signing secrets should appear in logs or source.
-- Never delete previous releases or overwrite player saves. Local saves are platform-specific, not cloud-synced.
+## Required real-device acceptance (not verified)
+- Backup life progress before installation; retain existing installation if signer differs. Uninstalling can erase local progress.
+- Upgrade from v4 with matching signer, clean install, airplane mode, lifecycle, sound, all regions, both cooking modes, long sessions and HUD on target Android; signed iOS update and landscape checks separately.
+- Review real screenshots and gameplay, procedural sprites, cooking animations, cinematic scenes and audio. No measured FPS claim without device measurements.
+- Resolve remaining plan gaps: shared legacy/life save and economy, genuine seamless streaming, new regional recipes, richer NPC schedules, completed art benchmark and physical QA.
 
-## Final candidate handoff
+## Signing and distribution
+- Production Android signing requires original owner-controlled keystore and matching certificate. Credential availability unverified; no replacement key authorized. Debug APK is a test package only.
+- iOS production signing requires owner Apple team and provisioning.
+- Merge only after exact-head CI, accepted QA and release decisions. No stable tag or official production release until release gates are resolved.
 
-- RC8 baseline: commit 3e205ccf3758e6f25352444f94f0818c45d457e3 passed Android run 46410118056 and iOS run 46410117954; merged into main as 970e584e297517b77dc8834941d3869e046b22de.
-- Final version: Android 3.0.0 / code 32; iOS 3.0.0 / build 32. Same package/bundle ID and save keys. No new gameplay features.
-- After final candidate CI is green and merged, the repository owner can open Actions > Sign Android release > Run workflow > main. Existing release-key credentials are required; their presence is not verified. Never substitute a new key without checking upgrade compatibility.
-- A signed release is not certified until physical-device QA and signing verification are completed. Do not publish a debug build or unsigned iOS archive as production.
+## Living Province implementation
+- Visual baseline eb134df: Android 46821648399 and iOS 46821648460 passed. Visual acceptance remains open.
+- New outdoor gathering and fishing stations, finite per-day catches, chilled fish inventory, sale ledger and optional carinderia closure. Additional work on expanded livestock, NPC stories, dynamic economy and business automation remains required. New revision needs exact-head CI and device review.
+
+## Botanical artwork refinement
+- Living Province correction 4ff0145: Android 46832962200 and iOS 46832962189 passed.
+- Distinct procedural foliage silhouettes for 19 crop types; shared garden and gathering artwork, recognizable produce and botanical atlas regression. Stylized approximations, not a field identification guide. Reference: https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/ ; https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/eggplant/ ; https://plants.ces.ncsu.edu/plants/cucurbita-maxima/ ; https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/papaya/ ; https://ati2.da.gov.ph/ati-4b/content/sites/default/files/2022-12/calamansi_final.pdf ; https://hvcdp.da.gov.ph/wp-content/uploads/2022/05/Indigenous-Vegetables-Guide.pdf . Exact-head CI and visual review pending.
+
+## Shared progression bridge (schema 14)
+- Baseline 887a815: Android 46896579343 and iOS 46896579450 passed before the bridge.
+- Schema 14 preserves schema 13 raw backup and migrates the shared recipe journal without retroactive cash grants. Historical legacy score/quality keys seed one known completion, not an invented historical meal count.
+- Both modes contribute to recipe completion/mastery; the shared journal is included in life backups. A first newly completed teaching recipe grants up to 1,000 centavos to the persistent wallet once, with no reward for migrated completions, life-cooked recipes, or replay. Teaching supplies and legacy household savings remain separate. No wholesale currency or stock conversion.
+- Remaining dual-mode work: legacy family/occasion/story achievements and all settings in a single profile; unified legitimate household economy migration; replay/restore UX and full device upgrade QA. Exact-head CI required for this bridge.
+
+## Permanent legacy achievement bridge (schema 15)
+- Schema 14 baseline 9ece75c: Android 46902009965 and iOS 46902009708 passed.
+- Schema 15 adds validated family meal memories, legacy celebration dish records and completed legacy chapter count to profile backups. Existing local legacy keys are retained and mirrored. Restoring an older life slot retains already earned legacy achievements; dated life calendar events remain separate. No money or stock granted for importing achievements.
+- Regression covers migration backup, invalid keys, idempotence, reload and slot restore. Exact-head CI and actual device upgrade acceptance pending. Full legacy household economy and settings reconciliation remain open.
+
+## Persistent kitchen heat and pause update
+- Baseline 8ec3508 passed Android 47031493624 and iOS 47031493635. New candidate implements four accessible heat presets for timed thermal stages, low heat at half game progress, off without progress, bounded quality loss for overheating, and explicit save & exit preserving reservations and checkpoints. Cold assembly, soaking, marinade and cooling are not penalized. Heat settings are simulated, not real temperatures.
+- Regression adds viewport bounds at 873×393, 393×873 and 800×360; actual control clicks, world-time/progress conservation, pause/resume and high/ideal heat screen captures. Exact candidate CI and physical-device acceptance remain required.
+
+## Living world and family overhaul
+- Baseline badbcb4 passed Android 47033916118 and iOS 47033916078. New candidate uses collision-checked, cached visibility routes, bounded catch-up movement and movement-facing for NPCs. Six family members follow exclusive indoor/outdoor rosters with time and weather, indoor depth sorting and activity animations. Nearby family conversation adds a once-per-day persistent family bond; optional field remains compatible with schema 17. Existing cooking requests and household economy are unchanged.
+- Tests cover all six residents across seven weather days, path around a blocked building, actual night interior conversation, daily reward cap, and reload. Region changes still use scheduled placement and existing focus transitions; no genuine seamless streaming claimed. Exact-head CI and phone review remain open.
+
+## Material, cast and cookware visual pass
+- Baseline 82b363e passed Android 47040420938 and iOS 47040421152. New candidate adds distinct authored SVG stockpot, wok, llanera, ceramic mixing bowls, glass toppings and liquid surfaces. Cooked whole-chicken portions preserve prepared part silhouettes; blanching effects respect the live heat control. Region palettes and baked ground texture, attached roof fascia/gutters and differentiated family garments/hair/age details enhance the existing Canvas2D renderer without changing collision geometry.
+- Regression verifies nine distinct cookware profiles, serving glass topping art, and the world visual pass marker, while existing thermal and world capture tests remain. Actual screenshot inspection, device performance and exact-head CI are still required; these are procedural authored graphics, not a fully hand-painted asset replacement.
+
+## Province expansion
+- Baseline b379dfe passed Android 47043820978 and iOS 47043821092. Added three reusable optional garden plots with six crop types, fictional dry/rainy seasons, rain-assisted growth, seasonal harvest bonus, and limited offline growth. New optional daily animal care tasks can grant one extra egg or milk after existing care. Added two reachable gathering stations for roots and greens, with ordinary daily collection limits and inventory/ledger integration. Existing three starter plots and legacy save schema 17 remain unchanged. Balancing is provisional; no real-world agronomy claims.
+- Regression exercises seasonal planting/watering/harvest, bonus duplication prevention, persisted reload, and actual garden and livestock controls with capture. Physical-device and exact-head CI remain open.
+
+## Gameplay expansion and long-term goals
+- Baseline 11593bd passed Android 47048872491 and iOS 47048872478. Added four selectable carinderia menu sets, configurable opening/closing hours, current service menu persistence, customer preference labels and a business settings screen. Existing saved orders retain their original offer validation and fixed payouts. New orders cannot start outside service hours; reserved orders can finish.
+- Added authentic-only regional mastery for three existing dishes (two completions and 80% best quality), eight optional non-monetary lifetime keepsakes, and three optional annual celebration preparation tasks. Expanded plots count toward the story harvest gate. Authentic completion counters start with this version, not inferred from old saves. No new recipes, dynamic pricing, automated staff, or physical celebration decoration changes claimed.
+- Added regression for invalid hours, menu persistence across service days, out-of-hours order gate, optional preparation and reload, plus real menu/settings interaction captures. Exact-head CI and physical-device checks remain open.
+
+## Final QA candidate and verified build handoff
+- Exact baseline da944b82ca3b55ea8db7f08ccf6b3f246feb0926: Android 47051960798 (foundation, game, detailed prep, gameplay captures, Gradle, debug APK v1/v2 signature and offline manifest passed); iOS 47051960829 (unsigned device compile, native iPhone 17 Pro simulator offline launch and persistence passed). Android debug artifact 15694620190, gameplay preview 15693522090; iOS development artifact 15694121954. These artifacts belong to the baseline, not the new QA commit.
+- Final QA patch: new management screens use fixed header/back and footer with bounded internal content scrolling; expanded plot illustrations represent seed/watered/sprout/growing/ready stages instead of displaying mature produce immediately. NPC movement considers still-unprocessed prior actors and reports pairwise foot collision status. Regression covers four small mobile viewport sizes, all six expanded crop stage profiles, and NPC-to-NPC separation. No new schema or gameplay economy changes.
+- Release status: pending exact-head CI and actual screenshot inspection plus physical-device acceptance. Prior debug signer verified by CI, not confirmed to match installed v4; Android production key and iOS signing remain unverified. Do not merge or label stable yet. CI reports Node 20 action deprecation warnings, and Android JAR metadata signature warning; neither failed baseline build. Existing wider plan gaps remain (hand-painted assets, real streaming, new regional dishes, unified economy, automation, dynamic prices).
+
+## Cooking accuracy correction after player feedback
+- Exact QA baseline 3c8927e passed both platforms, but user acceptance identified inaccurate cooking. Tortang Talong is now a single mandatory whole-eggplant workflow in quick, detailed, challenge and persistent modes: grill whole, cool, peel charred skin, flatten with stem intact, crack/whisk eggs, add salt and pepper, coat, heat oil, individually load and fry, individually flip and finish, serve. Persistent simulated waits total 23 minutes. Distinct whole raw/charred/peeled art and first/second side frying visuals replace generic cut shapes. References: https://www.kawalingpinoy.com/tortang-talong/ and https://panlasangpinoy.com/filipino-vegetable-food-eggplant-omelet-tortang-talong-recipe/ .
+- Final authentic simmer for measured pan/soup recipes uses the actual accumulated ingredients rather than replacing them with a generic dish. Legacy quick and classic contracts remain explicitly labeled; all 19 dishes still require culinary acceptance and full-flow review. The older checkpoint plan hash intentionally restarts incompatible torta prep with reservation intact. New actual gesture tests in quick and detailed paths and cross-mode order assertion; exact-head CI and visual inspection pending. No merge or production release.
+
+## Default measured recipe journey and inasal correction
+- Complete ingredients now defaults on for relaxed detailed Cooking Journey, independent of persistent inventory. Every recipe gathers its measured ingredient contract through teaching shopping, then runs the same measured preparation plan used in the persistent kitchen. Legacy detailed and quick practice remain explicitly selectable; existing teaching balances and pantry packs are not converted. Teaching mode does not advance the persistent day clock. New test launches actual Adobo shopping and verifies measured stage plan; legacy detailed tests explicitly select legacy practice.
+- Chicken inasal detailed and authentic flows now split grilling into first and second sides (15+15 game minutes), with annatto basting between them and intermediate partial-grill art. Reference: https://www.kawalingpinoy.com/chicken-inasal/ . Other recipe-specific process and continuity issues remain under review; no assertion of culinary validation of all 19. Latest exact-head tests pending.
+
+## All-recipe culinary audit
+- See docs/RECIPE_CULINARY_AUDIT.md for 19 recipe sources and household-variant acceptance criteria. New measured stock catalog and chronological stages; schema 18 migration preserves older raw saves and returns changed pending authentic reservations. Android 47064545811 failed the generic torta replay test; corrected the missing test handlers. Exact-head CI pending; no merge or production APK claimed.

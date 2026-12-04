@@ -73,7 +73,10 @@ with sync_playwright() as p:
     assert page.locator('.instruction').is_hidden()
     assert page.locator('.bar').is_hidden()
     assert page.locator('.map-layout .recipe-library').count()==1
-    assert page.locator('.map-layout nav.map-shortcuts button').count()==9
+    # Verify every original shortcut plus the intentional v4.1 life-mode entry.
+    shortcut_ids=page.locator('.map-layout nav.map-shortcuts button').evaluate_all('els=>els.map(e=>e.id)')
+    assert len(shortcut_ids)==10 and set(shortcut_ids)=={'title-home','living-home-link','life-link','household','legacy','events','family','book','tools','decor'}
+    assert page.locator('#life-link').is_visible() and page.locator('#life-link').is_enabled()
     page.screenshot(path=str(ui_art/'recipe-map.png'))
     page.screenshot(path=str(art/'recipe-map.png'))
     assert page.locator('#relax').get_attribute('aria-pressed')=='true'
@@ -104,7 +107,14 @@ with sync_playwright() as p:
     assert page.locator('#basket-count').inner_text().startswith('0/3')
     assert page.evaluate("collectSupply(0,'store')") is False
     page.locator('[data-source="market"]').click()
-    assert page.locator('.supply-art [data-environment-prop="produce-crate"]').count()==5
+    assert page.locator('[data-shop-scene="market"]').is_visible()
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="chicken"][data-shop-state="dressed"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="pork"][data-shop-state="raw-slab"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="egg"][data-shop-state="whole"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="tomato"][data-shop-state="whole"]').count()==1
+    assert page.locator('[data-shop-scene="market"] [data-shop-item="eggplant"][data-shop-state="whole"]').count()==1
+    market_items = page.locator('[data-shop-scene="market"] [data-shop-item]').evaluate_all("(nodes) => nodes.map(node => node.dataset.shopItem)")
+    assert sorted(market_items) == sorted(['tomato','eggplant','squash','malunggay','kangkong','calamansi','cabbage','saba','okra','chicken','pork','shrimp','egg']), market_items
     page.screenshot(path=str(art/'market.png'))
     page.screenshot(path=str(env_art/'market.png'))
     page.locator('[data-supply="0"]').click()
@@ -146,6 +156,17 @@ with sync_playwright() as p:
     assert page.locator('.instruction').is_visible()
     assert page.locator('.bar').is_visible()
     page.screenshot(path=str(ui_art/'cooking-hud.png'))
+    # Portrait cooking HUD fits without page scroll, with full-size touch targets.
+    original_size=page.viewport_size
+    for width,height in [(320,568),(390,844),(412,915)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1&&['hint','sound','music','menu'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})"""), (width,height)
+        assert page.locator('#portrait-lesson').is_visible() and page.locator('#portrait-progress').is_visible()
+        assert page.locator('#scene').get_attribute('viewBox')=='0 0 800 360' # retain watering can AND rake
+        page.locator('#portrait-dots span').nth(2).wait_for(state='visible')
+        assert page.locator('#portrait-dots span').count()==3
+        page.screenshot(path=str(ui_art/f'cooking-hud-{width}x{height}.png'))
+    page.set_viewport_size(original_size)
     assert page.locator('.garden-life').count()==1
     assert page.evaluate('ambience!==null')
     assert page.evaluate("ambienceKey==='garden'")
@@ -154,6 +175,7 @@ with sync_playwright() as p:
     assert page.evaluate("thermalSurface(400,219,85).split('surface-bubble').length>thermalSurface(400,219,25).split('surface-bubble').length")
     def adjust_heat(wrong_first=False):
         wait_step('Ayusin ang apoy')
+        assert page.evaluate('!fullJourneyTimedRun()') # quick practice must never inherit full recipe timers
         assert page.evaluate('heat')==0
         if wrong_first:
             swipe((200,298),(600,298))
@@ -201,7 +223,17 @@ with sync_playwright() as p:
     assert page.locator('.kitchen-life').count()==1
     ingredient_art=ROOT/'gameplay-preview'/'ingredient-art';ingredient_art.mkdir(parents=True,exist_ok=True)
     def check_cut(name,shot):
+        portrait_check=shot=='garlic-cut'
+        if portrait_check:
+            old=page.viewport_size
+            page.set_viewport_size({'width':390,'height':844})
+            page.locator('#scene[viewBox="78 70 644 275"]').wait_for(state='visible')
         swipe((280,165),(280,275))
+        if portrait_check:
+            assert page.locator('#portrait-dots .done').count()==1
+            page.screenshot(path=str(ui_art/'portrait-cutting-action.png'))
+            page.set_viewport_size(old)
+            page.locator('#scene[viewBox="0 0 800 360"]').wait_for(state='visible')
         assert page.locator('[data-slice="0"][data-cut="split"] [data-ingredient="'+name+'"][data-ingredient-state="cut"]').count()==2
         assert page.locator('[data-slice="1"][data-cut="whole"]').count()==1
         page.wait_for_timeout(400)
@@ -294,21 +326,38 @@ with sync_playwright() as p:
             for x in (245,400,555):swipe((x-35,245),(x+45,245))
         wait_step(fourth)
         if torta:
+            # Whole eggplants cool before peeling; each later phase is verified below.
+            for x in (210,400,590):swipe((x,150),(x,245))
+            wait_step('Balatan ang inihaw na talong')
             for x in (245,400,555):swipe((x-35,245),(x+45,245))
+            wait_step('Laparin ang inihaw na talong')
+            for x in (210,400,590):swipe((x,177),(x,249))
+            wait_step('Basagin ang itlog sa mangkok')
+            for x in (105,145,185):swipe((x,210),(440,230))
         else:
             check_cut({'tinola':'papaya','pinakbet':'squash'}[recipe],recipe+'-cut')
         wait_step(fifth)
         if torta:
-            gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
+            for _ in range(4):swipe((335,219),(465,219))
+            wait_step('Timplahan ang binating itlog')
+            for y in (156,230):swipe((172,y),(540,223))
+            wait_step('Isawsaw ang talong')
+            for x in (108,160,212):swipe((x,210),(540,215))
         else:
             swipe((118,175),(540,215));swipe((118,275),(540,215))
         wait_step(sixth)
         if torta:
-            swipe((118,175),(540,215));swipe((118,275),(540,215))
+            adjust_heat()
+            wait_step('Painitin ang mantika')
+            swipe((172,156),(540,223))
+            wait_step('Iprito ang unang bahagi')
+            for x in (210,400,590):swipe((x,135),(x,220))
         else:
             for y in (155,229,303):swipe((125,y),(540,215))
-        adjust_heat();wait_step(seventh)
-        if torta: swipe((400,240),(400,140))
+            adjust_heat()
+        wait_step(seventh)
+        if torta:
+            for x in (210,400,590):swipe((x,240),(x,140))
         else: gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
         wait_step(last)
         swipe((230,215),(600,211));wait_step('Masarap! ★★★')
@@ -318,7 +367,7 @@ with sync_playwright() as p:
         if recipe=='tinola':assert page.locator('#scene [data-food="tinola"] [data-ingredient="papaya"]').count()>0
         if recipe=='pinakbet':assert page.locator('#scene [data-food="pinakbet"] [data-ingredient="squash"]').count()>0
         capture_dish(recipe)
-    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang talong','Balatan ang talong','Batihin ang itlog','Ilagay ang talong at itlog','Baliktarin ang torta','Ihain ang torta',19,True)
+    run_new('torta','Diligan ang talong','Anihin ang talong','Ihawin ang buong talong','Palamigin ang inihaw na talong','Batihin ang itlog','Ayusin ang apoy','Baliktarin ang bawat torta','Ihain ang torta',19,True)
     run_new('tinola','Diligan ang sangkap','Anihin ang sangkap','Hugasan ang papaya at dahon','Hiwain ang papaya','Igisa ang luya at manok','Idagdag ang sabaw at gulay','Pakuluan ang tinola','Ihain ang tinola',22)
     run_new('pinakbet','Diligan ang pinakbet','Anihin ang pinakbet','Hugasan ang gulay para sa pinakbet','Hiwain ang kalabasa','Igisa ang bawang at kamatis','Ilagay ang gulay at bagoong','Haluin ang pinakbet','Ihain ang pinakbet',22)
     page.locator('#menu').click();page.locator('#start').click();gather()
@@ -347,6 +396,14 @@ with sync_playwright() as p:
     assert 'Sampalok' in page.locator('.recipe-entry').nth(1).inner_text() or 'sampalok' in page.locator('.recipe-entry').nth(1).inner_text()
     page.locator('#bookback').click()
     for id in ('start','sinigang','torta','tinola','pinakbet'):assert page.locator('#'+id).is_enabled()
+    # Fullscreen recipe navigation must retain the global game controls.
+    prior_viewport=page.viewport_size
+    for w,h in [(360,800),(873,393),(1024,600)]:
+        page.set_viewport_size({'width':w,'height':h})
+        for control in ('hint','sound','music','menu'):
+            box=page.locator('#'+control).bounding_box()
+            assert box and box['x']>=0 and box['y']>=0 and box['x']+box['width']<=w+1 and box['y']+box['height']<=h+1,(control,w,h,box)
+    page.set_viewport_size(prior_viewport)
     page.locator('#hint').click();assert page.locator('#hint').get_attribute('aria-pressed')=='false'
     if not os.getenv('INJECT_HTML'):
         page.reload();enter_title()
@@ -433,13 +490,28 @@ with sync_playwright() as p:
                 for x in (210,400,590):swipe((x-44,220),(x+44,220))
             elif kind=='leafFill':
                 for y in (175,275):swipe((118,y),(540,215))
-            elif kind=='flip':swipe((400,240),(400,140))
+            elif kind=='prepTortaCool':
+                for x in (210,400,590):swipe((x,150),(x,245))
+            elif kind=='prepFlatten':
+                for x in (210,400,590):swipe((x,177),(x,249))
+            elif kind=='prepEgg':
+                for x in (105,145,185):swipe((x,210),(440,230))
+            elif kind=='prepWhisk':
+                for _ in range(4):swipe((335,219),(465,219))
+            elif kind=='prepAuthentic':
+                for i in range(s['count']):swipe((172,156+i*74),(540,223))
+            elif kind=='prepCoat':
+                for x in (108,160,212):swipe((x,210),(540,215))
+            elif kind=='prepTortaLoad':
+                for x in (210,400,590):swipe((x,135),(x,220))
+            elif kind=='flip':
+                for x in (210,400,590):swipe((x,240),(x,140))
             elif kind=='steam':swipe((400,90),(400,180))
             elif kind=='serve':swipe((230,215),(600,211))
             else:raise AssertionError(kind)
         wait_step('Masarap! ★★★')
         assert page.locator('#quality').inner_text()=='Accuracy: 100% · 0 retry attempts'
-        assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(sum(s['count'] for s in data))
+        assert page.evaluate("(id)=>localStorage.getItem(recipes[id].key)",id)==str(page.evaluate('recipes[recipe].steps.reduce((n,t)=>n+t.count,0)') if id=='torta' else sum(s['count'] for s in data))
         if id=='binignit':
             for name in ('sweet-potato','ube','banana','jackfruit'):
                 assert page.locator('#scene [data-food="binignit"] [data-ingredient="'+name+'"]').count()>0
@@ -523,7 +595,10 @@ with sync_playwright() as p:
     assert page.evaluate('growthFrame')==0
     # Cancelling another pointer must not cancel the active watering gesture.
     page.locator('#relax').click()
+    # Difficulty selection must not overwrite the explicitly chosen preparation mode.
+    assert page.locator('#detailed-prep').get_attribute('aria-pressed')=='false'
     page.locator('#start').click();gather()
+    assert page.evaluate("steps[step].type==='water'")
     page.mouse.move(*coord(132,110));page.mouse.down()
     assert page.evaluate('active!==null')
     page.evaluate("scene.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,bubbles:true}))")
@@ -608,6 +683,7 @@ with sync_playwright() as p:
     if not os.getenv('INJECT_HTML'):page.reload();enter_title()
     assert page.evaluate("homeChoice('garden')==='herbs' && homeChoice('kitchen')==='ceramics'")
     # Fixture high-memory profiles for later cosmetic milestones (not real earned rewards).
+    real_memories=page.evaluate("JSON.stringify(familyRecords)")
     page.evaluate("Object.entries(family).forEach(([p,f])=>f.favorites.forEach(id=>familyRecords[requestKey(p,id)]=true))")
     for slot,id in [('garden','trellis'),('garden','orchard'),('kitchen','window'),('kitchen','heirloom')]:
         assert page.evaluate("([slot,id])=>equipHome(slot,id)",[slot,id])
@@ -623,6 +699,8 @@ with sync_playwright() as p:
         page.locator('#menu').click()
     assert page.evaluate("equipHome('garden','classic')")
     assert page.evaluate("homeChoice('garden')")== 'classic'
+    page.evaluate("(raw)=>{familyRecords=JSON.parse(raw)}",real_memories)
+    assert page.evaluate("memoryCount()") == 2
     # Real multi-dish celebration, persistence, replay and no family-memory cross-credit.
     event_preview=ROOT/'gameplay-preview'/'celebrations';event_preview.mkdir(parents=True,exist_ok=True)
     page.locator('#events').click()
@@ -752,9 +830,17 @@ with sync_playwright() as p:
     page.locator('#title-home').click()
     assert page.locator('#title-play').is_visible()
     enter_title()
-    # v2.2: actual feed/collect, earned savings, storage purchase and cancel-safe use.
-    assert page.evaluate('household.coins > 0')
+    # Cooking lessons do not mint personal income. Earn savings by harvesting a real garden crop.
+    assert page.evaluate('household.coins === 0')
     page.locator('#household').click()
+    page.locator('#open-garden').click()
+    page.locator('[data-plot="0"]').click()
+    page.locator('[data-plot="0"]').click()
+    page.locator('.home-plot[data-plot-stage="ready"]').first.wait_for(timeout=15000)
+    page.locator('[data-plot="0"]').click()
+    assert page.evaluate('household.coins === 8')
+    page.locator('#garden-back').click()
+    # Actual feed/collect, earned savings, storage purchase and cancel-safe use.
     page.locator('[data-house-zone="farm"]').click()
     for _ in range(3): page.locator('#feed-hen').click()
     assert page.locator('#collect-egg').is_enabled()

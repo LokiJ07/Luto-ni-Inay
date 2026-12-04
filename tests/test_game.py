@@ -830,9 +830,17 @@ with sync_playwright() as p:
     page.locator('#title-home').click()
     assert page.locator('#title-play').is_visible()
     enter_title()
-    # v2.2: actual feed/collect, earned savings, storage purchase and cancel-safe use.
-    assert page.evaluate('household.coins > 0')
+    # Cooking lessons do not mint personal income. Earn savings by harvesting a real garden crop.
+    assert page.evaluate('household.coins === 0')
     page.locator('#household').click()
+    page.locator('#open-garden').click()
+    page.locator('[data-plot="0"]').click()
+    page.locator('[data-plot="0"]').click()
+    page.locator('.home-plot[data-plot-stage="ready"]').first.wait_for(timeout=15000)
+    page.locator('[data-plot="0"]').click()
+    assert page.evaluate('household.coins === 8')
+    page.locator('#garden-back').click()
+    # Actual feed/collect, earned savings, storage purchase and cancel-safe use.
     page.locator('[data-house-zone="farm"]').click()
     for _ in range(3): page.locator('#feed-hen').click()
     assert page.locator('#collect-egg').is_enabled()

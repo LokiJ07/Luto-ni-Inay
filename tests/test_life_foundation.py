@@ -164,7 +164,13 @@ with sync_playwright() as p:
     assert purchase.first.is_visible()
     assert page.evaluate("lifeFoundation.snapshot().economy.ledger.some(x=>x.kind==='buy')")
     page.screenshot(path=str(out/'ledger.png'))
+    # Real browser reload (not only an isolated factory call): vendor data must
+    # be available during bootstrap, without falling back or blocking the save.
+    before_reload = page.evaluate("""()=>({economy:lifeFoundation.snapshot().economy,stock:lifeFoundation.snapshot().stock,vendors:lifeFoundation.snapshot().daily.vendorStock})""")
     page.reload()
+    assert page.evaluate("!lifeFoundation.status().blocked"), page.evaluate("lifeFoundation.status()")
+    assert page.evaluate("""()=>({economy:lifeFoundation.snapshot().economy,stock:lifeFoundation.snapshot().stock,vendors:lifeFoundation.snapshot().daily.vendorStock})""") == before_reload
+    assert page.evaluate("lifeFoundation.marketQuote('chicken').bought===1")
     assert page.evaluate("lifeFoundation.snapshot().economy.cents===6900 && lifeFoundation.snapshot().stock.chicken===1 && lifeFoundation.snapshot().stock.tomato===2")
     assert page.evaluate('lifeFoundation.coopStatus().collected')
     # Early M2 renderer experiment: collision, walking, measured canvas and cleanup.

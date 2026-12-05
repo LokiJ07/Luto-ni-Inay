@@ -1350,6 +1350,7 @@ with sync_playwright() as p:
     household_page.on('pageerror',lambda e:errors.append(str(e)))
     household_page.goto(url)
     household_page.locator('#title-life').click()
+    assert household_page.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(f.completeFamilyActivity('bunso')||f.completeFamilyActivity('invalid')||!f.advanceMinutes(840))return false;for(const id of Object.keys(FAMILY_BOND_ACTIVITIES)){const n=familyWorldAt(f.snapshot().minute,'inside').find(v=>v.person===id);if(!n||!f.saveWorld({region:'inside',x:n.x,y:n.y,direction:2,outfit:'cream'}))return false;const before=f.snapshot(),a=f.familyActivityStatus(id);if(!a.ready||!f.completeFamilyActivity(id)||f.completeFamilyActivity(id)||f.talkFamily(id))return false;const after=f.snapshot();if(after.minute!==before.minute+a.minutes||after.daily.familyBonds[id].points!==2||JSON.stringify(after.stock)!==JSON.stringify(before.stock)||after.economy.cents!==before.economy.cents)return false}f=createLifeFoundation(store);return !f.status().blocked&&Object.values(f.dailyStatus().familyBonds).every(b=>b.points===2)}""")
     assert household_page.evaluate("""()=>{const plain={minute:7*1440+480},rain={minute:11*1440+480},night={minute:1200},event={minute:480},empty=()=>({remaining:0}),full=()=>({remaining:8});return !activeOccasion(plain.minute)&&!activeOccasion(rain.minute)&&familyContextLine('inay',event).includes('Kaarawan ni Inay')&&neighborContextLine('sabel',event,full).includes('Kaarawan ni Inay')&&familyContextLine('inay',rain).includes('Ulan')&&familyContextLine('bunso',night).includes('Good night')&&neighborContextLine('sabel',plain,empty).includes('Sold out')&&neighborContextLine('nardo',plain,empty).includes('sold out')&&neighborContextLine('sabel',plain,full)!==neighborContextLine('sabel',plain,empty)&&neighborContextLine('lina',night).includes('Resting')&&new Set(familyWorldAt(rain.minute,'inside').map(n=>n.activity)).size===6}""")
     assert household_page.evaluate("""()=>{const cases=[['Reading quietly','read'],['Preparing family meals','mix'],['Checking the livestock','water'],['Playing in the yard','play']];return cases.every(([activity,pose])=>npcActivityPose({activity,moving:false},0)===pose&&npcActivityPose({activity,moving:false},0,true)==='idle')&&npcActivityPose({activity:'Checking the garden'},1)==='inspect'&&npcActivityPose({activity:'Playing indoors'},1)==='wave'&&npcActivityPhase({person:'inay'},0)!==npcActivityPhase({person:'tatay'},0)&&npcActivityPhase({person:'inay'},2)-npcActivityPhase({role:'inay'},0)===2}""")
     assert household_page.evaluate("""()=>{for(let day=0;day<7;day++)for(let m=0;m<1440;m+=15){const y=familyWorldAt(day*1440+m,'yard'),i=familyWorldAt(day*1440+m,'inside'),all=[...y,...i];if(all.length!==6||new Set(all.map(n=>n.person)).size!==6||!y.every(n=>worldWalkable(n.x,n.y,'yard'))||!i.every(n=>worldWalkable(n.x,n.y,'inside')))return false;if((m<360||m>=1110||day===4)&&y.length)return false}const path=npcRoute({x:1.8,y:4},{x:6.5,y:4},'yard');return path.length>2&&path.every((p,i)=>i===0||npcSegmentClear(path[i-1],p,'yard'))}""")
@@ -1365,11 +1366,24 @@ with sync_playwright() as p:
     assert household_page.locator('[data-family-context]').inner_text().strip()
     household_page.locator('#family-world-greet').click()
     assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===1&&!lifeFoundation.talkFamily('bunso')")
-    household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('#family-world-activity').is_disabled()
     household_page.screenshot(path=str(out/'living-family-conversation.png'))
     household_page.reload()
     household_page.locator('#title-life').click()
     assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===1")
+    assert household_page.evaluate("""()=>{if(!lifeFoundation.sleep()||!lifeFoundation.advanceMinutes(840))return false;const n=familyWorldAt(lifeFoundation.snapshot().minute,'inside').find(v=>v.person==='bunso');return !!n&&lifeFoundation.saveWorld({region:'inside',x:3.05,y:2.15,direction:2,outfit:'cream'})}""")
+    household_page.evaluate("lifeFamilyConversation('bunso')")
+    household_page.locator('#family-world-activity').click()
+    household_page.locator('[data-family-activity-item="2"]').click()
+    assert household_page.locator('#family-activity-count').inner_text()=='0/3'
+    household_page.screenshot(path=str(out/'living-family-activity.png'))
+    for i in range(3):
+        household_page.locator('[data-family-activity-item="'+str(i)+'"]').click()
+    assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===3")
+    assert household_page.locator('#family-world-activity').is_disabled()
+    assert household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('[data-character-mood="joy"]').count()==1
     household_page.close()
     # Consolidated living barangay: customization, old saves, animation, no text.
     living=browser.new_page(viewport={'width':1000,'height':650},has_touch=True)

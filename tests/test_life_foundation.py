@@ -200,6 +200,11 @@ with sync_playwright() as p:
     assert page.evaluate("homeWorldCleanup!==null && homeWorldOpen(8,9) && !homeWorldOpen(3,3)")
     assert page.evaluate("""()=>{let p={x:6.5,y:4};for(let i=0;i<100;i++)p=homeWorldMove(p,-1,0,.05);return homeWorldOpen(p.x,p.y)&&p.x>=6.23&&p.x<6.35}""")
     assert page.evaluate("homeWorldNearest({x:4,y:6.5}).id==='kitchen'")
+    # RC5: optimized nearest-point and idle movement must preserve reference behavior.
+    assert page.evaluate("""()=>{for(const region of Object.keys(WORLD_REGIONS)){const layout=worldLayout(region);for(let y=.5;y<layout.size;y+=.5)for(let x=.5;x<layout.size;x+=.5){const p={x,y},expected=layout.places.map(z=>({...z,d:Math.hypot(x-z.x,y-z.y)})).filter(z=>z.d<1.45).sort((a,b)=>a.d-b.d)[0]||null;if(JSON.stringify(homeWorldNearest(p,region))!==JSON.stringify(expected))return false;if(worldWalkable(x,y,region)){const idle=homeWorldMove(p,0,0,.12,region);if(idle.x!==x||idle.y!==y)return false}}}return true}""")
+    # Audit all market and store quotes across a complete game calendar without altering saves.
+    assert page.evaluate("""()=>{const s=lifeFoundation.snapshot(),before=JSON.stringify(s),fresh=vendorFresh();for(const id of Object.keys(LIFE_MARKET)){const zone=fresh.has(id)?'market':'store';if(vendorZone(id)!==zone)return false;for(let day=0;day<336;day++){const q=vendorQuote({...s,minute:day*1440+480},id);if(q.zone!==zone||q.price!==vendorPrice(id,day)||q.remaining<0||q.remaining>q.capacity||q.nextDelivery<=day*1440+480)return false}}fresh.clear();return vendorFresh().size>0&&vendorZone('chicken')==='market'&&JSON.stringify(s)===before}""")
+
     assert page.evaluate("HOME_WORLD.places.every(p=>homeWorldOpen(p.x,p.y)) && !homeWorldOpen(1,7) && !homeWorldOpen(13,12)")
     assert page.evaluate("Array.from({length:8},(_,i)=>homeWorldDirection(Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4))).every((d,i)=>d===i)")
     assert page.locator('#world-clock').inner_text().startswith('Year ')

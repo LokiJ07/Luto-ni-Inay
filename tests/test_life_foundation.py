@@ -1449,6 +1449,7 @@ with sync_playwright() as p:
         art.locator('#world-preview-canvas[data-collision-clear="true"][data-world-labels="0"]').wait_for()
         if region!='inside':
             assert art.locator('#world-preview-canvas').get_attribute('data-world-art')=='grounded-materials-v3'
+        assert art.locator('#world-preview-canvas').get_attribute('data-landscape-art')=='botanical-and-interior-v1'
         assert art.evaluate("!worldWalkable(-1,1,'barangay') && !worldWalkable(1,-1,'yard')")
         art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
         ui(art,'#world-back').click()

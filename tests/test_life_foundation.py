@@ -1439,6 +1439,9 @@ with sync_playwright() as p:
     art=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     art.on('pageerror',lambda e:errors.append(str(e)))
     art.goto(url)
+    assert art.evaluate("""()=>{const v=b=>worldProjectedVisible(b,800,430);return v({left:-20,right:5,top:20,bottom:50})&&v({left:795,right:900,top:20,bottom:50})&&v({left:100,right:200,top:-100,bottom:2})&&!v({left:900,right:1000,top:10,bottom:50})&&!v({left:10,right:50,top:-200,bottom:-100})&&Object.keys(WORLD_REGIONS).every(id=>worldPhysicalBlocks(id)===worldPhysicalBlocks(id)&&worldPhysicalBlocks(id).length===worldLayout(id).blocks.length+(WORLD_EXTRA_BLOCKS[id]||[]).length)}""")
+    assert art.evaluate("""()=>{const dawn=worldShadowProfile(360),noon=worldShadowProfile(720),night=worldShadowProfile(0),rain=worldShadowProfile(720,'rain');return dawn.dx>noon.dx&&dawn.dy>noon.dy&&night.alpha<noon.alpha&&rain.alpha<noon.alpha&&[dawn,noon,night,rain].every(v=>Object.values(v).every(Number.isFinite))}""")
+    assert art.evaluate("""()=>{const q=(id)=>({capacity:10,remaining:({tomato:0,eggplant:2,soy_sauce:10,vinegar:0})[id]??0});return worldShelfFraction('tomato',q)===0&&worldShelfFraction('eggplant',q)===.2&&worldShelfFraction('soy_sauce',q)===1&&worldShelfFraction('vinegar',q)===0&&worldShelfFraction('unknown',()=>null)===0}""")
     art.locator('#title-life').click()
     assert art.evaluate("""()=>{const a=cutHalf(100,100,0,true,-1,0);return a.includes('data-ingredient-state="raw"')&&!a.includes('data-ingredient-state="cooked"')}""")
     assert art.evaluate("lifeFoundation.advanceMinutes(150)")
@@ -1446,6 +1449,12 @@ with sync_playwright() as p:
         assert art.evaluate('p=>lifeFoundation.saveWorld(p)',{'region':region,'x':x,'y':y,'direction':2,'outfit':'coral'})
         ui(art,'#life-world-preview').click()
         art.locator('#world-preview-canvas[data-collision-clear="true"][data-world-labels="0"]').wait_for()
+        if region!='inside':
+            assert art.locator('#world-preview-canvas').get_attribute('data-world-art')=='grounded-materials-v3'
+        assert art.locator('#world-preview-canvas').get_attribute('data-landscape-art')=='botanical-and-interior-v1'
+        assert art.locator('#world-preview-canvas').get_attribute('data-community-art')=='plaza-and-signage-v1'
+        assert art.locator('#world-preview-canvas').get_attribute('data-render-optimized')=='viewport-and-stock-cache-v1'
+        assert int(art.locator('#world-preview-canvas').get_attribute('data-culled-props'))>=0
         assert art.evaluate("!worldWalkable(-1,1,'barangay') && !worldWalkable(1,-1,'yard')")
         art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
         ui(art,'#world-back').click()

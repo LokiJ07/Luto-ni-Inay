@@ -1,0 +1,25 @@
+"""Keep RC labels aligned across platform builds and downloadable artifacts."""
+from pathlib import Path
+import re
+
+root = Path(__file__).resolve().parents[1]
+def read(path):
+    return (root / path).read_text(encoding="utf-8")
+
+gradle = read("app/build.gradle")
+version = re.search(r"versionName '([^']+)'", gradle).group(1)
+code = re.search(r"versionCode (\d+)", gradle).group(1)
+assert version == "5.0.0-rc5" and code == "54"
+ios = read("ios/project.yml")
+assert f'MARKETING_VERSION: "{version.split("-")[0]}"' in ios
+assert f'CURRENT_PROJECT_VERSION: "{code}"' in ios
+assert "ph.lutonii.inay" in gradle and "ph.lutonii.inay" in ios
+for platform, suffixes in [("android", ("gameplay-preview", "debug", "unsigned-release")), ("ios", ("iOS-development", "iOS-test-results"))]:
+    workflow = read(f".github/workflows/{platform}.yml")
+    for suffix in suffixes:
+        assert f"name: Luto-ni-Inay-v{version}-{suffix}" in workflow
+    assert "tests/test_release_metadata.py" in workflow
+assert f"v{version}" in read("README.md").splitlines()[0]
+assert f"v{version}" in read("docs/RELEASE_CHECKLIST.md").splitlines()[0]
+assert "v5.0 RC5" in read("app/src/main/assets/index.html")
+print(f"PASS release metadata {version}, native build {code}")

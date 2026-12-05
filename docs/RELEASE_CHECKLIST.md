@@ -1,8 +1,13 @@
-# v5.0.0-rc1 release gate
+# v5.0.0-rc5 release gate
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.
-- Candidate Android 5.0.0-rc1 / code 50; iOS 5.0.0 / build 50. Preserve package/bundle ID ph.lutonii.inay and save keys.
+- Candidate Android 5.0.0-rc5 / code 54; iOS 5.0.0 / build 54 (numeric native marketing version). Preserve package/bundle ID ph.lutonii.inay and save keys.
+
+## RC5 candidate progression
+- RC2–RC4 Android and iOS CI passed on their respective heads. RC5 optimization head 1748965 passed Android 47530473497 and iOS 47530473504.
+- Subsequent economy pricing and historical ledger compatibility tests require exact-head green CI. No visual or physical-device acceptance is implied.
+- RC5 native metadata and artifact naming must agree; both workflows run the metadata regression.
 
 ## Automated candidate gates
 - Fullscreen baseline 6a8d426: Android 46801117887 and iOS 46801117983 passed. Mobile immersion 5ab9e21: Android 46803285382 and iOS 46803285391 passed. Visual refinement includes extended decorative terrain, material shading, cached palm crowns, window details, raw pork correction and local browser render comparison. Exact-head CI and real-device acceptance remain required. Procedural art is not yet final.

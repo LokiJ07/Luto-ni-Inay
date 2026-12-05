@@ -1,18 +1,18 @@
-# Luto ni Inay — v5.0.0-rc2 (release candidate)
+# Luto ni Inay — v5.0.0-rc5 (release candidate)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 50. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 54. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
 
 ## Candidate status
 
-This is a test candidate, not a certified v5.0 release. The v4.9 head passed both platform CI workflows. Exact candidate CI, production signing, upgrade tests, physical-device performance and visual acceptance remain separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md) and [v5 plan](docs/V5_MASTER_DEVELOPMENT_PLAN.md). Procedural artwork, legacy/life save reconciliation, cinematic scenes and further planned gameplay remain incomplete.
+This is a test candidate, not a certified v5.0 release. RC5 includes the stacked cooking, world art, character motion, optimization and economy changes. The optimization baseline 1748965 passed Android and iOS CI; the exact current head requires fresh validation. Exact candidate CI, production signing, upgrade tests, physical-device performance and visual acceptance remain separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md) and [v5 plan](docs/V5_MASTER_DEVELOPMENT_PLAN.md). Procedural artwork, legacy/life save reconciliation, cinematic scenes and further planned gameplay remain incomplete.
 
 The changelog below preserves earlier development history.
 

@@ -202,6 +202,8 @@ with sync_playwright() as p:
     assert page.evaluate("homeWorldNearest({x:4,y:6.5}).id==='kitchen'")
     # RC5: optimized nearest-point and idle movement must preserve reference behavior.
     assert page.evaluate("""()=>{for(const region of Object.keys(WORLD_REGIONS)){const layout=worldLayout(region);for(let y=.5;y<layout.size;y+=.5)for(let x=.5;x<layout.size;x+=.5){const p={x,y},expected=layout.places.map(z=>({...z,d:Math.hypot(x-z.x,y-z.y)})).filter(z=>z.d<1.45).sort((a,b)=>a.d-b.d)[0]||null;if(JSON.stringify(homeWorldNearest(p,region))!==JSON.stringify(expected))return false;if(worldWalkable(x,y,region)){const idle=homeWorldMove(p,0,0,.12,region);if(idle.x!==x||idle.y!==y)return false}}}return true}""")
+    # All full-recipe customer payouts cover purchased ingredients through every season.
+    assert page.evaluate("""()=>{const s=lifeFoundation.snapshot(),before=JSON.stringify(s);for(const [id,price] of Object.entries(CARINDERIA_MENU)){for(let day=0;day<336;day++){const e=recipeShoppingEstimate({...s,minute:day*1440+480},AUTHENTIC_RECIPES[id]);if(!Number.isFinite(e.cost)||e.cost<=0||e.cost>=price)return false}}const q=vendorQuote(s,'chicken'),e=recipeShoppingEstimate(s,{chicken:q.remaining+1});return e.unavailable.includes('chicken')&&e.cost===q.price*(q.remaining+1)&&recipeShoppingEstimate({...s,economy:{...s.economy,cents:0}},{chicken:1}).affordable===false&&JSON.stringify(s)===before}""")
     # Audit all market and store quotes across a complete game calendar without altering saves.
     assert page.evaluate("""()=>{const s=lifeFoundation.snapshot(),before=JSON.stringify(s),fresh=vendorFresh();for(const id of Object.keys(LIFE_MARKET)){const zone=fresh.has(id)?'market':'store';if(vendorZone(id)!==zone)return false;for(let day=0;day<336;day++){const q=vendorQuote({...s,minute:day*1440+480},id);if(q.zone!==zone||q.price!==vendorPrice(id,day)||q.remaining<0||q.remaining>q.capacity||q.nextDelivery<=day*1440+480)return false}}fresh.clear();return vendorFresh().size>0&&vendorZone('chicken')==='market'&&JSON.stringify(s)===before}""")
 
@@ -642,6 +644,16 @@ with sync_playwright() as p:
       fail=true;check(!f.finishCook(dish,93)&&f.carinderiaStatus().served===0&&f.snapshot().economy.cents===balance,'atomic customer payout rollback');fail=false;
       check(f.finishCook(dish,93)&&!f.finishCook(dish,93),'customer serves once');
       check(f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish]&&f.carinderiaStatus().revenue===CARINDERIA_MENU[dish]&&f.carinderiaStatus().mastery[dish].best===93,'sales accounting and mastery');
+      // Pre-RC5 customer payments must still import with their original balances.
+      const modern=f.exportBackup(),old=JSON.parse(modern);delete old.checksum;
+      const sale=old.economy.ledger.at(-1),difference=sale.delta-LEGACY_CARINDERIA_MENU[dish];
+      sale.delta-=difference;sale.balance-=difference;old.economy.cents-=difference;old.carinderia.revenue-=difference;
+      const oldText=JSON.stringify(old);let oldHash=2166136261;for(let i=0;i<oldText.length;i++)oldHash=Math.imul(oldHash^oldText.charCodeAt(i),16777619);
+      map.set(LIFE_KEY,JSON.stringify({...old,checksum:(oldHash>>>0).toString(16).padStart(8,'0')}));
+      f=createLifeFoundation(storage);check(!f.status().blocked&&f.snapshot().economy.cents===balance+LEGACY_CARINDERIA_MENU[dish],'historical payout preserved');
+      map.set(LIFE_KEY,modern);f=createLifeFoundation(storage);
+      check(!f.status().blocked&&f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish],'new payout preserved');
+
       check(f.occasionStatus().events.find(e=>e.id==='birthday').progress.dishes.length===0,'customer food not double counted');
       f=createLifeFoundation(storage);check(f.carinderiaStatus().served===1&&f.carinderiaStatus().orders[0].status==='served','customer reload');
       check(f.sleep()&&f.openCarinderia()&&f.carinderiaStatus().orders.every(o=>o.id>customer.id&&o.status==='waiting'),'new daily orders');

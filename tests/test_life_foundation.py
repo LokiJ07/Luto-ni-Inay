@@ -1349,12 +1349,15 @@ with sync_playwright() as p:
     household_page.on('pageerror',lambda e:errors.append(str(e)))
     household_page.goto(url)
     household_page.locator('#title-life').click()
+    assert household_page.evaluate("""()=>{const cases=[['Reading quietly','read'],['Preparing family meals','mix'],['Checking the livestock','water'],['Playing in the yard','play']];return cases.every(([activity,pose])=>npcActivityPose({activity,moving:false},0)===pose&&npcActivityPose({activity,moving:false},0,true)==='idle')&&npcActivityPose({activity:'Checking the garden'},1)==='inspect'&&npcActivityPose({activity:'Playing indoors'},1)==='wave'&&npcActivityPhase({person:'inay'},0)!==npcActivityPhase({person:'tatay'},0)&&npcActivityPhase({person:'inay'},2)-npcActivityPhase({role:'inay'},0)===2}""")
     assert household_page.evaluate("""()=>{for(let day=0;day<7;day++)for(let m=0;m<1440;m+=15){const y=familyWorldAt(day*1440+m,'yard'),i=familyWorldAt(day*1440+m,'inside'),all=[...y,...i];if(all.length!==6||new Set(all.map(n=>n.person)).size!==6||!y.every(n=>worldWalkable(n.x,n.y,'yard'))||!i.every(n=>worldWalkable(n.x,n.y,'inside')))return false;if((m<360||m>=1110||day===4)&&y.length)return false}const path=npcRoute({x:1.8,y:4},{x:6.5,y:4},'yard');return path.length>2&&path.every((p,i)=>i===0||npcSegmentClear(path[i-1],p,'yard'))}""")
     assert household_page.evaluate("lifeFoundation.advanceMinutes(840)&&lifeFoundation.saveWorld({region:'inside',x:3.05,y:2.15,direction:2,outfit:'cream'})")
     ui(household_page,'#life-world-preview').click()
     household_page.locator('#world-preview-canvas[data-region="inside"][data-collision-clear="true"]').wait_for(state='visible')
     assert household_page.evaluate("""()=>JSON.parse(document.querySelector('#world-preview-canvas').dataset.visibleCast).length===6""")
     assert household_page.locator('#world-preview-canvas').get_attribute('data-visual-pass')=='material-and-cast-v2'
+    assert household_page.locator('#world-preview-canvas').get_attribute('data-character-art')=='activity-and-distance-gait-v1'
+    assert household_page.evaluate("""()=>JSON.parse(document.querySelector('#world-preview-canvas').dataset.visibleCast).every(n=>Number.isFinite(n.gait)&&n.gait>=0)""")
     household_page.locator('.world-stage').screenshot(path=str(out/'living-family-interior-night.png'))
     household_page.locator('#world-interact').filter(has_text='Talk to Bunso').click()
     household_page.locator('#family-world-greet').click()

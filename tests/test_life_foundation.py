@@ -645,6 +645,7 @@ with sync_playwright() as p:
       check(f.finishCook(dish,93)&&!f.finishCook(dish,93),'customer serves once');
       check(f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish]&&f.carinderiaStatus().revenue===CARINDERIA_MENU[dish]&&f.carinderiaStatus().mastery[dish].best===93,'sales accounting and mastery');
       // Pre-RC5 customer payments must still import with their original balances.
+      {
       const modern=f.exportBackup(),old=JSON.parse(modern);delete old.checksum;
       const sale=old.economy.ledger.at(-1),difference=sale.delta-LEGACY_CARINDERIA_MENU[dish];
       sale.delta-=difference;sale.balance-=difference;old.economy.cents-=difference;old.carinderia.revenue-=difference;
@@ -653,6 +654,7 @@ with sync_playwright() as p:
       f=createLifeFoundation(storage);check(!f.status().blocked&&f.snapshot().economy.cents===balance+LEGACY_CARINDERIA_MENU[dish],'historical payout preserved');
       map.set(LIFE_KEY,modern);f=createLifeFoundation(storage);
       check(!f.status().blocked&&f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish],'new payout preserved');
+      }
 
       check(f.occasionStatus().events.find(e=>e.id==='birthday').progress.dishes.length===0,'customer food not double counted');
       f=createLifeFoundation(storage);check(f.carinderiaStatus().served===1&&f.carinderiaStatus().orders[0].status==='served','customer reload');

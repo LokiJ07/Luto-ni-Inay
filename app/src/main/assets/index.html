@@ -1870,7 +1870,7 @@ function worldStableCast(cast,player,region,previous=[],dt=1/60){
   let chosen=null;
   if(old&&free(old)){
    const target=npcSegmentClear(old,n,region)?n:(npcRoute(old,n,region)[1]||old),dx=target.x-old.x,dy=target.y-old.y,d=Math.hypot(dx,dy);
-   if(d<=stride&&free(target))chosen={...n,x:target.x,y:target.y,moving:!!n.moving||Math.hypot(target.x-old.x,target.y-old.y)>.001,direction:homeWorldDirection(dx-dy,dx+dy)??n.direction??old.direction??2};
+   if(d<=stride&&free(target))chosen={...n,x:target.x,y:target.y,moving:Math.hypot(target.x-old.x,target.y-old.y)>.001,direction:homeWorldDirection(dx-dy,dx+dy)??n.direction??old.direction??2};
    else if(d>1e-8&&stride>0){const p=homeWorldMove(old,dx/d,dy/d,Math.min(dt,d/3.2),region,obstacles);if(free(p))chosen={...n,...p,moving:Math.hypot(p.x-old.x,p.y-old.y)>.001,direction:homeWorldDirection(p.x-old.x-p.y+old.y,p.x-old.x+p.y-old.y)??old.direction??n.direction??2}}
    if(!chosen)chosen={...n,x:old.x,y:old.y,moving:false};
   }else if(free(n))chosen=n;

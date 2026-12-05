@@ -1,4 +1,4 @@
-# Luto ni Inay — v5.0.0-rc1 (release candidate)
+# Luto ni Inay — v5.0.0-rc2 (release candidate)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 

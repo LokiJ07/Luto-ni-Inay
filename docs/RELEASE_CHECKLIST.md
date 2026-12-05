@@ -2,11 +2,11 @@
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.
-- Candidate Android 5.0.0-rc5 / code 54; iOS 5.0.0 / build 54 (numeric native marketing version). Preserve package/bundle ID ph.lutonii.inay and save keys.
+- Candidate Android 5.0.0-rc5 / code 55; iOS 5.0.0 / build 55 (numeric native marketing version). Preserve package/bundle ID ph.lutonii.inay and save keys.
 
 ## RC5 candidate progression
 - RC2–RC4 Android and iOS CI passed on their respective heads. RC5 optimization head 1748965 passed Android 47530473497 and iOS 47530473504.
-- Subsequent economy pricing and historical ledger compatibility tests require exact-head green CI. No visual or physical-device acceptance is implied.
+- Build 54 (4c2648a) passed Android 47535635624 and iOS 47535635551, including economy and historical ledger compatibility. Build 55 corrects in-game title and credits metadata and requires exact-head green CI. No visual or physical-device acceptance is implied.
 - RC5 native metadata and artifact naming must agree; both workflows run the metadata regression.
 
 ## Automated candidate gates

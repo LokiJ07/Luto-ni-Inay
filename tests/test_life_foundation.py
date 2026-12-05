@@ -1439,6 +1439,7 @@ with sync_playwright() as p:
     art=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     art.on('pageerror',lambda e:errors.append(str(e)))
     art.goto(url)
+    assert art.evaluate("""()=>{const q=(id)=>({capacity:10,remaining:({tomato:0,eggplant:2,soy_sauce:10,vinegar:0})[id]??0});return worldShelfFraction('tomato',q)===0&&worldShelfFraction('eggplant',q)===.2&&worldShelfFraction('soy_sauce',q)===1&&worldShelfFraction('vinegar',q)===0&&worldShelfFraction('unknown',()=>null)===0}""")
     art.locator('#title-life').click()
     assert art.evaluate("""()=>{const a=cutHalf(100,100,0,true,-1,0);return a.includes('data-ingredient-state="raw"')&&!a.includes('data-ingredient-state="cooked"')}""")
     assert art.evaluate("lifeFoundation.advanceMinutes(150)")
@@ -1446,6 +1447,8 @@ with sync_playwright() as p:
         assert art.evaluate('p=>lifeFoundation.saveWorld(p)',{'region':region,'x':x,'y':y,'direction':2,'outfit':'coral'})
         ui(art,'#life-world-preview').click()
         art.locator('#world-preview-canvas[data-collision-clear="true"][data-world-labels="0"]').wait_for()
+        if region!='inside':
+            assert art.locator('#world-preview-canvas').get_attribute('data-world-art')=='grounded-materials-v3'
         assert art.evaluate("!worldWalkable(-1,1,'barangay') && !worldWalkable(1,-1,'yard')")
         art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
         ui(art,'#world-back').click()

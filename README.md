@@ -1,11 +1,11 @@
-# Luto ni Inay — v5.1.0-dev4 (development preview)
+# Luto ni Inay — v5.1.0-dev5 (development preview)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 60. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 61. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
@@ -19,6 +19,8 @@ Build 58 adds source-specific illustrated shopping shelves, a persistent basket 
 Build 59 adds mature crop silhouettes, selective harvesting visuals, textured paths and soil, avatar colors and hat, arm swing, harvesting pose, safer path entry and shared joystick preferences. Build 58 passed both platform CI workflows; Build 59 requires fresh validation.
 
 Build 60 adds consistent contextual HUD styling, active recipe title, home wallet and reduced-motion-aware screen transitions. Build 59 Android had an SVG assertion error; the assertion is corrected and the full regression suite must pass again.
+
+Build 61 follows the actual Build 60 screenshot review: portrait garden camera follows the player, overview toggle shows all patches, interaction markers are separated, home gains illustrated welcome scene, and portrait cooking HUD uses less vertical space. Build 60 passed both CI workflows; Build 61 requires exact-head validation and fresh visual acceptance.
 
 ## Candidate status
 

@@ -1,4 +1,4 @@
-# v5.1.0-dev4 release gate
+# v5.1.0-dev5 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -9,6 +9,8 @@
 - Build 58 (6a1206c) passed Android 47609779284 and iOS 47609779268. Build 59 adds garden art, crop maturity, selective harvest effects, avatar motion and saved joystick preference integration. Verify visual acceptance separately.
 
 - Build 59 iOS passed; Android failed because Playwright inner_text cannot read an SVG group. Assertion corrected to SVG textContent in 185d9db. Build 60 includes shared HUD styling and screen-context transitions; exact-head Android and iOS CI required.
+
+- Build 60 (2983c25) passed Android 47617368345 and iOS 47617368336. Actual screenshots showed unused portrait garden space, close markers, menu-heavy home and oversized portrait cooking panels. Build 61 corrects these layouts. Require fresh screenshot review, device acceptance and exact-head CI.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.

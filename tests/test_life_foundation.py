@@ -1376,6 +1376,13 @@ with sync_playwright() as p:
     assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
     assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){if(gardenWalkable(b.x+b.w/2,b.y+b.h/2)||!gardenWalkable(b.approach.x,b.approach.y))return false;const route=gardenWalkRoute({x:380,y:210},b.approach);if(!route.length||!route.every(p=>gardenWalkable(p.x,p.y)))return false}return true}""")
     stage=discovery.locator('.garden-immersive-stage')
+    assert stage.get_attribute('data-garden-camera')=='follow'
+    assert discovery.evaluate("Number(document.querySelector('#garden-world-svg').getAttribute('viewBox').split(' ')[2])<GARDEN_W")
+    discovery.locator('#garden-view-toggle').click()
+    assert stage.get_attribute('data-garden-camera')=='overview'
+    assert discovery.locator('[data-garden-discover]:visible').count()==6
+    discovery.locator('#garden-view-toggle').click()
+    assert stage.get_attribute('data-garden-camera')=='follow'
     assert discovery.locator('[data-garden-plant]').count()==72
     assert discovery.locator('[data-garden-ripe="true"]').count()==discovery.evaluate("gardenTrip.reduce((n,p)=>n+p.qty,0)")
     assert discovery.locator('[data-garden-material="paths"]').count()==1
@@ -1386,9 +1393,9 @@ with sync_playwright() as p:
     discovery.wait_for_timeout(350)
     discovery.keyboard.up('ArrowLeft')
     assert float(stage.get_attribute('data-player-x'))<365
-    discovery.screenshot(path=str(out/'garden-walk-portrait-build59.png'))
+    discovery.screenshot(path=str(out/'garden-walk-portrait-build61.png'))
     discovery.set_viewport_size({'width':873,'height':393})
-    discovery.screenshot(path=str(out/'garden-walk-landscape-build59.png'))
+    discovery.screenshot(path=str(out/'garden-walk-landscape-build61.png'))
     for i in range(6):
         marker=discovery.locator(f'[data-garden-discover="{i}"]')
         marker.click()
@@ -1422,7 +1429,8 @@ with sync_playwright() as p:
     assert discovery.evaluate("started&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan(recipe))")
     assert discovery.locator('main').get_attribute('data-hud-context')=='cooking'
     assert discovery.locator('#hud-recipe-title').text_content()==discovery.evaluate('recipes[recipe].name')
-    discovery.screenshot(path=str(out/'unified-cooking-hud-build60.png'))
+    assert discovery.evaluate("document.querySelector('#scene').getBoundingClientRect().height>document.querySelector('#portrait-lesson').getBoundingClientRect().height")
+    discovery.screenshot(path=str(out/'unified-cooking-hud-build61.png'))
     discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
@@ -1431,7 +1439,9 @@ with sync_playwright() as p:
     farm.locator('#title-life').click()
     assert farm.locator('main').get_attribute('data-hud-context')=='home'
     assert farm.locator('#life-hub-wallet').text_content()==farm.evaluate('lifePeso(lifeFoundation.snapshot().economy.cents)')
-    farm.screenshot(path=str(out/'unified-home-hud-build60.png'))
+    assert farm.locator('.life-home-feature svg').count()==1
+    assert farm.locator('.life-home-feature #life-world-preview').is_visible()
+    farm.screenshot(path=str(out/'unified-home-hud-build61.png'))
     assert farm.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(!f.extendedFarmAction(0,'plant','pechay')||f.extendedFarmAction(0,'plant','okra')||!f.extendedFarmAction(0,'water')||f.extendedFarmAction(0,'water')||!f.sleep())return false;for(let i=0;i<2;i++){if(!f.extendedFarmAction(0,'water')||!f.sleep())return false}if(!f.extendedFarmAction(0,'harvest')||f.usable('pechay')!==3||f.extendedFarmAction(0,'harvest'))return false;for(let i=0;i<3;i++)if(!f.feedHen())return false;if(!f.collectEggs()||f.extraAnimalCare('eggBonus')||!f.extraAnimalCare('coopWater')||!f.extraAnimalCare('coopClean')||!f.extraAnimalCare('eggBonus')||f.extraAnimalCare('eggBonus')||f.usable('egg')!==3)return false;f=createLifeFoundation(store);return f.extendedFarmStatus().harvests===1&&f.animalCareStatus().eggBonus&&f.usable('egg')===3}""")
     farm.locator('[data-hub-tab="1"]').click()
     farm.locator('#life-expanded-garden').click()

@@ -5,14 +5,14 @@ Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journ
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 55. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 56. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
 
 ## Candidate status
 
-This is a test candidate, not a certified v5.0 release. RC5 includes the stacked cooking, world art, character motion, optimization and economy changes. The optimization baseline 1748965 passed Android and iOS CI; the economy and metadata baseline 4c2648a passed Android 47535635624 and iOS 47535635551. Build 55 corrects visible title and credits labels; exact-head validation is required. Exact candidate CI, production signing, upgrade tests, physical-device performance and visual acceptance remain separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md) and [v5 plan](docs/V5_MASTER_DEVELOPMENT_PLAN.md). Procedural artwork, legacy/life save reconciliation, cinematic scenes and further planned gameplay remain incomplete.
+This is a test candidate, not a certified v5.0 release. RC5 includes the stacked cooking, world art, character motion, optimization and economy changes. The optimization baseline 1748965 passed Android and iOS CI; the economy and metadata baseline 4c2648a passed Android 47535635624 and iOS 47535635551. Build 56 adds full-recipe challenge parity, a garden discovery lesson, fifteen seasonal plots, grouped recipe cards and shopping scroll retention; exact-head validation is required. Exact candidate CI, production signing, upgrade tests, physical-device performance and visual acceptance remain separate gates. See [release checklist](docs/RELEASE_CHECKLIST.md) and [v5 plan](docs/V5_MASTER_DEVELOPMENT_PLAN.md). Procedural artwork, legacy/life save reconciliation, cinematic scenes and further planned gameplay remain incomplete.
 
 The changelog below preserves earlier development history.
 

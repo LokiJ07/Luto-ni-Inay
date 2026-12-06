@@ -9,7 +9,7 @@ def read(path):
 gradle = read("app/build.gradle")
 version = re.search(r"versionName '([^']+)'", gradle).group(1)
 code = re.search(r"versionCode (\d+)", gradle).group(1)
-assert version == "5.0.0-rc5" and code == "55"
+assert version == "5.0.0-rc5" and code == "56"
 ios = read("ios/project.yml")
 assert f'MARKETING_VERSION: "{version.split("-")[0]}"' in ios
 assert f'CURRENT_PROJECT_VERSION: "{code}"' in ios

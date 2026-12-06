@@ -1344,14 +1344,43 @@ with sync_playwright() as p:
     assert business.evaluate("lifeFoundation.carinderiaStatus().orders.every(o=>BUSINESS_MENUS.regional.includes(o.recipe))")
     business.screenshot(path=str(out/'carinderia-regional-orders.png'))
     business.close()
+    # Build 56: same full ingredient and step contracts in all cooking modes.
+    discovery=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
+    discovery.on('pageerror',lambda e:errors.append(str(e)))
+    discovery.goto(url)
+    discovery.locator('#title-play').click()
+    assert discovery.locator('.recipe-category-heading').count()==4
+    assert discovery.locator('[data-recipe]').count()==19
+    assert discovery.evaluate("""()=>{const before=mode,old=recipe;try{for(const id of order){recipe=id;mode='relax';const list=JSON.stringify(supplyList());for(const m of ['challenge','daily']){mode=m;if(!fullJourneyRecipe()||JSON.stringify(supplyList())!==list||challengeTimeLimit(fullKitchenPlan(id),true)<120)return false}}return true}finally{mode=before;recipe=old}}""")
+    discovery.locator('#challenge').click()
+    discovery.locator('#start').click()
+    assert discovery.evaluate("supplyList().length===Object.keys(AUTHENTIC_RECIPES.adobo).length")
+    discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
+    assert discovery.evaluate("runMode==='challenge'&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan('adobo'))")
+    discovery.locator('#menu').click()
+    discovery.locator('#garden-explore').click()
+    assert discovery.locator('[data-garden-discover]').count()==6
+    assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
+    for i in range(6):
+        discovery.locator(f'[data-garden-discover="{i}"]').click()
+    assert discovery.locator('[data-garden-discover]:disabled').count()==6
+    discovery.screenshot(path=str(out/'garden-discovery-build56.png'))
+    assert discovery.locator('[data-garden-recipe]').count()>0
+    discovery.locator('[data-garden-recipe]').first.click()
+    assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
+    assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
+    discovery.screenshot(path=str(out/'garden-discovery-shopping-build56.png'))
+    discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     farm.on('pageerror',lambda e:errors.append(str(e)))
     farm.goto(url)
     farm.locator('#title-life').click()
     assert farm.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(!f.extendedFarmAction(0,'plant','pechay')||f.extendedFarmAction(0,'plant','okra')||!f.extendedFarmAction(0,'water')||f.extendedFarmAction(0,'water')||!f.sleep())return false;for(let i=0;i<2;i++){if(!f.extendedFarmAction(0,'water')||!f.sleep())return false}if(!f.extendedFarmAction(0,'harvest')||f.usable('pechay')!==3||f.extendedFarmAction(0,'harvest'))return false;for(let i=0;i<3;i++)if(!f.feedHen())return false;if(!f.collectEggs()||f.extraAnimalCare('eggBonus')||!f.extraAnimalCare('coopWater')||!f.extraAnimalCare('coopClean')||!f.extraAnimalCare('eggBonus')||f.extraAnimalCare('eggBonus')||f.usable('egg')!==3)return false;f=createLifeFoundation(store);return f.extendedFarmStatus().harvests===1&&f.animalCareStatus().eggBonus&&f.usable('egg')===3}""")
-    farm.locator('[data-hub-tab="2"]').click()
+    farm.locator('[data-hub-tab="1"]').click()
     farm.locator('#life-expanded-garden').click()
+    assert farm.locator('[data-extended-stage]').count()==15
+    assert farm.evaluate("lifeFoundation.extendedFarmStatus().plots.length===15")
     farm.locator('#extended-crop-0').select_option('string_beans')
     farm.locator('[data-extended-plant="0"]').click()
     farm.locator('[data-extended-action="0"]').click()

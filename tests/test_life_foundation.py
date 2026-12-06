@@ -1394,7 +1394,7 @@ with sync_playwright() as p:
         discovery.wait_for_timeout(460)
         assert discovery.locator(f'[data-garden-bed="{i}"] [data-garden-ripe="true"]').count()==0
         assert discovery.locator(f'[data-garden-bed="{i}"] .gulayan-picked').count()==discovery.evaluate("(i)=>gardenTrip[i].qty",i)
-        assert discovery.locator(f'[data-garden-bed-label="{i}"]').inner_text().strip() in ('Harvested','Not ripe')
+        assert discovery.locator(f'[data-garden-bed-label="{i}"] text').text_content().strip() in ('Harvested','Not ripe')
     assert discovery.locator('[data-garden-discover]:disabled').count()==6
     discovery.locator('#garden-basket-open').click()
     discovery.screenshot(path=str(out/'garden-discovery-build59.png'))

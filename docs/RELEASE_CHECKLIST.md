@@ -1,10 +1,12 @@
-# v5.1.0-dev2 release gate
+# v5.1.0-dev3 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
 - Verify touch and keyboard movement, bed collision, no duplicate harvesting, basket recipe selection, responsive HUD and navigation cleanup.
 
 - Build 57 (d44129e) passed Android 47605712116 and iOS 47605712059. Build 58 adds source-specific shopping and notebook filters; verify all acquisition routes, basket totals, sticky actions and responsive rendering.
+
+- Build 58 (6a1206c) passed Android 47609779284 and iOS 47609779268. Build 59 adds garden art, crop maturity, selective harvest effects, avatar motion and saved joystick preference integration. Verify visual acceptance separately.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.

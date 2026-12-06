@@ -1374,22 +1374,30 @@ with sync_playwright() as p:
     assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
     assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){if(gardenWalkable(b.x+b.w/2,b.y+b.h/2)||!gardenWalkable(b.approach.x,b.approach.y))return false;const route=gardenWalkRoute({x:380,y:210},b.approach);if(!route.length||!route.every(p=>gardenWalkable(p.x,p.y)))return false}return true}""")
     stage=discovery.locator('.garden-immersive-stage')
+    assert discovery.locator('[data-garden-plant]').count()==72
+    assert discovery.locator('[data-garden-ripe="true"]').count()==discovery.evaluate("gardenTrip.reduce((n,p)=>n+p.qty,0)")
+    assert discovery.locator('[data-garden-material="paths"]').count()==1
+    assert discovery.locator('#garden-arm-a').count()==1
+    assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){const p={x:b.x-12.1,y:b.y+35};if(gardenWalkable(p.x,p.y)&&!gardenWalkRoute(p,b.approach).length)return false}return true}""")
     discovery.wait_for_function("document.querySelector('.garden-immersive-stage').dataset.playerX")
     discovery.keyboard.down('ArrowLeft')
     discovery.wait_for_timeout(350)
     discovery.keyboard.up('ArrowLeft')
     assert float(stage.get_attribute('data-player-x'))<365
-    discovery.screenshot(path=str(out/'garden-walk-portrait-build57.png'))
+    discovery.screenshot(path=str(out/'garden-walk-portrait-build59.png'))
     discovery.set_viewport_size({'width':873,'height':393})
-    discovery.screenshot(path=str(out/'garden-walk-landscape-build57.png'))
+    discovery.screenshot(path=str(out/'garden-walk-landscape-build59.png'))
     for i in range(6):
         marker=discovery.locator(f'[data-garden-discover="{i}"]')
         marker.click()
         discovery.wait_for_function("(i)=>gardenTrip[i].visited",arg=i,timeout=7000)
         discovery.wait_for_timeout(460)
+        assert discovery.locator(f'[data-garden-bed="{i}"] [data-garden-ripe="true"]').count()==0
+        assert discovery.locator(f'[data-garden-bed="{i}"] .gulayan-picked').count()==discovery.evaluate("(i)=>gardenTrip[i].qty",i)
+        assert discovery.locator(f'[data-garden-bed-label="{i}"]').inner_text().strip() in ('Harvested','Not ripe')
     assert discovery.locator('[data-garden-discover]:disabled').count()==6
     discovery.locator('#garden-basket-open').click()
-    discovery.screenshot(path=str(out/'garden-discovery-build57.png'))
+    discovery.screenshot(path=str(out/'garden-discovery-build59.png'))
     assert discovery.locator('[data-garden-recipe]').count()>0
     discovery.locator('[data-garden-recipe]').first.click()
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")

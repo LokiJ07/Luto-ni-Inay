@@ -1,11 +1,11 @@
-# Luto ni Inay — v5.1.0-dev2 (development preview)
+# Luto ni Inay — v5.1.0-dev3 (development preview)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 58. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 59. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
@@ -15,6 +15,8 @@ Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journ
 Build 57 adds a walkable garden lesson with collision-checked paths, joystick and keyboard input, tap-to-walk harvesting, a compact HUD and a separate harvest-basket recipe picker. The Build 56 RC5 branch is preserved. Existing persistent garden and recipe systems remain separate.
 
 Build 58 adds source-specific illustrated shopping shelves, a persistent basket summary, checklist dialog and category filters for the recipe catalog and notebook. Build 57 passed both platform CI workflows; Build 58 requires fresh validation.
+
+Build 59 adds mature crop silhouettes, selective harvesting visuals, textured paths and soil, avatar colors and hat, arm swing, harvesting pose, safer path entry and shared joystick preferences. Build 58 passed both platform CI workflows; Build 59 requires fresh validation.
 
 ## Candidate status
 

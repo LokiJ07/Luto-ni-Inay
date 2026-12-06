@@ -23,7 +23,7 @@ jobs:
       - run: python tests/capture_gameplay.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.1.0-dev1-gameplay-preview
+          name: Luto-ni-Inay-v5.1.0-dev2-gameplay-preview
           path: gameplay-preview/
           if-no-files-found: error
       - uses: actions/setup-java@v5
@@ -48,7 +48,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.1.0-dev1-debug
+          name: Luto-ni-Inay-v5.1.0-dev2-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Verify debug APK and offline manifest
@@ -59,6 +59,6 @@ jobs:
           python -c "import zipfile,pathlib; p=pathlib.Path('app/src/main/assets/index.html'); z=zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk'); assert z.read('assets/index.html')==p.read_bytes(); assert pathlib.Path('gameplay-preview/playable.html').read_bytes()==p.read_bytes()"
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.1.0-dev1-unsigned-release
+          name: Luto-ni-Inay-v5.1.0-dev2-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error

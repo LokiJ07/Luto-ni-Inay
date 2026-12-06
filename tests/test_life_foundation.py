@@ -1351,6 +1351,17 @@ with sync_playwright() as p:
     discovery.locator('#title-play').click()
     assert discovery.locator('.recipe-category-heading').count()==4
     assert discovery.locator('[data-recipe]').count()==19
+    discovery.locator('[data-recipe-filter="Merienda & desserts"]').click()
+    assert discovery.locator('[data-recipe]:visible').count()==5
+    assert discovery.locator('[data-recipe="turon"]').is_visible()
+    assert discovery.locator('[data-recipe="adobo"]').is_hidden()
+    discovery.screenshot(path=str(out/'recipe-filter-build58.png'))
+    discovery.locator('[data-recipe-filter="All"]').click()
+    discovery.locator('#book').click()
+    discovery.locator('[data-recipe-filter="Regional specialties"]').click()
+    assert discovery.locator('[data-notebook-recipe]:visible').count()==5
+    discovery.screenshot(path=str(out/'recipe-notebook-build58.png'))
+    discovery.locator('#bookback').click()
     assert discovery.evaluate("""()=>{const before=mode,old=recipe;try{for(const id of order){recipe=id;mode='relax';const list=JSON.stringify(supplyList());for(const m of ['challenge','daily']){mode=m;if(!fullJourneyRecipe()||JSON.stringify(supplyList())!==list||challengeTimeLimit(fullKitchenPlan(id),true)<120)return false}}return true}finally{mode=before;recipe=old}}""")
     discovery.locator('#challenge').click()
     discovery.locator('#start').click()
@@ -1383,7 +1394,17 @@ with sync_playwright() as p:
     discovery.locator('[data-garden-recipe]').first.click()
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
     assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
-    discovery.screenshot(path=str(out/'garden-discovery-shopping-build57.png'))
+    discovery.screenshot(path=str(out/'garden-discovery-shopping-build58.png'))
+    assert discovery.evaluate("""()=>{const rows=[...document.querySelectorAll('[data-journey-item]')];return rows.length===supplyList().length&&rows.every(el=>{const i=Number(el.dataset.journeyItem),r=supplyList()[i];return (getComputedStyle(el).display!=='none')===r[1].split('/').includes(shoppingZone)})}""")
+    discovery.locator('#journey-basket-open').click()
+    assert discovery.locator('[data-basket-ready="true"]').count()==discovery.evaluate("basket.size")
+    assert discovery.locator('.journey-check-row').count()==discovery.evaluate("supplyList().length")
+    discovery.screenshot(path=str(out/'shopping-basket-build58.png'))
+    discovery.locator('#journey-basket-close').click()
+    assert discovery.locator('#gather-start').is_visible()
+    discovery.set_viewport_size({'width':360,'height':740})
+    discovery.screenshot(path=str(out/'shopping-portrait-build58.png'))
+    assert discovery.evaluate("""()=>{const p=document.querySelector('#panel').getBoundingClientRect(),b=document.querySelector('#gather-start').getBoundingClientRect();return b.bottom<=p.bottom+1&&b.top>=p.top}""")
     # A purchase refresh must retain the exact scroll offset on whichever container scrolls.
     assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
     discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")

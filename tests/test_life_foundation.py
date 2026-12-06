@@ -1370,6 +1370,10 @@ with sync_playwright() as p:
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
     assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
     discovery.screenshot(path=str(out/'garden-discovery-shopping-build56.png'))
+    # A purchase refresh must retain the exact scroll offset on whichever container scrolls.
+    assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
+    discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
+    assert discovery.evaluate("started&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan(recipe))")
     discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)

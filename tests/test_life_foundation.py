@@ -1351,6 +1351,18 @@ with sync_playwright() as p:
     discovery.locator('#title-play').click()
     assert discovery.locator('.recipe-category-heading').count()==4
     assert discovery.locator('[data-recipe]').count()==19
+    assert discovery.locator('main').get_attribute('data-hud-context')=='map'
+    discovery.locator('[data-recipe-filter="Merienda & desserts"]').click()
+    assert discovery.locator('[data-recipe]:visible').count()==5
+    assert discovery.locator('[data-recipe="turon"]').is_visible()
+    assert discovery.locator('[data-recipe="adobo"]').is_hidden()
+    discovery.screenshot(path=str(out/'recipe-filter-build58.png'))
+    discovery.locator('[data-recipe-filter="All"]').click()
+    discovery.locator('#book').click()
+    discovery.locator('[data-recipe-filter="Regional specialties"]').click()
+    assert discovery.locator('[data-notebook-recipe]:visible').count()==5
+    discovery.screenshot(path=str(out/'recipe-notebook-build58.png'))
+    discovery.locator('#bookback').click()
     assert discovery.evaluate("""()=>{const before=mode,old=recipe;try{for(const id of order){recipe=id;mode='relax';const list=JSON.stringify(supplyList());for(const m of ['challenge','daily']){mode=m;if(!fullJourneyRecipe()||JSON.stringify(supplyList())!==list||challengeTimeLimit(fullKitchenPlan(id),true)<120)return false}}return true}finally{mode=before;recipe=old}}""")
     discovery.locator('#challenge').click()
     discovery.locator('#start').click()
@@ -1360,26 +1372,76 @@ with sync_playwright() as p:
     discovery.locator('#menu').click()
     discovery.locator('#garden-explore').click()
     assert discovery.locator('[data-garden-discover]').count()==6
+    assert discovery.locator('main').get_attribute('data-hud-context')=='garden'
     assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
+    assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){if(gardenWalkable(b.x+b.w/2,b.y+b.h/2)||!gardenWalkable(b.approach.x,b.approach.y))return false;const route=gardenWalkRoute({x:380,y:210},b.approach);if(!route.length||!route.every(p=>gardenWalkable(p.x,p.y)))return false}return true}""")
+    stage=discovery.locator('.garden-immersive-stage')
+    assert stage.get_attribute('data-garden-camera')=='follow'
+    assert discovery.evaluate("Number(document.querySelector('#garden-world-svg').getAttribute('viewBox').split(' ')[2])<GARDEN_W")
+    discovery.locator('#garden-view-toggle').click()
+    assert stage.get_attribute('data-garden-camera')=='overview'
+    assert discovery.locator('[data-garden-discover]:visible').count()==6
+    discovery.locator('#garden-view-toggle').click()
+    assert stage.get_attribute('data-garden-camera')=='follow'
+    assert discovery.locator('[data-garden-plant]').count()==72
+    assert discovery.locator('[data-garden-ripe="true"]').count()==discovery.evaluate("gardenTrip.reduce((n,p)=>n+p.qty,0)")
+    assert discovery.locator('[data-garden-material="paths"]').count()==1
+    assert discovery.locator('#garden-arm-a').count()==1
+    assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){const p={x:b.x-12.1,y:b.y+35};if(gardenWalkable(p.x,p.y)&&!gardenWalkRoute(p,b.approach).length)return false}return true}""")
+    discovery.wait_for_function("document.querySelector('.garden-immersive-stage').dataset.playerX")
+    discovery.keyboard.down('ArrowLeft')
+    discovery.wait_for_timeout(350)
+    discovery.keyboard.up('ArrowLeft')
+    assert float(stage.get_attribute('data-player-x'))<365
+    discovery.screenshot(path=str(out/'garden-walk-portrait-build61.png'))
+    discovery.set_viewport_size({'width':873,'height':393})
+    discovery.screenshot(path=str(out/'garden-walk-landscape-build61.png'))
     for i in range(6):
-        discovery.locator(f'[data-garden-discover="{i}"]').click()
+        marker=discovery.locator(f'[data-garden-discover="{i}"]')
+        marker.click()
+        discovery.wait_for_function("(i)=>gardenTrip[i].visited",arg=i,timeout=7000)
+        discovery.wait_for_timeout(460)
+        assert discovery.locator(f'[data-garden-bed="{i}"] [data-garden-ripe="true"]').count()==0
+        assert discovery.locator(f'[data-garden-bed="{i}"] .gulayan-picked').count()==discovery.evaluate("(i)=>gardenTrip[i].qty",i)
+        assert discovery.locator(f'[data-garden-bed-label="{i}"] text').text_content().strip() in ('Harvested','Not ripe')
     assert discovery.locator('[data-garden-discover]:disabled').count()==6
-    discovery.screenshot(path=str(out/'garden-discovery-build56.png'))
+    discovery.locator('#garden-basket-open').click()
+    discovery.screenshot(path=str(out/'garden-discovery-build59.png'))
     assert discovery.locator('[data-garden-recipe]').count()>0
     discovery.locator('[data-garden-recipe]').first.click()
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
+    assert discovery.locator('main').get_attribute('data-hud-context')=='shopping'
     assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
-    discovery.screenshot(path=str(out/'garden-discovery-shopping-build56.png'))
+    discovery.screenshot(path=str(out/'garden-discovery-shopping-build58.png'))
+    assert discovery.evaluate("""()=>{const rows=[...document.querySelectorAll('[data-journey-item]')];return rows.length===supplyList().length&&rows.every(el=>{const i=Number(el.dataset.journeyItem),r=supplyList()[i];return (getComputedStyle(el).display!=='none')===r[1].split('/').includes(shoppingZone)})}""")
+    discovery.locator('#journey-basket-open').click()
+    assert discovery.locator('[data-basket-ready="true"]').count()==discovery.evaluate("basket.size")
+    assert discovery.locator('.journey-check-row').count()==discovery.evaluate("supplyList().length")
+    discovery.screenshot(path=str(out/'shopping-basket-build58.png'))
+    discovery.locator('#journey-basket-close').click()
+    assert discovery.locator('#gather-start').is_visible()
+    discovery.set_viewport_size({'width':360,'height':740})
+    discovery.screenshot(path=str(out/'shopping-portrait-build58.png'))
+    assert discovery.evaluate("""()=>{const p=document.querySelector('#panel').getBoundingClientRect(),b=document.querySelector('#gather-start').getBoundingClientRect();return b.bottom<=p.bottom+1&&b.top>=p.top}""")
     # A purchase refresh must retain the exact scroll offset on whichever container scrolls.
     assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
     discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     assert discovery.evaluate("started&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan(recipe))")
+    assert discovery.locator('main').get_attribute('data-hud-context')=='cooking'
+    assert discovery.locator('#hud-recipe-title').text_content()==discovery.evaluate('recipes[recipe].name')
+    assert discovery.evaluate("document.querySelector('#scene').getBoundingClientRect().height>document.querySelector('#portrait-lesson').getBoundingClientRect().height")
+    discovery.screenshot(path=str(out/'unified-cooking-hud-build61.png'))
     discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     farm.on('pageerror',lambda e:errors.append(str(e)))
     farm.goto(url)
     farm.locator('#title-life').click()
+    assert farm.locator('main').get_attribute('data-hud-context')=='home'
+    assert farm.locator('#life-hub-wallet').text_content()==farm.evaluate('lifePeso(lifeFoundation.snapshot().economy.cents)')
+    assert farm.locator('.life-home-feature svg').count()==1
+    assert farm.locator('.life-home-feature #life-world-preview').is_visible()
+    farm.screenshot(path=str(out/'unified-home-hud-build61.png'))
     assert farm.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(!f.extendedFarmAction(0,'plant','pechay')||f.extendedFarmAction(0,'plant','okra')||!f.extendedFarmAction(0,'water')||f.extendedFarmAction(0,'water')||!f.sleep())return false;for(let i=0;i<2;i++){if(!f.extendedFarmAction(0,'water')||!f.sleep())return false}if(!f.extendedFarmAction(0,'harvest')||f.usable('pechay')!==3||f.extendedFarmAction(0,'harvest'))return false;for(let i=0;i<3;i++)if(!f.feedHen())return false;if(!f.collectEggs()||f.extraAnimalCare('eggBonus')||!f.extraAnimalCare('coopWater')||!f.extraAnimalCare('coopClean')||!f.extraAnimalCare('eggBonus')||f.extraAnimalCare('eggBonus')||f.usable('egg')!==3)return false;f=createLifeFoundation(store);return f.extendedFarmStatus().harvests===1&&f.animalCareStatus().eggBonus&&f.usable('egg')===3}""")
     farm.locator('[data-hub-tab="1"]').click()
     farm.locator('#life-expanded-garden').click()

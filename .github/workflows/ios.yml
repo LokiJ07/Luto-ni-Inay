@@ -50,12 +50,12 @@ jobs:
           ditto -c -k --keepParent "$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/LutoNiInay.app" ios-artifacts/simulator-app.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.0.0-rc5-iOS-development
+          name: Luto-ni-Inay-v5.1.0-dev5-iOS-development
           path: ios-artifacts/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Luto-ni-Inay-v5.0.0-rc5-iOS-test-results
+          name: Luto-ni-Inay-v5.1.0-dev5-iOS-test-results
           path: ${{ runner.temp }}/ios-tests.xcresult
           if-no-files-found: ignore

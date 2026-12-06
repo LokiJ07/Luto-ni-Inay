@@ -1351,6 +1351,7 @@ with sync_playwright() as p:
     discovery.locator('#title-play').click()
     assert discovery.locator('.recipe-category-heading').count()==4
     assert discovery.locator('[data-recipe]').count()==19
+    assert discovery.locator('main').get_attribute('data-hud-context')=='map'
     discovery.locator('[data-recipe-filter="Merienda & desserts"]').click()
     assert discovery.locator('[data-recipe]:visible').count()==5
     assert discovery.locator('[data-recipe="turon"]').is_visible()
@@ -1371,6 +1372,7 @@ with sync_playwright() as p:
     discovery.locator('#menu').click()
     discovery.locator('#garden-explore').click()
     assert discovery.locator('[data-garden-discover]').count()==6
+    assert discovery.locator('main').get_attribute('data-hud-context')=='garden'
     assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
     assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){if(gardenWalkable(b.x+b.w/2,b.y+b.h/2)||!gardenWalkable(b.approach.x,b.approach.y))return false;const route=gardenWalkRoute({x:380,y:210},b.approach);if(!route.length||!route.every(p=>gardenWalkable(p.x,p.y)))return false}return true}""")
     stage=discovery.locator('.garden-immersive-stage')
@@ -1401,6 +1403,7 @@ with sync_playwright() as p:
     assert discovery.locator('[data-garden-recipe]').count()>0
     discovery.locator('[data-garden-recipe]').first.click()
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
+    assert discovery.locator('main').get_attribute('data-hud-context')=='shopping'
     assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
     discovery.screenshot(path=str(out/'garden-discovery-shopping-build58.png'))
     assert discovery.evaluate("""()=>{const rows=[...document.querySelectorAll('[data-journey-item]')];return rows.length===supplyList().length&&rows.every(el=>{const i=Number(el.dataset.journeyItem),r=supplyList()[i];return (getComputedStyle(el).display!=='none')===r[1].split('/').includes(shoppingZone)})}""")
@@ -1417,12 +1420,18 @@ with sync_playwright() as p:
     assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
     discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
     assert discovery.evaluate("started&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan(recipe))")
+    assert discovery.locator('main').get_attribute('data-hud-context')=='cooking'
+    assert discovery.locator('#hud-recipe-title').text_content()==discovery.evaluate('recipes[recipe].name')
+    discovery.screenshot(path=str(out/'unified-cooking-hud-build60.png'))
     discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     farm.on('pageerror',lambda e:errors.append(str(e)))
     farm.goto(url)
     farm.locator('#title-life').click()
+    assert farm.locator('main').get_attribute('data-hud-context')=='home'
+    assert farm.locator('#life-hub-wallet').text_content()==farm.evaluate('lifePeso(lifeFoundation.snapshot().economy.cents)')
+    farm.screenshot(path=str(out/'unified-home-hud-build60.png'))
     assert farm.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(!f.extendedFarmAction(0,'plant','pechay')||f.extendedFarmAction(0,'plant','okra')||!f.extendedFarmAction(0,'water')||f.extendedFarmAction(0,'water')||!f.sleep())return false;for(let i=0;i<2;i++){if(!f.extendedFarmAction(0,'water')||!f.sleep())return false}if(!f.extendedFarmAction(0,'harvest')||f.usable('pechay')!==3||f.extendedFarmAction(0,'harvest'))return false;for(let i=0;i<3;i++)if(!f.feedHen())return false;if(!f.collectEggs()||f.extraAnimalCare('eggBonus')||!f.extraAnimalCare('coopWater')||!f.extraAnimalCare('coopClean')||!f.extraAnimalCare('eggBonus')||f.extraAnimalCare('eggBonus')||f.usable('egg')!==3)return false;f=createLifeFoundation(store);return f.extendedFarmStatus().harvests===1&&f.animalCareStatus().eggBonus&&f.usable('egg')===3}""")
     farm.locator('[data-hub-tab="1"]').click()
     farm.locator('#life-expanded-garden').click()

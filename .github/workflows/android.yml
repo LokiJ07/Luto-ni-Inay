@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - run: python tests/test_release_metadata.py
       - run: pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: python tests/test_life_foundation.py
@@ -22,7 +23,7 @@ jobs:
       - run: python tests/capture_gameplay.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.0.0-rc1-gameplay-preview
+          name: Luto-ni-Inay-v5.0.0-rc5-gameplay-preview
           path: gameplay-preview/
           if-no-files-found: error
       - uses: actions/setup-java@v5
@@ -47,7 +48,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.0.0-rc1-debug
+          name: Luto-ni-Inay-v5.0.0-rc5-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Verify debug APK and offline manifest
@@ -58,6 +59,6 @@ jobs:
           python -c "import zipfile,pathlib; p=pathlib.Path('app/src/main/assets/index.html'); z=zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk'); assert z.read('assets/index.html')==p.read_bytes(); assert pathlib.Path('gameplay-preview/playable.html').read_bytes()==p.read_bytes()"
       - uses: actions/upload-artifact@v4
         with:
-          name: Luto-ni-Inay-v5.0.0-rc1-unsigned-release
+          name: Luto-ni-Inay-v5.0.0-rc5-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error

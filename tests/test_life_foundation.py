@@ -66,7 +66,7 @@ with sync_playwright() as p:
     # Paid shifts are available before business ownership, never remote or repeatable on the same day.
     assert page.evaluate("""()=>{const check=(x,m)=>{if(!x)throw Error(m)},m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);const start=f.snapshot();check(!f.completeShift('sabel'),'remote denied');check(f.advanceMinutes(120),'morning');const visit=id=>{const n=barangayAt(f.snapshot().minute).find(n=>n.id===id);return f.saveWorld({region:'barangay',x:n.x,y:n.y,direction:2,outfit:'cream'})};check(visit('sabel'),'visit');check(!f.completeShift('sabel'),'greet first');check(f.talkVillager('sabel')&&f.shiftStatus('sabel').ready,'starter eligible');const before=f.snapshot();check(f.completeShift('sabel'),'complete');const after=f.snapshot();check(after.economy.cents===start.economy.cents+1800&&after.minute===before.minute+45&&JSON.stringify(after.stock)===JSON.stringify(before.stock)&&after.economy.ledger.at(-1).kind==='shift','paid time and stock');check(!f.completeShift('sabel'),'no duplicate');f=createLifeFoundation(store);check(!f.status().blocked&&f.snapshot().economy.cents===after.economy.cents&&f.shiftStatus('sabel').done&&!f.completeShift('sabel'),'reload');check(visit('nardo')&&f.talkVillager('nardo')&&!f.completeShift('nardo'),'one shift total per day');check(f.sleep()&&f.advanceMinutes(120)&&visit('nardo')&&f.talkVillager('nardo')&&f.completeShift('nardo'),'next day');check(f.snapshot().economy.cents===start.economy.cents+3400,'second wage');check(f.sleep()&&f.advanceMinutes(690)&&visit('lina')&&f.talkVillager('lina')&&!f.completeShift('lina'),'closing time');return f.snapshot().economy.ledger.filter(r=>r.kind==='shift').length===2}""")
     # Vendor stock is transactional, persists on reload, and restocks only at its delivery cycle.
-    assert page.evaluate("""()=>{const check=(v,m)=>{if(!v)throw Error(m)},m=new Map(),store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),before=f.snapshot().economy.cents;check(f.recordJourney('adobo',100).grant===0&&f.snapshot().economy.cents===before,'no lesson cash');let qt=f.marketQuote('salt');check(qt.zone==='store','store route');check(f.buy('salt',qt.remaining),'bulk sellout');check(f.marketQuote('salt').remaining===0,'sold out');const saved=f.snapshot();check(!f.buy('salt')&&f.snapshot().economy.cents===saved.economy.cents&&f.snapshot().stock.salt===saved.stock.salt,'sold out atomic');f=createLifeFoundation(store);check(f.marketQuote('salt').remaining===0,'reload');check(f.sleep()&&f.marketQuote('salt').remaining===0,'no premature store restock');check(f.sleep()&&f.marketQuote('salt').remaining===f.marketQuote('salt').capacity,'store restock');let deal=f.specialStatus(),q=f.marketQuote(deal.item);check(f.buySpecial()&&f.marketQuote(deal.item).remaining===q.remaining-1,'special uses same vendor stock');let tom=f.marketQuote('tomato');check(f.buy('tomato',1),'buy tomato');check(f.marketQuote('tomato').remaining===tom.remaining-1,'market decrement');check(f.sleep()&&f.marketQuote('tomato').bought===0,'daily restock');check(f.extendedFarmStatus().plots.length===9&&f.extendedFarmAction(8,'plant','papaya'),'expand garden');for(let i=0;i<16;i++){let p=f.extendedFarmStatus().plots[8];if(extendedPlotStage(p)==='ready')break;check(f.extendedFarmAction(8,'water')&&f.sleep(),'water fruit')}check(f.extendedFarmAction(8,'harvest'),'fruit harvest');check(f.snapshot().stock.papaya>0&&f.extendedFarmStatus().plots[8].crop==='papaya'&&f.extendedFarmStatus().plots[8].growth===11,'fruit regrow');check(f.sell('papaya')&&f.snapshot().economy.ledger.at(-1).kind==='sell','earned income');while(Math.floor(f.snapshot().minute/1440)<122)check(f.sleep(),'advance event');let fest=f.marketQuote('egg');check(fest.festival&&fest.price===600,'festival price');check(f.buy('egg'),'festival purchase');f=createLifeFoundation(store);check(f.snapshot().economy.ledger.at(-1).unitPrice===600&&f.marketQuote('egg').bought===1,'festival save ledger');check(f.advanceMinutes(900)&&f.marketQuote('egg').remaining<fest.remaining-1,'NPC demand');return Object.keys(EXTENDED_CROPS).length===21}""")
+    assert page.evaluate("""()=>{const check=(v,m)=>{if(!v)throw Error(m)},m=new Map(),store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store),before=f.snapshot().economy.cents;check(f.recordJourney('adobo',100).grant===0&&f.snapshot().economy.cents===before,'no lesson cash');let qt=f.marketQuote('salt');check(qt.zone==='store','store route');check(f.buy('salt',qt.remaining),'bulk sellout');check(f.marketQuote('salt').remaining===0,'sold out');const saved=f.snapshot();check(!f.buy('salt')&&f.snapshot().economy.cents===saved.economy.cents&&f.snapshot().stock.salt===saved.stock.salt,'sold out atomic');f=createLifeFoundation(store);check(f.marketQuote('salt').remaining===0,'reload');check(f.sleep()&&f.marketQuote('salt').remaining===0,'no premature store restock');check(f.sleep()&&f.marketQuote('salt').remaining===f.marketQuote('salt').capacity,'store restock');let deal=f.specialStatus(),q=f.marketQuote(deal.item);check(f.buySpecial()&&f.marketQuote(deal.item).remaining===q.remaining-1,'special uses same vendor stock');let tom=f.marketQuote('tomato');check(f.buy('tomato',1),'buy tomato');check(f.marketQuote('tomato').remaining===tom.remaining-1,'market decrement');check(f.sleep()&&f.marketQuote('tomato').bought===0,'daily restock');check(f.extendedFarmStatus().plots.length===15&&f.extendedFarmAction(14,'plant','papaya'),'expand garden');for(let i=0;i<16;i++){let p=f.extendedFarmStatus().plots[14];if(extendedPlotStage(p)==='ready')break;check(f.extendedFarmAction(14,'water')&&f.sleep(),'water fruit')}check(f.extendedFarmAction(14,'harvest'),'fruit harvest');check(f.snapshot().stock.papaya>0&&f.extendedFarmStatus().plots[14].crop==='papaya'&&f.extendedFarmStatus().plots[14].growth===11,'fruit regrow');check(f.sell('papaya')&&f.snapshot().economy.ledger.at(-1).kind==='sell','earned income');while(Math.floor(f.snapshot().minute/1440)<122)check(f.sleep(),'advance event');let fest=f.marketQuote('egg');check(fest.festival&&fest.price===600,'festival price');check(f.buy('egg'),'festival purchase');f=createLifeFoundation(store);check(f.snapshot().economy.ledger.at(-1).unitPrice===600&&f.marketQuote('egg').bought===1,'festival save ledger');check(f.advanceMinutes(900)&&f.marketQuote('egg').remaining<fest.remaining-1,'NPC demand');return Object.keys(EXTENDED_CROPS).length===21}""")
     assert page.evaluate("JSON.parse(localStorage.getItem(LIFE_BACKUP)).entries.some(([k,v])=>k==='luto-household-v1'&&JSON.parse(v).coins===123)")
     page.locator('#title-life').click()
     assert page.locator('#life-foundation').is_visible()
@@ -200,6 +200,13 @@ with sync_playwright() as p:
     assert page.evaluate("homeWorldCleanup!==null && homeWorldOpen(8,9) && !homeWorldOpen(3,3)")
     assert page.evaluate("""()=>{let p={x:6.5,y:4};for(let i=0;i<100;i++)p=homeWorldMove(p,-1,0,.05);return homeWorldOpen(p.x,p.y)&&p.x>=6.23&&p.x<6.35}""")
     assert page.evaluate("homeWorldNearest({x:4,y:6.5}).id==='kitchen'")
+    # RC5: optimized nearest-point and idle movement must preserve reference behavior.
+    assert page.evaluate("""()=>{for(const region of Object.keys(WORLD_REGIONS)){const layout=worldLayout(region);for(let y=.5;y<layout.size;y+=.5)for(let x=.5;x<layout.size;x+=.5){const p={x,y},expected=layout.places.map(z=>({...z,d:Math.hypot(x-z.x,y-z.y)})).filter(z=>z.d<1.45).sort((a,b)=>a.d-b.d)[0]||null;if(JSON.stringify(homeWorldNearest(p,region))!==JSON.stringify(expected))return false;if(worldWalkable(x,y,region)){const idle=homeWorldMove(p,0,0,.12,region);if(idle.x!==x||idle.y!==y)return false}}}return true}""")
+    # All full-recipe customer payouts cover purchased ingredients through every season.
+    assert page.evaluate("""()=>{const s=lifeFoundation.snapshot(),before=JSON.stringify(s);for(const [id,price] of Object.entries(CARINDERIA_MENU)){for(let day=0;day<336;day++){const e=recipeShoppingEstimate({...s,minute:day*1440+480},AUTHENTIC_RECIPES[id]);if(!Number.isFinite(e.cost)||e.cost<=0||e.cost>=price)return false}}const q=vendorQuote(s,'chicken'),e=recipeShoppingEstimate(s,{chicken:q.remaining+1});return e.unavailable.includes('chicken')&&e.cost===q.price*(q.remaining+1)&&recipeShoppingEstimate({...s,economy:{...s.economy,cents:0}},{chicken:1}).affordable===false&&JSON.stringify(s)===before}""")
+    # Audit all market and store quotes across a complete game calendar without altering saves.
+    assert page.evaluate("""()=>{const s=lifeFoundation.snapshot(),before=JSON.stringify(s),fresh=vendorFresh();for(const id of Object.keys(LIFE_MARKET)){const zone=fresh.has(id)?'market':'store';if(vendorZone(id)!==zone)return false;for(let day=0;day<336;day++){const q=vendorQuote({...s,minute:day*1440+480},id);if(q.zone!==zone||q.price!==vendorPrice(id,day)||q.remaining<0||q.remaining>q.capacity||q.nextDelivery<=day*1440+480)return false}}fresh.clear();return vendorFresh().size>0&&vendorZone('chicken')==='market'&&JSON.stringify(s)===before}""")
+
     assert page.evaluate("HOME_WORLD.places.every(p=>homeWorldOpen(p.x,p.y)) && !homeWorldOpen(1,7) && !homeWorldOpen(13,12)")
     assert page.evaluate("Array.from({length:8},(_,i)=>homeWorldDirection(Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4))).every((d,i)=>d===i)")
     assert page.locator('#world-clock').inner_text().startswith('Year ')
@@ -637,6 +644,18 @@ with sync_playwright() as p:
       fail=true;check(!f.finishCook(dish,93)&&f.carinderiaStatus().served===0&&f.snapshot().economy.cents===balance,'atomic customer payout rollback');fail=false;
       check(f.finishCook(dish,93)&&!f.finishCook(dish,93),'customer serves once');
       check(f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish]&&f.carinderiaStatus().revenue===CARINDERIA_MENU[dish]&&f.carinderiaStatus().mastery[dish].best===93,'sales accounting and mastery');
+      // Pre-RC5 customer payments must still import with their original balances.
+      {
+      const modern=f.exportBackup(),old=JSON.parse(modern);delete old.checksum;
+      const sale=old.economy.ledger.at(-1),difference=sale.delta-LEGACY_CARINDERIA_MENU[dish];
+      sale.delta-=difference;sale.balance-=difference;old.economy.cents-=difference;old.carinderia.revenue-=difference;
+      const oldText=JSON.stringify(old);let oldHash=2166136261;for(let i=0;i<oldText.length;i++)oldHash=Math.imul(oldHash^oldText.charCodeAt(i),16777619);
+      map.set(LIFE_KEY,JSON.stringify({...old,checksum:(oldHash>>>0).toString(16).padStart(8,'0')}));
+      f=createLifeFoundation(storage);check(!f.status().blocked&&f.snapshot().economy.cents===balance+LEGACY_CARINDERIA_MENU[dish],'historical payout preserved');
+      map.set(LIFE_KEY,modern);f=createLifeFoundation(storage);
+      check(!f.status().blocked&&f.snapshot().economy.cents===balance+CARINDERIA_MENU[dish],'new payout preserved');
+      }
+
       check(f.occasionStatus().events.find(e=>e.id==='birthday').progress.dishes.length===0,'customer food not double counted');
       f=createLifeFoundation(storage);check(f.carinderiaStatus().served===1&&f.carinderiaStatus().orders[0].status==='served','customer reload');
       check(f.sleep()&&f.openCarinderia()&&f.carinderiaStatus().orders.every(o=>o.id>customer.id&&o.status==='waiting'),'new daily orders');
@@ -705,6 +724,7 @@ with sync_playwright() as p:
     assert daily_page.evaluate("lifeFoundation.saveWorld({region:'barangay',x:5.6,y:8.6,direction:2,outfit:'cream'})")
     ui(daily_page,'#life-world-preview').click()
     daily_page.locator('#world-interact').filter(has_text='Talk to Aling Sabel').click()
+    assert daily_page.locator('[data-neighbor-context="sabel"]').inner_text().strip()
     daily_page.locator('[data-community-tip="sabel"]').click()
     assert 'firm tomatoes' in daily_page.locator('#community-message').inner_text()
     assert daily_page.evaluate("lifeFoundation.dailyStatus().relations.sabel.points===0")
@@ -927,6 +947,14 @@ with sync_playwright() as p:
     # Previously heated ingredients retain progress when new seasonings/vegetables are added.
     assert authentic.evaluate("""()=>{const old=recipe,saved=cookWait;try{recipe='sinigang';cookWait=null;const prior=[{vessel:'soup',destination:'cook',minutes:60,ingredients:[{id:'pork'},{id:'water'}]},{vessel:'soup',destination:'cook',minutes:15,ingredients:[{id:'gabi'}]},{vessel:'prep',destination:'prep',minutes:30,ingredients:[{id:'kangkong'}]}],h=authenticHeatHistory('soup',prior);if(h.total!==75||h.amounts.pork!==75||h.amounts.gabi!==15||h.amounts.kangkong!==undefined)return false;const art=authenticVesselArt({destination:'cook',vessel:'soup'},540,223,['pork','water','gabi','kangkong'],h);return art.includes('data-authentic-portion="pork" data-portion-progress="1"')&&art.includes('data-vessel-piece="kangkong"')&&!art.includes('data-authentic-portion="kangkong"')&&authenticPortionProgress('kangkong',0,1.5,3)===.5}finally{recipe=old;cookWait=saved}}""")
     # All measured recipe stages share role-aware rendering, with no floating dry seasonings in mixed food.
+    # Preparation details retain the existing timed plan and do not alter inventory.
+    assert authentic.evaluate("""()=>{const old=recipe;try{recipe='sinigang';const t={vessel:'soup',ingredients:[{id:'pork'}]},w={elapsed:5,target:50};if(!sinigangSkimReady(t,w)||sinigangSkimReady(t,{...w,skimmed:true})||sinigangSkimReady(t,{...w,elapsed:40})||sinigangSkimReady({vessel:'pan',ingredients:t.ingredients},w))return false;if(!sinigangFoamArt(540,223,0).includes('data-sinigang-foam="18"')||!sinigangFoamArt(540,223,.2,true).includes('data-sinigang-foam="0"')||!sinigangFoamArt(540,223,1).includes('data-sinigang-foam="0"'))return false;return flanFoilArt(400,175,0).includes('data-flan-foil="ready"')&&flanFoilArt(400,175,.5).includes('data-flan-foil="covering"')&&flanFoilArt(400,175,1).includes('data-flan-foil="covered"')&&openLeaf(0,0,1,false).includes('data-ingredient-state="unwashed"')&&openLeaf(0,0,1,true,true).includes('data-ingredient-state="wilted"')}finally{recipe=old}}""")
+    # Distinct seasoning actions and recipe-specific cues, without changing stage counts or quantities.
+    assert authentic.evaluate("""()=>{const actions={laurel:'drop leaves',peppercorn:'add whole pepper',shrimp_paste:'spoon paste',bagoong:'spoon paste',soy_sauce:'pour',vinegar:'pour',salt:'sprinkle',ground_pepper:'sprinkle',brown_sugar:'sprinkle'};for(const [id,action] of Object.entries(actions)){if(seasoningAction(id)!==action||!seasoningPourArt(id,400,150).includes('data-seasoning-action="'+action+'"'))return false}const cue=(dish,id,optional=false)=>seasoningStageCue(dish,{ingredients:[{id}],optional});return cue('adobo','vinegar').includes('before stirring')&&cue('tinola','malunggay').includes('near the end')&&cue('kare','bagoong').includes('separately')&&cue('ukoy','vinegar').includes('dipping')&&cue('adobo','salt',true).includes('only if needed')&&cue('flan','vanilla').includes('custard')&&cue('halo','ice')==='' }""")
+    # All dishes must move as one portion, from the right vessel to the serving plate.
+    assert authentic.evaluate("""()=>{const saved={recipe,mode,step,steps,prepState,cookWait};try{for(const id of order){recipe=id;mode='relax';prepState=freshPrep();cookWait=null;steps=fullKitchenPlan(id);step=steps.length-1;const expected=['sinigang','tinola','monggo','binignit','kare'].includes(id)?'stockpot':['halo','inasal','puto','pastil','flan','turon','lumpia','ukoy'].includes(id)?'tray':'pan';for(const [at,served,phase] of [[null,false,'ready'],[{x:400,y:200},false,'moving'],[null,true,'served']]){const art=servingScene(id,at,served);if(art.split('data-food="'+id+'"').length!==2||!art.includes('data-serving-source="'+expected+'"')||!art.includes('data-serving-transfer="'+phase+'"')||/NaN|undefined/.test(art))throw Error('Serving '+id+' '+phase)}}const halo=finishedHaloArt(0,0);return halo.split('data-halo-layer=').length===8&&halo.split('data-halo-topping=').length===5&&dishFood('halo',0,0).includes('data-halo-layer="macapuno"')}finally{({recipe,mode,step,steps,prepState,cookWait}=saved)}}""")
+    # Cut profiles must preserve the ingredient and display individual cut surfaces.
+    assert authentic.evaluate("""()=>{const profiles=[['sinigang','tomato','wedges'],['pinakbet','squash','rind-on wedges'],['tinola','papaya','chunks'],['tinola','ginger','thin slices'],['pancit','onion','thin slices'],['pinakbet','eggplant','diagonal slices']];for(const [dish,id,cut] of profiles){const v=producePlan[dish].find(v=>v.id===id),raw=vegCutArt(0,0,v,1,false,0),cooked=vegCutArt(0,0,v,1,true,0);if(raw.split('data-cut-face="'+cut+'"').length!==5||raw.split('data-prep-piece="true"').length!==5||raw===cooked||/NaN|undefined/.test(raw+cooked))return false}const leaves=vegCutArt(0,0,producePlan.tinola[2]);if(!leaves.includes('data-leaf-species="malunggay"'))return false;const wedges=extraCutPieces('onion','wedges',0,0),slices=extraCutPieces('onion','thin slices',0,0);if(wedges===slices)return false;const whole=connectedChickenCutArt([0,1,2,3,4]),partial=connectedChickenCutArt([0,2,3,4]);return whole.includes('data-chicken-body="whole"')&&!whole.includes('clip-path="url(#chicken-attached)"')&&partial.includes('data-chicken-body="partial"')&&partial.includes('clip-path="url(#chicken-attached)"')}""")
     # Heat is cumulative, but early browning is not full cooking and soy coating ages separately.
     assert authentic.evaluate("""()=>{const old=recipe,wait=cookWait,prep=prepState;try{recipe='adobo';cookWait=null;prepState=freshPrep();const t={vessel:'pan',destination:'cook'},early=authenticVesselContents(t,540,223,['chicken'],{amounts:{chicken:5},total:5},0),added=authenticVesselContents(t,540,223,['chicken','soy_sauce','laurel'],{amounts:{chicken:7},total:7},0),late=authenticVesselContents(t,540,223,['chicken','soy_sauce','laurel'],{amounts:{chicken:7},total:7},38);if(authenticPortionProgress('chicken',0,5,5)!==.38||authenticPortionProgress('chicken',0,35,35)!==1||!early.includes('data-thermal-phase="browning"')||!added.includes('data-sauce-coating="0.00"')||!added.includes('data-laurel-state="dry"')||!late.includes('data-sauce-coating="1.00"')||!late.includes('data-laurel-state="simmered"')||!late.includes('data-thermal-phase="cooked"'))return false;for(const id of ['kangkong','malunggay','pechay']){const a=authenticFoodPortion(id,0,0,1),b=authenticFoodPortion(id,0,0,1,true);if(!a.includes('data-ingredient-state="fresh"')||!b.includes('data-ingredient-state="wilted"')||a===b)return false}return new Set(['kangkong','malunggay','pechay'].map(id=>authenticFoodPortion(id,0,0,1).replaceAll(id,'leaf'))).size===3}finally{recipe=old;cookWait=wait;prepState=prep}}""")
     assert authentic.evaluate("""()=>{const saved={recipe,mode,step,steps,prepState,cookWait};try{if(Object.keys(FOOD_VISUAL_PROFILES).length!==order.length)return false;for(const id of order){recipe=id;mode='relax';prepState=freshPrep();cookWait=null;steps=fullKitchenPlan(id);if(!dishFood(id,400,219,1,true).includes('data-food-visual-profile="'+id+'"'))return false;for(const [i,t] of steps.entries()){if(t.type!=='prepAuthentic')continue;step=i;const items=[...new Set(steps.slice(0,i+1).filter(x=>x.type==='prepAuthentic'&&x.vessel===t.vessel).flatMap(x=>x.ingredients.map(v=>v.id)))];for(const elapsed of [0,2,30]){const a=authenticVesselContents(t,540,223,items,{amounts:{},total:elapsed},elapsed);if(/NaN|undefined/.test(a))return false;if(t.vessel!=='glass')for(const k of items.filter(k=>foodVisualRole(id,k)==='blend'))if(a.includes('data-vessel-piece="'+k+'"')||!a.includes('data-blended-ingredient="'+k+'"'))return false}}}return true}finally{({recipe,mode,step,steps,prepState,cookWait}=saved)}}""")
@@ -1316,14 +1344,47 @@ with sync_playwright() as p:
     assert business.evaluate("lifeFoundation.carinderiaStatus().orders.every(o=>BUSINESS_MENUS.regional.includes(o.recipe))")
     business.screenshot(path=str(out/'carinderia-regional-orders.png'))
     business.close()
+    # Build 56: same full ingredient and step contracts in all cooking modes.
+    discovery=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
+    discovery.on('pageerror',lambda e:errors.append(str(e)))
+    discovery.goto(url)
+    discovery.locator('#title-play').click()
+    assert discovery.locator('.recipe-category-heading').count()==4
+    assert discovery.locator('[data-recipe]').count()==19
+    assert discovery.evaluate("""()=>{const before=mode,old=recipe;try{for(const id of order){recipe=id;mode='relax';const list=JSON.stringify(supplyList());for(const m of ['challenge','daily']){mode=m;if(!fullJourneyRecipe()||JSON.stringify(supplyList())!==list||challengeTimeLimit(fullKitchenPlan(id),true)<120)return false}}return true}finally{mode=before;recipe=old}}""")
+    discovery.locator('#challenge').click()
+    discovery.locator('#start').click()
+    assert discovery.evaluate("supplyList().length===Object.keys(AUTHENTIC_RECIPES.adobo).length")
+    discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
+    assert discovery.evaluate("runMode==='challenge'&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan('adobo'))")
+    discovery.locator('#menu').click()
+    discovery.locator('#garden-explore').click()
+    assert discovery.locator('[data-garden-discover]').count()==6
+    assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
+    for i in range(6):
+        discovery.locator(f'[data-garden-discover="{i}"]').click()
+    assert discovery.locator('[data-garden-discover]:disabled').count()==6
+    discovery.screenshot(path=str(out/'garden-discovery-build56.png'))
+    assert discovery.locator('[data-garden-recipe]').count()>0
+    discovery.locator('[data-garden-recipe]').first.click()
+    assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
+    assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
+    discovery.screenshot(path=str(out/'garden-discovery-shopping-build56.png'))
+    # A purchase refresh must retain the exact scroll offset on whichever container scrolls.
+    assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
+    discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")
+    assert discovery.evaluate("started&&detailedRun&&fullJourneyTimedRun()&&JSON.stringify(steps)===JSON.stringify(fullKitchenPlan(recipe))")
+    discovery.close()
     # Extended farm is an optional save field, with rain growth and one daily bonus per animal.
     farm=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     farm.on('pageerror',lambda e:errors.append(str(e)))
     farm.goto(url)
     farm.locator('#title-life').click()
     assert farm.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);if(!f.extendedFarmAction(0,'plant','pechay')||f.extendedFarmAction(0,'plant','okra')||!f.extendedFarmAction(0,'water')||f.extendedFarmAction(0,'water')||!f.sleep())return false;for(let i=0;i<2;i++){if(!f.extendedFarmAction(0,'water')||!f.sleep())return false}if(!f.extendedFarmAction(0,'harvest')||f.usable('pechay')!==3||f.extendedFarmAction(0,'harvest'))return false;for(let i=0;i<3;i++)if(!f.feedHen())return false;if(!f.collectEggs()||f.extraAnimalCare('eggBonus')||!f.extraAnimalCare('coopWater')||!f.extraAnimalCare('coopClean')||!f.extraAnimalCare('eggBonus')||f.extraAnimalCare('eggBonus')||f.usable('egg')!==3)return false;f=createLifeFoundation(store);return f.extendedFarmStatus().harvests===1&&f.animalCareStatus().eggBonus&&f.usable('egg')===3}""")
-    farm.locator('[data-hub-tab="2"]').click()
+    farm.locator('[data-hub-tab="1"]').click()
     farm.locator('#life-expanded-garden').click()
+    assert farm.locator('[data-extended-stage]').count()==15
+    assert farm.evaluate("lifeFoundation.extendedFarmStatus().plots.length===15")
     farm.locator('#extended-crop-0').select_option('string_beans')
     farm.locator('[data-extended-plant="0"]').click()
     farm.locator('[data-extended-action="0"]').click()
@@ -1341,21 +1402,45 @@ with sync_playwright() as p:
     household_page.on('pageerror',lambda e:errors.append(str(e)))
     household_page.goto(url)
     household_page.locator('#title-life').click()
+    assert household_page.evaluate("""()=>{const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let f=createLifeFoundation(store);const check=(ok,label)=>{if(!ok)throw Error(label)};check(f.saveWorld({region:'yard',x:1,y:1,direction:2,outfit:'cream'}),'remote setup');check(!f.completeFamilyActivity('bunso')&&!f.completeFamilyActivity('invalid'),'reject remote and invalid activity');check(f.advanceMinutes(840),'advance to evening');for(const id of Object.keys(FAMILY_BOND_ACTIVITIES)){const n=familyWorldAt(f.snapshot().minute,'inside').find(v=>v.person===id);check(n&&f.saveWorld({region:'inside',x:n.x,y:n.y,direction:2,outfit:'cream'}),'visit '+id);const before=f.snapshot(),a=f.familyActivityStatus(id);check(a.ready,'ready '+id+': '+a.reason);check(f.completeFamilyActivity(id),'complete '+id);check(!f.completeFamilyActivity(id)&&!f.talkFamily(id),'daily limit '+id);const after=f.snapshot();check(after.minute===before.minute+a.minutes&&after.daily.familyBonds[id].points===2&&JSON.stringify(after.stock)===JSON.stringify(before.stock)&&after.economy.cents===before.economy.cents,'accounting '+id)}f=createLifeFoundation(store);return !f.status().blocked&&Object.values(f.dailyStatus().familyBonds).every(b=>b.points===2)}""")
+    assert household_page.evaluate("""()=>{const plain={minute:7*1440+480},rain={minute:11*1440+480},night={minute:1200},event={minute:480},empty=()=>({remaining:0}),full=()=>({remaining:8});return !activeOccasion(plain.minute)&&!activeOccasion(rain.minute)&&familyContextLine('inay',event).includes('Kaarawan ni Inay')&&neighborContextLine('sabel',event,full).includes('Kaarawan ni Inay')&&familyContextLine('inay',rain).includes('Ulan')&&familyContextLine('bunso',night).includes('Good night')&&neighborContextLine('sabel',plain,empty).includes('Sold out')&&neighborContextLine('nardo',plain,empty).includes('sold out')&&neighborContextLine('sabel',plain,full)!==neighborContextLine('sabel',plain,empty)&&neighborContextLine('lina',night).includes('Resting')&&new Set(familyWorldAt(rain.minute,'inside').map(n=>n.activity)).size===6}""")
+    assert household_page.evaluate("""()=>{const n={x:4,y:4,direction:2};return npcInteractionFacing(n,{x:5,y:4})===1&&npcInteractionFacing(n,{x:3,y:4})===5&&npcInteractionFacing(n,n)===2}""")
+    assert household_page.evaluate("""()=>{const cases=[['Reading quietly','read'],['Preparing family meals','mix'],['Checking the livestock','water'],['Playing in the yard','play']];return cases.every(([activity,pose])=>npcActivityPose({activity,moving:false},0)===pose&&npcActivityPose({activity,moving:false},0,true)==='idle')&&npcActivityPose({activity:'Checking the garden'},1)==='inspect'&&npcActivityPose({activity:'Playing indoors'},1)==='wave'&&npcActivityPhase({person:'inay'},0)!==npcActivityPhase({person:'tatay'},0)&&npcActivityPhase({person:'inay'},2)-npcActivityPhase({role:'inay'},0)===2}""")
     assert household_page.evaluate("""()=>{for(let day=0;day<7;day++)for(let m=0;m<1440;m+=15){const y=familyWorldAt(day*1440+m,'yard'),i=familyWorldAt(day*1440+m,'inside'),all=[...y,...i];if(all.length!==6||new Set(all.map(n=>n.person)).size!==6||!y.every(n=>worldWalkable(n.x,n.y,'yard'))||!i.every(n=>worldWalkable(n.x,n.y,'inside')))return false;if((m<360||m>=1110||day===4)&&y.length)return false}const path=npcRoute({x:1.8,y:4},{x:6.5,y:4},'yard');return path.length>2&&path.every((p,i)=>i===0||npcSegmentClear(path[i-1],p,'yard'))}""")
     assert household_page.evaluate("lifeFoundation.advanceMinutes(840)&&lifeFoundation.saveWorld({region:'inside',x:3.05,y:2.15,direction:2,outfit:'cream'})")
     ui(household_page,'#life-world-preview').click()
     household_page.locator('#world-preview-canvas[data-region="inside"][data-collision-clear="true"]').wait_for(state='visible')
     assert household_page.evaluate("""()=>JSON.parse(document.querySelector('#world-preview-canvas').dataset.visibleCast).length===6""")
     assert household_page.locator('#world-preview-canvas').get_attribute('data-visual-pass')=='material-and-cast-v2'
+    assert household_page.locator('#world-preview-canvas').get_attribute('data-character-art')=='activity-and-distance-gait-v1'
+    assert household_page.evaluate("""()=>JSON.parse(document.querySelector('#world-preview-canvas').dataset.visibleCast).every(n=>Number.isFinite(n.gait)&&n.gait>=0)""")
     household_page.locator('.world-stage').screenshot(path=str(out/'living-family-interior-night.png'))
     household_page.locator('#world-interact').filter(has_text='Talk to Bunso').click()
+    assert household_page.locator('[data-family-context]').inner_text().strip()
     household_page.locator('#family-world-greet').click()
     assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===1&&!lifeFoundation.talkFamily('bunso')")
-    household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('#family-world-activity').is_disabled()
     household_page.screenshot(path=str(out/'living-family-conversation.png'))
     household_page.reload()
     household_page.locator('#title-life').click()
     assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===1")
+    assert household_page.evaluate("""()=>{if(!lifeFoundation.sleep()||!lifeFoundation.advanceMinutes(840))return false;const n=familyWorldAt(lifeFoundation.snapshot().minute,'inside').find(v=>v.person==='bunso');return !!n&&lifeFoundation.saveWorld({region:'inside',x:3.05,y:2.15,direction:2,outfit:'cream'})}""")
+    household_page.evaluate("lifeFamilyConversation('bunso')")
+    household_page.locator('#family-world-activity').click()
+    assert household_page.evaluate("""()=>{const tray=document.querySelector('.family-activity-tray');return !!tray&&tray.scrollWidth<=tray.clientWidth+1&&[...tray.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>40)}""")
+    household_page.set_viewport_size({'width':360,'height':740})
+    assert household_page.evaluate("""()=>{const tray=document.querySelector('.family-activity-tray');return tray.scrollWidth<=tray.clientWidth+1&&[...tray.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>40)}""")
+    household_page.set_viewport_size({'width':873,'height':393})
+    household_page.locator('[data-family-activity-item="2"]').click()
+    assert household_page.locator('#family-activity-count').inner_text()=='0/3'
+    household_page.screenshot(path=str(out/'living-family-activity.png'))
+    for i in range(3):
+        household_page.locator('[data-family-activity-item="'+str(i)+'"]').click()
+    assert household_page.evaluate("lifeFoundation.dailyStatus().familyBonds.bunso.points===3")
+    assert household_page.locator('#family-world-activity').is_disabled()
+    assert household_page.locator('#family-world-greet').is_disabled()
+    assert household_page.locator('[data-character-mood="joy"]').count()==1
     household_page.close()
     # Consolidated living barangay: customization, old saves, animation, no text.
     living=browser.new_page(viewport={'width':1000,'height':650},has_touch=True)
@@ -1431,6 +1516,9 @@ with sync_playwright() as p:
     art=browser.new_page(viewport={'width':873,'height':393},has_touch=True)
     art.on('pageerror',lambda e:errors.append(str(e)))
     art.goto(url)
+    assert art.evaluate("""()=>{const v=b=>worldProjectedVisible(b,800,430);return v({left:-20,right:5,top:20,bottom:50})&&v({left:795,right:900,top:20,bottom:50})&&v({left:100,right:200,top:-100,bottom:2})&&!v({left:900,right:1000,top:10,bottom:50})&&!v({left:10,right:50,top:-200,bottom:-100})&&Object.keys(WORLD_REGIONS).every(id=>worldPhysicalBlocks(id)===worldPhysicalBlocks(id)&&worldPhysicalBlocks(id).length===worldLayout(id).blocks.length+(WORLD_EXTRA_BLOCKS[id]||[]).length)}""")
+    assert art.evaluate("""()=>{const dawn=worldShadowProfile(360),noon=worldShadowProfile(720),night=worldShadowProfile(0),rain=worldShadowProfile(720,'rain');return dawn.dx>noon.dx&&dawn.dy>noon.dy&&night.alpha<noon.alpha&&rain.alpha<noon.alpha&&[dawn,noon,night,rain].every(v=>Object.values(v).every(Number.isFinite))}""")
+    assert art.evaluate("""()=>{const q=(id)=>({capacity:10,remaining:({tomato:0,eggplant:2,soy_sauce:10,vinegar:0})[id]??0});return worldShelfFraction('tomato',q)===0&&worldShelfFraction('eggplant',q)===.2&&worldShelfFraction('soy_sauce',q)===1&&worldShelfFraction('vinegar',q)===0&&worldShelfFraction('unknown',()=>null)===0}""")
     art.locator('#title-life').click()
     assert art.evaluate("""()=>{const a=cutHalf(100,100,0,true,-1,0);return a.includes('data-ingredient-state="raw"')&&!a.includes('data-ingredient-state="cooked"')}""")
     assert art.evaluate("lifeFoundation.advanceMinutes(150)")
@@ -1438,6 +1526,12 @@ with sync_playwright() as p:
         assert art.evaluate('p=>lifeFoundation.saveWorld(p)',{'region':region,'x':x,'y':y,'direction':2,'outfit':'coral'})
         ui(art,'#life-world-preview').click()
         art.locator('#world-preview-canvas[data-collision-clear="true"][data-world-labels="0"]').wait_for()
+        if region!='inside':
+            assert art.locator('#world-preview-canvas').get_attribute('data-world-art')=='grounded-materials-v3'
+        assert art.locator('#world-preview-canvas').get_attribute('data-landscape-art')=='botanical-and-interior-v1'
+        assert art.locator('#world-preview-canvas').get_attribute('data-community-art')=='plaza-and-signage-v1'
+        assert art.locator('#world-preview-canvas').get_attribute('data-render-optimized')=='viewport-and-stock-cache-v1'
+        assert int(art.locator('#world-preview-canvas').get_attribute('data-culled-props'))>=0
         assert art.evaluate("!worldWalkable(-1,1,'barangay') && !worldWalkable(1,-1,'yard')")
         art.screenshot(path=str(out/f'visual-art-{region}-{x}-{y}.png'))
         ui(art,'#world-back').click()

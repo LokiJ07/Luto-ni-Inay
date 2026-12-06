@@ -1361,15 +1361,29 @@ with sync_playwright() as p:
     discovery.locator('#garden-explore').click()
     assert discovery.locator('[data-garden-discover]').count()==6
     assert discovery.evaluate("""()=>{for(let i=0;i<100;i++){const p=gardenTripPlan();if(p.length!==6)return false;const h=Object.fromEntries(p.filter(s=>s.id).map(s=>[s.id,s.qty]));if(!Object.keys(h).length||!gardenTripRecipes(h).length)return false}return true}""")
+    assert discovery.evaluate("""()=>{for(const b of GARDEN_BEDS){if(gardenWalkable(b.x+b.w/2,b.y+b.h/2)||!gardenWalkable(b.approach.x,b.approach.y))return false;const route=gardenWalkRoute({x:380,y:210},b.approach);if(!route.length||!route.every(p=>gardenWalkable(p.x,p.y)))return false}return true}""")
+    stage=discovery.locator('.garden-immersive-stage')
+    discovery.wait_for_function("document.querySelector('.garden-immersive-stage').dataset.playerX")
+    discovery.keyboard.down('ArrowLeft')
+    discovery.wait_for_timeout(350)
+    discovery.keyboard.up('ArrowLeft')
+    assert float(stage.get_attribute('data-player-x'))<365
+    discovery.screenshot(path=str(out/'garden-walk-portrait-build57.png'))
+    discovery.set_viewport_size({'width':873,'height':393})
+    discovery.screenshot(path=str(out/'garden-walk-landscape-build57.png'))
     for i in range(6):
-        discovery.locator(f'[data-garden-discover="{i}"]').click()
+        marker=discovery.locator(f'[data-garden-discover="{i}"]')
+        marker.click()
+        discovery.wait_for_function("(i)=>gardenTrip[i].visited",arg=i,timeout=7000)
+        discovery.wait_for_timeout(460)
     assert discovery.locator('[data-garden-discover]:disabled').count()==6
-    discovery.screenshot(path=str(out/'garden-discovery-build56.png'))
+    discovery.locator('#garden-basket-open').click()
+    discovery.screenshot(path=str(out/'garden-discovery-build57.png'))
     assert discovery.locator('[data-garden-recipe]').count()>0
     discovery.locator('[data-garden-recipe]').first.click()
     assert discovery.evaluate("[...basket.values()].includes('explore')&&spent===0&&fullJourneyRecipe()")
     assert discovery.evaluate("""()=>{const rows=supplyList();return allowance===rows.reduce((n,r,i)=>n+(basket.has(i)?0:r[2]),0)}""")
-    discovery.screenshot(path=str(out/'garden-discovery-shopping-build56.png'))
+    discovery.screenshot(path=str(out/'garden-discovery-shopping-build57.png'))
     # A purchase refresh must retain the exact scroll offset on whichever container scrolls.
     assert discovery.evaluate("""()=>{const rows=supplyList(),i=rows.findIndex((r,i)=>!basket.has(i)&&r[1].split('/').includes('store'));if(i<0)return false;document.querySelector('[data-source="store"]').click();const selectors=['#panel','.supply-list'];for(const sel of selectors){const node=document.querySelector(sel);if(node)node.scrollTop=Math.min(120,Math.max(0,node.scrollHeight-node.clientHeight))}const before=captureBrowseScroll();if(!collectSupply(i,'store'))return false;return before.every(([sel,y])=>{const node=document.querySelector(sel);return !node||Math.abs(node.scrollTop-Math.min(y,Math.max(0,node.scrollHeight-node.clientHeight)))<=1})}""")
     discovery.evaluate("""()=>{for(const [i,row] of supplyList().entries()){if(basket.has(i))continue;document.querySelector('[data-source="'+row[1].split('/')[0]+'"]').click();document.querySelector('[data-supply="'+i+'"]').click()}document.querySelector('#gather-start').click()}""")

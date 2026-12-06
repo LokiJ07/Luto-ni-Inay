@@ -1,4 +1,8 @@
-# v5.0.0-rc5 release gate
+# v5.1.0-dev1 release gate
+
+## v5.1 development gates
+- Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
+- Verify touch and keyboard movement, bed collision, no duplicate harvesting, basket recipe selection, responsive HUD and navigation cleanup.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.

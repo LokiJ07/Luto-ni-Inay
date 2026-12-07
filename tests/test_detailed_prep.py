@@ -373,6 +373,9 @@ with sync_playwright() as p:
     page.evaluate('()=>{journeyAuthentic=false;savePref("journey-authentic-v1",false)}')
     # Staged thermal rendering: new food is not displayed fully cooked on the first frame.
     assert page.evaluate("COOK_TRANSITION_MS>=900 && ['stir','fry','fritter','grill','steam','flip','caramel','roast','baste'].every(t=>COOK_STAGES.has(t))")
+    # Build 63: blade contact follows vertical and horizontal cut guides; colors remain ingredient-specific.
+    assert page.evaluate("""()=>{const v=cutBladePose({start:[400,170],end:[400,270]},{x:420,y:220}),h=cutBladePose({start:[340,221],end:[460,221]},{x:430,y:250});return v.x===400&&v.y===220&&v.angle===90&&v.progress===.5&&h.x===430&&h.y===221&&h.angle===0&&h.progress===.75&&cutFacePalette('tomato')[0]!==cutFacePalette('onion')[0]&&cutFacePalette('ginger')[0]!==cutFacePalette('chili')[0]}""")
+    assert page.evaluate("""()=>{const art=extraCutPieces('garlic','fine dice',400,221),settled=settledExtraPieces(art,0);return settled.split('class="extra-cut-piece-settle"').length===10&&settled.includes('--settle-x:')&&extraCutPieces('tomato','fine dice',0,0).includes('#f38d60')&&extraCutPieces('onion','fine dice',0,0).includes('#f2dcec')}""")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
     assert page.evaluate("heatMix('#000000','#ffffff',.5)==='#808080'")
     # Rapid consecutive stirring gestures must resume from the visible blend,

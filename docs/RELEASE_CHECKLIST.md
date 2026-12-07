@@ -1,4 +1,4 @@
-# v5.2.0-dev1 release gate
+# v5.2.0-dev2 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -13,6 +13,8 @@
 - Build 60 (2983c25) passed Android 47617368345 and iOS 47617368336. Actual screenshots showed unused portrait garden space, close markers, menu-heavy home and oversized portrait cooking panels. Build 61 corrects these layouts. Require fresh screenshot review, device acceptance and exact-head CI.
 
 - Build 61 (119bf34) passed Android 47638196658 and iOS 47638196737. Preserve v5.1. Build 62 begins material rendering; verify all recipe modes, visual stages, checkpoint compatibility and physical device behavior.
+
+- Build 62 (a0ddfda) passed both CI workflows. Build 63 adds guided knife contact and cut-piece feedback. Verify gesture playthroughs, cut geometry, reduced motion and screenshots.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.

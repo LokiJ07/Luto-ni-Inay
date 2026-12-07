@@ -1,11 +1,11 @@
-# Luto ni Inay — v5.2.0-dev2 (development preview)
+# Luto ni Inay — v5.2.0-dev3 (development preview)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 63. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 64. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
@@ -27,6 +27,8 @@ Build 61 follows the actual Build 60 screenshot review: portrait garden camera f
 Build 62 preserves the green Build 61 v5.1 branch and begins continuous thermal material rendering: stable meat silhouettes, changing surface colors and glaze, vegetable shrinkage, visible heat stress on meat and heated liquid sheen. Existing recipe contracts and save schema remain unchanged. Simulated visuals are not food-safety indicators.
 
 Build 63 improves guided blade orientation and contact, independent settling of final cut pieces, wider partial-cut gaps and ingredient-specific diced colors. Gesture acceptance, quantities and checkpoint structure are unchanged. Build 62 passed Android 47648004615 and iOS 47648004627.
+
+Build 64 adds measured pouring cups, liquid fill feedback, ingredient-specific transfer effects and progressively blended egg and marinade surfaces. Retains exact recipe quantities, optional seasoning behavior and swipe contracts. Build 63 passed Android 47763834976 and iOS 47763834978.
 
 ## Candidate status
 

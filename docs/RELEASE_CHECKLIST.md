@@ -1,4 +1,4 @@
-# v5.2.0-dev3 release gate
+# v5.2.0-dev4 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -17,6 +17,8 @@
 - Build 62 (a0ddfda) passed both CI workflows. Build 63 adds guided knife contact and cut-piece feedback. Verify gesture playthroughs, cut geometry, reduced motion and screenshots.
 
 - Build 63 (5a4428f) passed both platform CI workflows. Build 64 improves measured pouring and transfer effects; check all ingredient types, optional seasoning and mixing, then visually review actual outputs.
+
+- Build 64 (a1b9c60) passed both platform CI workflows. Build 65 adds eight timed cooking material profiles, preserving legacy quick-practice rendering. Require exact-head CI and visual review.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.

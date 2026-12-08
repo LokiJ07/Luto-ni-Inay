@@ -354,7 +354,17 @@ with sync_playwright() as p:
                     assert page.evaluate('prepState.flanCooled' if t=='prepFlanCool' else 'prepState.flanUnmolded')
                     assert page.locator('[data-flan-state="'+('cooled' if t=='prepFlanCool' else 'unmolded')+'"]').count()==1
                     shot(id+'-'+t)
-                else:ordinary(t)
+                else:
+                    if t=='stir' and page.evaluate('currentCorrections().length>0'):
+                        before=page.evaluate('score')
+                        correction=page.evaluate('currentCorrections()[0].id')
+                        assert page.locator('[data-correction-item="'+correction+'"]').count()==1
+                        swipe((150,166),(400,219))
+                        assert page.evaluate('id=>flavorDoses[id]===1',correction)
+                        assert page.evaluate('score')==before
+                        assert page.evaluate('currentCorrections().length')==0
+                        assert page.evaluate('id=>cookCheckpoint().flavorDoses[id]===1',correction)
+                    ordinary(t)
                 if not page.evaluate('completed'):wait_next(old)
             assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
             assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
@@ -396,6 +406,8 @@ with sync_playwright() as p:
     assert page.evaluate("""()=>{const v=cutBladePose({start:[400,170],end:[400,270]},{x:420,y:220}),h=cutBladePose({start:[340,221],end:[460,221]},{x:430,y:250});return v.x===400&&v.y===220&&v.angle===90&&v.progress===.5&&h.x===430&&h.y===221&&h.angle===0&&h.progress===.75&&cutFacePalette('tomato')[0]!==cutFacePalette('onion')[0]&&cutFacePalette('ginger')[0]!==cutFacePalette('chili')[0]}""")
     assert page.evaluate("""()=>{const art=extraCutPieces('garlic','fine dice',400,221),settled=settledExtraPieces(art,0);return settled.split('class="extra-cut-piece-settle"').length===10&&settled.includes('--settle-x:')&&extraCutPieces('tomato','fine dice',0,0).includes('#f38d60')&&extraCutPieces('onion','fine dice',0,0).includes('#f2dcec')}""")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
+    # Build 70: corrections use only previously measured or set-aside ingredients.
+    assert page.evaluate("""()=>{const a=[{type:'prepAuthentic',ingredients:[{id:'vinegar'}]},{type:'stir',minutes:38},{type:'serve'}],b=[{type:'prepAuthentic',optional:true,ingredients:[{id:'salt'},{id:'ground_pepper'}]},{type:'serve'}];return correctionOptions('adobo',a,1,{vinegar:.5},[],false)[0].id==='vinegar'&&correctionOptions('adobo',a,1,{vinegar:1},[],false).length===0&&correctionOptions('adobo',a,2,{vinegar:.5},[],false).length===0&&correctionOptions('tinola',b,1,{},['salt','ground_pepper'],true).length===2&&correctionOptions('tinola',b,1,{},['salt'],false).length===0&&correctionOptions('adobo',b,1,{},['salt'],true).length===0}""")
     # Build 69: aligned utensil grips, gravity-like transfer and material sounds.
     assert page.evaluate("""()=>{const p=utensilHandlePoint(100,100,10,0,90),a=transferTrajectory(100,100,500,220,0),b=transferTrajectory(100,100,500,220,.5),c=transferTrajectory(100,100,500,220,1);return Math.abs(p.x-100)<1e-7&&p.y===110&&a.x===100&&a.y===100&&b.x===300&&b.y<160&&c.x===500&&Math.abs(c.y-220)<1e-7&&kitchenGrip(100,100,0,'pinch').includes('data-kitchen-grip="pinch"')&&transferImpact(540,223,.5,'#ad7831').includes('data-transfer-impact="0.50"')}""")
     assert page.evaluate("""()=>{const t={type:'prepAuthentic',ingredients:[{id:'soy_sauce'},{id:'salt'},{id:'laurel'},{id:'garlic'},{id:'bagoong'}]};return t.ingredients.map((_,i)=>cookingActionSound(t,i)).join(',')==='fill,season,wrap,add,mix'&&cookingActionSound({type:'chop'},0)==='chop'}""")

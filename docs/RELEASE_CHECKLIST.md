@@ -1,4 +1,4 @@
-# v5.2.0-dev8 release gate
+# v5.2.0-dev9 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -117,3 +117,6 @@ Build 68 adds reversible 50/75/100% dose selection before adding reserved vinega
 
 
 Build 69 adds procedural grip illustrations aligned to knife, stirrer, whisk and ingredient transfer handles; tongs and turner during hot-food gestures; staggered ingredient paths and liquid impact ripples; and separate synthetic action sounds for liquid, granules, leaves, paste and solids. Gesture validation, recipe contracts, save schema and inventory are unchanged. Build 68 passed Android 48080990891 and iOS 48080990840. Post-addition flavor correction remains pending. Require exact-head CI and rendered/device review.
+
+
+Build 70 consolidates cooking realism with optional remaining-dose correction before a timed stir, recovery of needed set-aside salt/pepper before serving, finite pointer-coordinate validation and UI gesture isolation. Corrections use reserved units only, do not add score or duplicate ingredients, and preserve the cooking plan and checkpoint schema. Added gesture and regression checks in the existing 19-recipe legacy/full playthrough suite. Build 69 passed Android 48094203306 and iOS 48094203204. Require exact-head CI, rendered review and physical-device testing. Excess seasoning cannot yet be removed/diluted; correction availability depends on recipe timing.

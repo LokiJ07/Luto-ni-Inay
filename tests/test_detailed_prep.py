@@ -376,6 +376,7 @@ with sync_playwright() as p:
             assert page.locator('#scene #rc-counter-'+style).count()==1
             assert page.locator('#scene [data-rc2-props="aligned"]').count()==1
             assert page.locator('#scene [data-serving-mat="woven"]').count()==1
+            assert page.locator('#scene [data-serving-profile="'+page.evaluate('servingProfile(recipe)')+'"]').count()>=1
             assert page.locator('#scene #rc-raw-meat').count()==1
             assert page.locator('#scene #rc-cooked-meat').count()==1
             shot(id+'-finished')
@@ -387,6 +388,10 @@ with sync_playwright() as p:
     assert page.evaluate("""()=>{const v=cutBladePose({start:[400,170],end:[400,270]},{x:420,y:220}),h=cutBladePose({start:[340,221],end:[460,221]},{x:430,y:250});return v.x===400&&v.y===220&&v.angle===90&&v.progress===.5&&h.x===430&&h.y===221&&h.angle===0&&h.progress===.75&&cutFacePalette('tomato')[0]!==cutFacePalette('onion')[0]&&cutFacePalette('ginger')[0]!==cutFacePalette('chili')[0]}""")
     assert page.evaluate("""()=>{const art=extraCutPieces('garlic','fine dice',400,221),settled=settledExtraPieces(art,0);return settled.split('class="extra-cut-piece-settle"').length===10&&settled.includes('--settle-x:')&&extraCutPieces('tomato','fine dice',0,0).includes('#f38d60')&&extraCutPieces('onion','fine dice',0,0).includes('#f2dcec')}""")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
+    # Build 67: all nineteen dishes have a serving profile, and serving transfers do not duplicate food.
+    assert page.evaluate("""()=>{const profiles=order.map(servingProfile);return order.length===19&&Object.keys(SERVING_PROFILES).length===19&&new Set(profiles).size>=9&&order.every(id=>plateArt(id,0,0,1,true).includes('data-serving-profile="'+servingProfile(id)+'"')&&!plateArt(id,0,0,1,false).includes('data-food='))}""")
+    assert page.evaluate("""()=>order.every(id=>['ready','moving','served'].every((phase,i)=>{const art=servingScene(id,i===1?{x:400,y:210}:null,i===2);return art.includes('data-serving-transfer="'+phase+'"')&&art.split('data-food="'+id+'"').length===2&&!/NaN|undefined/.test(art)}))""")
+    assert page.evaluate("""()=>['adobo','sinigang','tinola','monggo','bicol','kare','binignit'].every(id=>dishFood(id,0,0,1,true).includes('data-finished-sauce=')&&!dishFood(id,0,0,1,false).includes('data-finished-sauce='))&&mealReaction(100)==='delighted'&&mealReaction(90)==='joy'&&mealReaction(80)==='encouraged'&&mealReaction(50)==='gentle'""")
     # Build 66: measured taste decisions and bounded quality penalties.
     assert page.evaluate("""()=>{const plan=[{optional:true,ingredients:[{id:'salt'},{id:'ground_pepper'}]},{type:'serve'}],d=new Set([0,1]);return Object.keys(TASTE_PROFILES).length===8&&tasteQualityPenalty('adobo',plan,1,new Set(),[],true)===8&&tasteQualityPenalty('adobo',plan,0,d,['salt','ground_pepper'],true)===0&&tasteQualityPenalty('tinola',plan,0,new Set([0]),['salt'],true)===4&&tasteQualityPenalty('adobo',plan,1,d,[],false)===0&&tasteStatus('adobo','salt',true,[])==='Too salty'&&tasteStatus('tinola','salt',true,['salt'])==='Still bland'}""")
     # Build 65: deterministic material progression for every new timed cooking profile.

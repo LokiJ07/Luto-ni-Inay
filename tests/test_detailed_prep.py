@@ -158,7 +158,17 @@ with sync_playwright() as p:
                     for x in (210,400,590):swipe((x,150),(x,245))
                     shot(id+'-charred-cooling')
                 elif t=='prepAuthentic':
-                    for i in range(page.evaluate('steps[step].count')):swipe((172,156+i*74),(540,223))
+                    if page.evaluate('!!steps[step].optional'):
+                        assert page.locator('[data-taste-panel="ready"]').count()==1
+                        swipe((340,165),(540,223))
+                        assert page.evaluate('tasteSampled')
+                        assert page.locator('[data-taste-panel="sampled"]').count()==1
+                        for i in range(page.evaluate('steps[step].count')):
+                            wanted=page.evaluate('i=>tasteChoice(recipe,steps[step].ingredients[i].id)',i)
+                            swipe((172,156+i*74),(540,223) if wanted else (340,303))
+                        assert page.evaluate('tasteQualityPenalty(recipe,steps,step,done,prepState.seasoningSkipped,tasteSampled)')==0
+                    else:
+                        for i in range(page.evaluate('steps[step].count')):swipe((172,156+i*74),(540,223))
                     shot(id+'-measured-'+str(old))
                 elif t=='prepExtraCut':
                     count=page.evaluate('steps[step].count')
@@ -377,6 +387,8 @@ with sync_playwright() as p:
     assert page.evaluate("""()=>{const v=cutBladePose({start:[400,170],end:[400,270]},{x:420,y:220}),h=cutBladePose({start:[340,221],end:[460,221]},{x:430,y:250});return v.x===400&&v.y===220&&v.angle===90&&v.progress===.5&&h.x===430&&h.y===221&&h.angle===0&&h.progress===.75&&cutFacePalette('tomato')[0]!==cutFacePalette('onion')[0]&&cutFacePalette('ginger')[0]!==cutFacePalette('chili')[0]}""")
     assert page.evaluate("""()=>{const art=extraCutPieces('garlic','fine dice',400,221),settled=settledExtraPieces(art,0);return settled.split('class="extra-cut-piece-settle"').length===10&&settled.includes('--settle-x:')&&extraCutPieces('tomato','fine dice',0,0).includes('#f38d60')&&extraCutPieces('onion','fine dice',0,0).includes('#f2dcec')}""")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
+    # Build 66: measured taste decisions and bounded quality penalties.
+    assert page.evaluate("""()=>{const plan=[{optional:true,ingredients:[{id:'salt'},{id:'ground_pepper'}]},{type:'serve'}],d=new Set([0,1]);return Object.keys(TASTE_PROFILES).length===8&&tasteQualityPenalty('adobo',plan,1,new Set(),[],true)===8&&tasteQualityPenalty('adobo',plan,0,d,['salt','ground_pepper'],true)===0&&tasteQualityPenalty('tinola',plan,0,new Set([0]),['salt'],true)===4&&tasteQualityPenalty('adobo',plan,1,d,[],false)===0&&tasteStatus('adobo','salt',true,[])==='Too salty'&&tasteStatus('tinola','salt',true,['salt'])==='Still bland'}""")
     # Build 65: deterministic material progression for every new timed cooking profile.
     assert page.evaluate("""()=>{for(const kind of ['roll','roast','fritter','torta','grill','caramel','puto','flan']){const arts=[0,.25,.5,.75,1].map(p=>stageMaterialArt(kind,400,220,1,p));if(new Set(arts).size!==5||arts.some((a,i)=>!a.includes('data-stage-progress="'+(i/4).toFixed(3)+'"')||/NaN|undefined/.test(a)))return false;if(stageMaterialArt(kind,400,220,1,1,20)===stageMaterialArt(kind,400,220,1,1,0))return false}return stageMaterialArt('roll',400,220,1,1).includes('#d79843')&&stageMaterialArt('roast',400,220,1,1).includes('#463c40')&&stageMaterialArt('caramel',400,220,1,1).includes('#ba772e')}""")
     assert page.evaluate("heatMix('#000000','#ffffff',.5)==='#808080'")

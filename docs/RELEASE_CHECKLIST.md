@@ -1,4 +1,4 @@
-# v5.2.0-dev4 release gate
+# v5.2.0-dev5 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -105,3 +105,6 @@
 
 ## All-recipe culinary audit
 - See docs/RECIPE_CULINARY_AUDIT.md for 19 recipe sources and household-variant acceptance criteria. New measured stock catalog and chronological stages; schema 18 migration preserves older raw saves and returns changed pending authentic reservations. Android 47064545811 failed the generic torta replay test; corrected the missing test handlers. Exact-head CI pending; no merge or production APK claimed.
+
+
+Build 66 introduces optional tasting-spoon interaction for eight savory recipes, measured salt/pepper recommendations, feedback on over- or under-seasoning, and a bounded quality penalty when tasting is used. Legacy practice, inventory reservation and cooking-plan fingerprints are retained. Build 65 passed Android 47800017964 and iOS 47800018217. Require exact-head CI and visual/device review; sourness and sweetness adjustments are not yet implemented.

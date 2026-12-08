@@ -1,4 +1,4 @@
-# v5.2.0-dev6 release gate
+# v5.2.0-dev7 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -111,3 +111,6 @@ Build 66 introduces optional tasting-spoon interaction for eight savory recipes,
 
 
 Build 67 gives all nineteen dishes recipe-specific serving profiles with twelve dishware categories, single-portion transfers, ladle/spatula art, finished sauce surface details and four-tier family/customer feedback. Build 66 passed Android 48053203415 and iOS 48053203322. Existing recipe quantities, swipe targets and saves are unchanged; adjustable sourness and sweetness remain pending. Require exact-head CI and actual visual/device review.
+
+
+Build 68 adds reversible 50/75/100% dose selection before adding reserved vinegar (adobo), tamarind (sinigang) or brown sugar (binignit), checkpoint validation, a bounded mild-flavor quality penalty and seven recipe-specific sauce reduction profiles. Whole inventory units remain reserved and consumed when opened; no fractional refunds or extra portions. Heat cues and excessive-heat surface effects are gameplay approximations. Build 67 passed Android 48058639117 and iOS 48058638890. Require exact-head CI and actual visual/device review. Post-addition correction and other sweet recipes remain pending.

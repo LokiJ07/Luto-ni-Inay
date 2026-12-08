@@ -1,11 +1,11 @@
-# Luto ni Inay — v5.1.0-dev5 (development preview)
+# Luto ni Inay — v5.2.0-dev9 (development preview)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
 ## Play and test
 
 - Browser: open `app/src/main/assets/index.html` locally.
-- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 61. Debug and production signing certificates are not interchangeable.
+- Android 6.0+: download the debug APK from a successful candidate Actions run. Package ID remains `ph.lutonii.inay`; version code 65. Debug and production signing certificates are not interchangeable.
 - iOS 16+: native WKWebView shell; CI produces an unsigned device archive and simulator app, not an installable signed IPA.
 - Fully offline, local saves, no real-money purchases. Export life backups before changing builds; those backups do not include all legacy Cooking Journey data.
 - Game quantities and recipes are simplified, not real-world instructions.
@@ -21,6 +21,16 @@ Build 59 adds mature crop silhouettes, selective harvesting visuals, textured pa
 Build 60 adds consistent contextual HUD styling, active recipe title, home wallet and reduced-motion-aware screen transitions. Build 59 Android had an SVG assertion error; the assertion is corrected and the full regression suite must pass again.
 
 Build 61 follows the actual Build 60 screenshot review: portrait garden camera follows the player, overview toggle shows all patches, interaction markers are separated, home gains illustrated welcome scene, and portrait cooking HUD uses less vertical space. Build 60 passed both CI workflows; Build 61 requires exact-head validation and fresh visual acceptance.
+
+## v5.2 cooking realism
+
+Build 62 preserves the green Build 61 v5.1 branch and begins continuous thermal material rendering: stable meat silhouettes, changing surface colors and glaze, vegetable shrinkage, visible heat stress on meat and heated liquid sheen. Existing recipe contracts and save schema remain unchanged. Simulated visuals are not food-safety indicators.
+
+Build 63 improves guided blade orientation and contact, independent settling of final cut pieces, wider partial-cut gaps and ingredient-specific diced colors. Gesture acceptance, quantities and checkpoint structure are unchanged. Build 62 passed Android 47648004615 and iOS 47648004627.
+
+Build 64 adds measured pouring cups, liquid fill feedback, ingredient-specific transfer effects and progressively blended egg and marinade surfaces. Retains exact recipe quantities, optional seasoning behavior and swipe contracts. Build 63 passed Android 47763834976 and iOS 47763834978.
+
+Build 65 gives timed frying, roasting, grilling, steaming and caramelization distinct material progression: roll crust, eggplant char, fritter browning, two-sided torta and inasal, melting sugar, rising puto and setting flan. Recipe timing and save contracts unchanged. Build 64 passed Android 47784854234 and iOS 47784854257.
 
 ## Candidate status
 
@@ -171,3 +181,18 @@ All earlier milestone heads (PRs 32–37) passed both platform workflows. RC1 re
 ## v4.0.0-rc2 — Final visual refinements
 
 RC1 Android 46444830608 and iOS 46444830550 passed. Reviewed actual before/after captures and all nineteen plated dishes. RC2 removes overlapping legacy kitchen props, aligns curtains/weather with new cabinetry, enlarges preparation and serving artwork, adds shaded meat materials and woven serving mats, and refines canvas framing. Existing gesture coordinates and recipe logic are retained. New regression assertions cover all nineteen servings. JavaScript syntax passed; RC2 rendered review, platform CI, physical-device performance and production signing remain release gates.
+
+
+Build 66 introduces optional tasting-spoon interaction for eight savory recipes, measured salt/pepper recommendations, feedback on over- or under-seasoning, and a bounded quality penalty when tasting is used. Legacy practice, inventory reservation and cooking-plan fingerprints are retained. Build 65 passed Android 47800017964 and iOS 47800018217. Require exact-head CI and visual/device review; sourness and sweetness adjustments are not yet implemented.
+
+
+Build 67 gives all nineteen dishes recipe-specific serving profiles with twelve dishware categories, single-portion transfers, ladle/spatula art, finished sauce surface details and four-tier family/customer feedback. Build 66 passed Android 48053203415 and iOS 48053203322. Existing recipe quantities, swipe targets and saves are unchanged; adjustable sourness and sweetness remain pending. Require exact-head CI and actual visual/device review.
+
+
+Build 68 adds reversible 50/75/100% dose selection before adding reserved vinegar (adobo), tamarind (sinigang) or brown sugar (binignit), checkpoint validation, a bounded mild-flavor quality penalty and seven recipe-specific sauce reduction profiles. Whole inventory units remain reserved and consumed when opened; no fractional refunds or extra portions. Heat cues and excessive-heat surface effects are gameplay approximations. Build 67 passed Android 48058639117 and iOS 48058638890. Require exact-head CI and actual visual/device review. Post-addition correction and other sweet recipes remain pending.
+
+
+Build 69 adds procedural grip illustrations aligned to knife, stirrer, whisk and ingredient transfer handles; tongs and turner during hot-food gestures; staggered ingredient paths and liquid impact ripples; and separate synthetic action sounds for liquid, granules, leaves, paste and solids. Gesture validation, recipe contracts, save schema and inventory are unchanged. Build 68 passed Android 48080990891 and iOS 48080990840. Post-addition flavor correction remains pending. Require exact-head CI and rendered/device review.
+
+
+Build 70 consolidates cooking realism with optional remaining-dose correction before a timed stir, recovery of needed set-aside salt/pepper before serving, finite pointer-coordinate validation and UI gesture isolation. Corrections use reserved units only, do not add score or duplicate ingredients, and preserve the cooking plan and checkpoint schema. Added gesture and regression checks in the existing 19-recipe legacy/full playthrough suite. Build 69 passed Android 48094203306 and iOS 48094203204. Require exact-head CI, rendered review and physical-device testing. Excess seasoning cannot yet be removed/diluted; correction availability depends on recipe timing.

@@ -1,4 +1,4 @@
-# v5.1.0-dev5 release gate
+# v5.2.0-dev9 release gate
 
 ## v5.1 development gates
 - Build 56 baseline 999af2a passed Android 47600899241 and iOS 47600899205; preserve its branch. Build 57 development preview requires exact-head CI, screenshot review and physical-device acceptance.
@@ -11,6 +11,14 @@
 - Build 59 iOS passed; Android failed because Playwright inner_text cannot read an SVG group. Assertion corrected to SVG textContent in 185d9db. Build 60 includes shared HUD styling and screen-context transitions; exact-head Android and iOS CI required.
 
 - Build 60 (2983c25) passed Android 47617368345 and iOS 47617368336. Actual screenshots showed unused portrait garden space, close markers, menu-heavy home and oversized portrait cooking panels. Build 61 corrects these layouts. Require fresh screenshot review, device acceptance and exact-head CI.
+
+- Build 61 (119bf34) passed Android 47638196658 and iOS 47638196737. Preserve v5.1. Build 62 begins material rendering; verify all recipe modes, visual stages, checkpoint compatibility and physical device behavior.
+
+- Build 62 (a0ddfda) passed both CI workflows. Build 63 adds guided knife contact and cut-piece feedback. Verify gesture playthroughs, cut geometry, reduced motion and screenshots.
+
+- Build 63 (5a4428f) passed both platform CI workflows. Build 64 improves measured pouring and transfer effects; check all ingredient types, optional seasoning and mixing, then visually review actual outputs.
+
+- Build 64 (a1b9c60) passed both platform CI workflows. Build 65 adds eight timed cooking material profiles, preserving legacy quick-practice rendering. Require exact-head CI and visual review.
 
 ## Verified baseline
 - v4.9 commit b1baa01ad63e50a4b6c8c1709520657828f1f61e: Android 46612086324 and iOS 46612086339 succeeded.
@@ -97,3 +105,18 @@
 
 ## All-recipe culinary audit
 - See docs/RECIPE_CULINARY_AUDIT.md for 19 recipe sources and household-variant acceptance criteria. New measured stock catalog and chronological stages; schema 18 migration preserves older raw saves and returns changed pending authentic reservations. Android 47064545811 failed the generic torta replay test; corrected the missing test handlers. Exact-head CI pending; no merge or production APK claimed.
+
+
+Build 66 introduces optional tasting-spoon interaction for eight savory recipes, measured salt/pepper recommendations, feedback on over- or under-seasoning, and a bounded quality penalty when tasting is used. Legacy practice, inventory reservation and cooking-plan fingerprints are retained. Build 65 passed Android 47800017964 and iOS 47800018217. Require exact-head CI and visual/device review; sourness and sweetness adjustments are not yet implemented.
+
+
+Build 67 gives all nineteen dishes recipe-specific serving profiles with twelve dishware categories, single-portion transfers, ladle/spatula art, finished sauce surface details and four-tier family/customer feedback. Build 66 passed Android 48053203415 and iOS 48053203322. Existing recipe quantities, swipe targets and saves are unchanged; adjustable sourness and sweetness remain pending. Require exact-head CI and actual visual/device review.
+
+
+Build 68 adds reversible 50/75/100% dose selection before adding reserved vinegar (adobo), tamarind (sinigang) or brown sugar (binignit), checkpoint validation, a bounded mild-flavor quality penalty and seven recipe-specific sauce reduction profiles. Whole inventory units remain reserved and consumed when opened; no fractional refunds or extra portions. Heat cues and excessive-heat surface effects are gameplay approximations. Build 67 passed Android 48058639117 and iOS 48058638890. Require exact-head CI and actual visual/device review. Post-addition correction and other sweet recipes remain pending.
+
+
+Build 69 adds procedural grip illustrations aligned to knife, stirrer, whisk and ingredient transfer handles; tongs and turner during hot-food gestures; staggered ingredient paths and liquid impact ripples; and separate synthetic action sounds for liquid, granules, leaves, paste and solids. Gesture validation, recipe contracts, save schema and inventory are unchanged. Build 68 passed Android 48080990891 and iOS 48080990840. Post-addition flavor correction remains pending. Require exact-head CI and rendered/device review.
+
+
+Build 70 consolidates cooking realism with optional remaining-dose correction before a timed stir, recovery of needed set-aside salt/pepper before serving, finite pointer-coordinate validation and UI gesture isolation. Corrections use reserved units only, do not add score or duplicate ingredients, and preserve the cooking plan and checkpoint schema. Added gesture and regression checks in the existing 19-recipe legacy/full playthrough suite. Build 69 passed Android 48094203306 and iOS 48094203204. Require exact-head CI, rendered review and physical-device testing. Excess seasoning cannot yet be removed/diluted; correction availability depends on recipe timing.

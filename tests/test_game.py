@@ -253,7 +253,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(immersion/'adobo-simmer.png'))
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★★')
-    assert page.locator('[data-meal-reaction="joy"]').count()==1
+    assert page.locator('[data-meal-reaction="delighted"]').count()==1
     assert page.evaluate("ambience===null && ambienceKey===''")
     page.screenshot(path=str(immersion/'meal-reaction.png'))
     assert page.locator('.track').get_attribute('aria-valuenow')=='100'
@@ -385,7 +385,7 @@ with sync_playwright() as p:
     adjust_heat(wrong_first=True);wait_step('Pakuluan at haluin')
     gesture([(400+70*math.cos(i*math.pi/16),219+70*math.sin(i*math.pi/16)) for i in range(69)])
     wait_step('Ihain na!');swipe((230,215),(600,211));wait_step('Masarap! ★★☆')
-    assert page.locator('[data-meal-reaction="gentle"]').count()==1
+    assert page.locator('[data-meal-reaction="encouraged"]').count()==1
     assert page.locator('#quality').inner_text()=='Accuracy: 79% · 6 retry attempts'
     assert page.evaluate("localStorage.getItem('luto-best-quality')")=='100'
     page.locator('#backmap').click()

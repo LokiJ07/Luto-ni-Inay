@@ -158,7 +158,25 @@ with sync_playwright() as p:
                     for x in (210,400,590):swipe((x,150),(x,245))
                     shot(id+'-charred-cooling')
                 elif t=='prepAuthentic':
-                    for i in range(page.evaluate('steps[step].count')):swipe((172,156+i*74),(540,223))
+                    if page.evaluate('!!steps[step].optional'):
+                        assert page.locator('[data-taste-panel="ready"]').count()==1
+                        swipe((340,165),(540,223))
+                        assert page.evaluate('tasteSampled')
+                        assert page.locator('[data-taste-panel="sampled"]').count()==1
+                        for i in range(page.evaluate('steps[step].count')):
+                            wanted=page.evaluate('i=>tasteChoice(recipe,steps[step].ingredients[i].id)',i)
+                            swipe((172,156+i*74),(540,223) if wanted else (340,303))
+                        assert page.evaluate('tasteQualityPenalty(recipe,steps,step,done,prepState.seasoningSkipped,tasteSampled)')==0
+                    else:
+                        if page.evaluate('!!flavorStage(recipe,steps[step])'):
+                            assert page.locator('[data-flavor-dose="1"]').count()==1
+                            swipe((384,197),(296,197))
+                            assert page.locator('[data-flavor-dose="0.5"]').count()==1
+                            swipe((296,197),(340,197))
+                            assert page.locator('[data-flavor-dose="0.75"]').count()==1
+                            assert page.evaluate('validFlavorDoses(flavorDoses)')
+                            shot(id+'-flavor-dose')
+                        for i in range(page.evaluate('steps[step].count')):swipe((172,156+i*74),(540,223))
                     shot(id+'-measured-'+str(old))
                 elif t=='prepExtraCut':
                     count=page.evaluate('steps[step].count')
@@ -336,7 +354,17 @@ with sync_playwright() as p:
                     assert page.evaluate('prepState.flanCooled' if t=='prepFlanCool' else 'prepState.flanUnmolded')
                     assert page.locator('[data-flan-state="'+('cooled' if t=='prepFlanCool' else 'unmolded')+'"]').count()==1
                     shot(id+'-'+t)
-                else:ordinary(t)
+                else:
+                    if t=='stir' and page.evaluate('currentCorrections().length>0'):
+                        before=page.evaluate('score')
+                        correction=page.evaluate('currentCorrections()[0].id')
+                        assert page.locator('[data-correction-item="'+correction+'"]').count()==1
+                        swipe((150,166),(400,219))
+                        assert page.evaluate('id=>flavorDoses[id]===1',correction)
+                        assert page.evaluate('score')==before
+                        assert page.evaluate('currentCorrections().length')==0
+                        assert page.evaluate('id=>cookCheckpoint().flavorDoses[id]===1',correction)
+                    ordinary(t)
                 if not page.evaluate('completed'):wait_next(old)
             assert page.locator('#quality').inner_text().startswith('Accuracy: 100%')
             assert page.evaluate('getSave("luto-detailed-best-"+recipe,0)>0')
@@ -366,6 +394,7 @@ with sync_playwright() as p:
             assert page.locator('#scene #rc-counter-'+style).count()==1
             assert page.locator('#scene [data-rc2-props="aligned"]').count()==1
             assert page.locator('#scene [data-serving-mat="woven"]').count()==1
+            assert page.locator('#scene [data-serving-profile="'+page.evaluate('servingProfile(recipe)')+'"]').count()>=1
             assert page.locator('#scene #rc-raw-meat').count()==1
             assert page.locator('#scene #rc-cooked-meat').count()==1
             shot(id+'-finished')
@@ -373,7 +402,26 @@ with sync_playwright() as p:
     page.evaluate('()=>{journeyAuthentic=false;savePref("journey-authentic-v1",false)}')
     # Staged thermal rendering: new food is not displayed fully cooked on the first frame.
     assert page.evaluate("COOK_TRANSITION_MS>=900 && ['stir','fry','fritter','grill','steam','flip','caramel','roast','baste'].every(t=>COOK_STAGES.has(t))")
+    # Build 63: blade contact follows vertical and horizontal cut guides; colors remain ingredient-specific.
+    assert page.evaluate("""()=>{const v=cutBladePose({start:[400,170],end:[400,270]},{x:420,y:220}),h=cutBladePose({start:[340,221],end:[460,221]},{x:430,y:250});return v.x===400&&v.y===220&&v.angle===90&&v.progress===.5&&h.x===430&&h.y===221&&h.angle===0&&h.progress===.75&&cutFacePalette('tomato')[0]!==cutFacePalette('onion')[0]&&cutFacePalette('ginger')[0]!==cutFacePalette('chili')[0]}""")
+    assert page.evaluate("""()=>{const art=extraCutPieces('garlic','fine dice',400,221),settled=settledExtraPieces(art,0);return settled.split('class="extra-cut-piece-settle"').length===10&&settled.includes('--settle-x:')&&extraCutPieces('tomato','fine dice',0,0).includes('#f38d60')&&extraCutPieces('onion','fine dice',0,0).includes('#f2dcec')}""")
     assert page.evaluate("""()=>{const saved=new Map(cutTimes);cutTimes.set(0,performance.now());const a=cookingLayers('<circle/>','<rect/>',0,1,0);cutTimes.clear();for(const [k,v] of saved)cutTimes.set(k,v);return a.includes('data-cook-phase="cooking"')&&a.includes('--cook-from:1;--cook-to:0')&&a.includes('--cook-from:0;--cook-to:1')}""")
+    # Build 70: corrections use only previously measured or set-aside ingredients.
+    assert page.evaluate("""()=>{const a=[{type:'prepAuthentic',ingredients:[{id:'vinegar'}]},{type:'stir',minutes:38},{type:'serve'}],b=[{type:'prepAuthentic',optional:true,ingredients:[{id:'salt'},{id:'ground_pepper'}]},{type:'serve'}];return correctionOptions('adobo',a,1,{vinegar:.5},[],false)[0].id==='vinegar'&&correctionOptions('adobo',a,1,{vinegar:1},[],false).length===0&&correctionOptions('adobo',a,2,{vinegar:.5},[],false).length===0&&correctionOptions('tinola',b,1,{},['salt','ground_pepper'],true).length===2&&correctionOptions('tinola',b,1,{},['salt'],false).length===0&&correctionOptions('adobo',b,1,{},['salt'],true).length===0}""")
+    # Build 69: aligned utensil grips, gravity-like transfer and material sounds.
+    assert page.evaluate("""()=>{const p=utensilHandlePoint(100,100,10,0,90),a=transferTrajectory(100,100,500,220,0),b=transferTrajectory(100,100,500,220,.5),c=transferTrajectory(100,100,500,220,1);return Math.abs(p.x-100)<1e-7&&p.y===110&&a.x===100&&a.y===100&&b.x===300&&b.y<160&&c.x===500&&Math.abs(c.y-220)<1e-7&&kitchenGrip(100,100,0,'pinch').includes('data-kitchen-grip="pinch"')&&transferImpact(540,223,.5,'#ad7831').includes('data-transfer-impact="0.50"')}""")
+    assert page.evaluate("""()=>{const t={type:'prepAuthentic',ingredients:[{id:'soy_sauce'},{id:'salt'},{id:'laurel'},{id:'garlic'},{id:'bagoong'}]};return t.ingredients.map((_,i)=>cookingActionSound(t,i)).join(',')==='fill,season,wrap,add,mix'&&cookingActionSound({type:'chop'},0)==='chop'}""")
+    # Build 68: adjustable dose values, concentration and save validation.
+    assert page.evaluate("""()=>{const plan=[{type:'prepAuthentic',ingredients:[{id:'tamarind'}]}];return validFlavorDoses({tamarind:.5,brown_sugar:.75,vinegar:1})&&!validFlavorDoses({salt:1})&&!validFlavorDoses({tamarind:1.5})&&flavorDoseAt(296)===.5&&flavorDoseAt(340)===.75&&flavorDoseAt(384)===1&&flavorQualityPenalty('sinigang',plan,0,new Set(),{tamarind:.5})===0&&flavorQualityPenalty('sinigang',plan,0,new Set([0]),{tamarind:.5})===3&&flavorQualityPenalty('sinigang',plan,0,new Set([0]),{tamarind:.75})===0}""")
+    assert page.evaluate("""()=>{for(const [dish,items] of [['adobo',['soy_sauce']],['bicol',['coconut_milk']],['kare',['peanuts']],['monggo',['munggo']],['binignit',['coconut_milk']],['sinigang',['water']],['tinola',['water']]]){const a=sauceReduction(dish,items,0),b=sauceReduction(dish,items,100),c=sauceReduction(dish,items,100,20);if(!(a.fill>b.fill&&b.fill>c.fill&&a.thickness===0&&b.thickness===1&&c.excess===1&&reductionDetail(540,223,c).includes('data-sauce-reduction="'+a.kind+'"')))return false}return sauceReduction('adobo',['oil'],10)===null}""")
+    # Build 67: all nineteen dishes have a serving profile, and serving transfers do not duplicate food.
+    assert page.evaluate("""()=>{const profiles=order.map(servingProfile);return order.length===19&&Object.keys(SERVING_PROFILES).length===19&&new Set(profiles).size>=9&&order.every(id=>plateArt(id,0,0,1,true).includes('data-serving-profile="'+servingProfile(id)+'"')&&!plateArt(id,0,0,1,false).includes('data-food='))}""")
+    assert page.evaluate("""()=>order.every(id=>['ready','moving','served'].every((phase,i)=>{const art=servingScene(id,i===1?{x:400,y:210}:null,i===2);return art.includes('data-serving-transfer="'+phase+'"')&&art.split('data-food="'+id+'"').length===2&&!/NaN|undefined/.test(art)}))""")
+    assert page.evaluate("""()=>['adobo','sinigang','tinola','monggo','bicol','kare','binignit'].every(id=>dishFood(id,0,0,1,true).includes('data-finished-sauce=')&&!dishFood(id,0,0,1,false).includes('data-finished-sauce='))&&mealReaction(100)==='delighted'&&mealReaction(90)==='joy'&&mealReaction(80)==='encouraged'&&mealReaction(50)==='gentle'""")
+    # Build 66: measured taste decisions and bounded quality penalties.
+    assert page.evaluate("""()=>{const plan=[{optional:true,ingredients:[{id:'salt'},{id:'ground_pepper'}]},{type:'serve'}],d=new Set([0,1]);return Object.keys(TASTE_PROFILES).length===8&&tasteQualityPenalty('adobo',plan,1,new Set(),[],true)===8&&tasteQualityPenalty('adobo',plan,0,d,['salt','ground_pepper'],true)===0&&tasteQualityPenalty('tinola',plan,0,new Set([0]),['salt'],true)===4&&tasteQualityPenalty('adobo',plan,1,d,[],false)===0&&tasteStatus('adobo','salt',true,[])==='Too salty'&&tasteStatus('tinola','salt',true,['salt'])==='Still bland'}""")
+    # Build 65: deterministic material progression for every new timed cooking profile.
+    assert page.evaluate("""()=>{for(const kind of ['roll','roast','fritter','torta','grill','caramel','puto','flan']){const arts=[0,.25,.5,.75,1].map(p=>stageMaterialArt(kind,400,220,1,p));if(new Set(arts).size!==5||arts.some((a,i)=>!a.includes('data-stage-progress="'+(i/4).toFixed(3)+'"')||/NaN|undefined/.test(a)))return false;if(stageMaterialArt(kind,400,220,1,1,20)===stageMaterialArt(kind,400,220,1,1,0))return false}return stageMaterialArt('roll',400,220,1,1).includes('#d79843')&&stageMaterialArt('roast',400,220,1,1).includes('#463c40')&&stageMaterialArt('caramel',400,220,1,1).includes('#ba772e')}""")
     assert page.evaluate("heatMix('#000000','#ffffff',.5)==='#808080'")
     # Rapid consecutive stirring gestures must resume from the visible blend,
     # not jump straight to the previous action's target.

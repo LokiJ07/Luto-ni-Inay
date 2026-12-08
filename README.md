@@ -1,4 +1,4 @@
-# Luto ni Inay — v5.2.0-dev7 (development preview)
+# Luto ni Inay — v5.2.0-dev8 (development preview)
 
 Original offline Filipino cooking and family-life game by LokiJ07. Cooking Journey retains 19 recipes and the legacy family story. Buhay Probinsya adds a persistent garden and inventory, walkable home, barangay and upland sitio, livestock, relationships, annual occasions, carinderia, mastery and a seven-chapter family story.
 
@@ -190,3 +190,6 @@ Build 67 gives all nineteen dishes recipe-specific serving profiles with twelve 
 
 
 Build 68 adds reversible 50/75/100% dose selection before adding reserved vinegar (adobo), tamarind (sinigang) or brown sugar (binignit), checkpoint validation, a bounded mild-flavor quality penalty and seven recipe-specific sauce reduction profiles. Whole inventory units remain reserved and consumed when opened; no fractional refunds or extra portions. Heat cues and excessive-heat surface effects are gameplay approximations. Build 67 passed Android 48058639117 and iOS 48058638890. Require exact-head CI and actual visual/device review. Post-addition correction and other sweet recipes remain pending.
+
+
+Build 69 adds procedural grip illustrations aligned to knife, stirrer, whisk and ingredient transfer handles; tongs and turner during hot-food gestures; staggered ingredient paths and liquid impact ripples; and separate synthetic action sounds for liquid, granules, leaves, paste and solids. Gesture validation, recipe contracts, save schema and inventory are unchanged. Build 68 passed Android 48080990891 and iOS 48080990840. Post-addition flavor correction remains pending. Require exact-head CI and rendered/device review.

@@ -9,7 +9,7 @@ def read(path):
 gradle = read("app/build.gradle")
 version = re.search(r"versionName '([^']+)'", gradle).group(1)
 code = re.search(r"versionCode (\d+)", gradle).group(1)
-assert version == "5.2.0-dev7" and code == "68"
+assert version == "5.2.0-dev8" and code == "69"
 ios = read("ios/project.yml")
 assert f'MARKETING_VERSION: "{version.split("-")[0]}"' in ios
 assert f'CURRENT_PROJECT_VERSION: "{code}"' in ios
@@ -22,8 +22,8 @@ for platform, suffixes in [("android", ("gameplay-preview", "debug", "unsigned-r
 assert f"v{version}" in read("README.md").splitlines()[0]
 assert f"v{version}" in read("docs/RELEASE_CHECKLIST.md").splitlines()[0]
 html = read("app/src/main/assets/index.html")
-assert "Developed by LokiJ07 · v5.2 Dev 7" in html
-assert "Buhay Probinsya · v5.2 Dev 7" in html
-assert f"Version 5.2.0 Dev 7 · Build {code}" in html
+assert "Developed by LokiJ07 · v5.2 Dev 8" in html
+assert "Buhay Probinsya · v5.2 Dev 8" in html
+assert f"Version 5.2.0 Dev 8 · Build {code}" in html
 assert not re.search(r"v5\.0 RC[1-4]\b", html)
 print(f"PASS release metadata {version}, native build {code}")
